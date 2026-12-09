@@ -807,7 +807,11 @@ test('classical music suite keeps From the New World primary and bundles real PD
   assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: false, cycle: 2 }), 'm1');
   assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 2, inAtm: false, cycle: 2 }), 'm3');
 
-  const clFiles = ['cl_clair.mp3', 'cl_mars.mp3', 'cl_danube.mp3', 'cl_jupiter.mp3', 'cl_air.mp3'];
+  const clFiles = ['cl_mars.mp3', 'cl_jupiter.mp3'];
+  for (const f of ['cl_air.mp3', 'cl_clair.mp3', 'cl_danube.mp3', 'cl_morning.mp3', 'cl_swan.mp3']) {
+    assert.ok(!html.includes(`./assets/audio/${f}`), `Removed track still referenced: ${f}`);
+    assert.ok(!fs.existsSync(new URL(`../assets/audio/${f}`, import.meta.url)), `Removed audio file still exists: ${f}`);
+  }
   for (const f of clFiles) {
     assert.ok(html.includes(`./assets/audio/${f}`), `MOVS missing classical track ./assets/audio/${f}`);
     const abs = new URL(`../assets/audio/${f}`, import.meta.url);
@@ -818,7 +822,7 @@ test('classical music suite keeps From the New World primary and bundles real PD
     const isSync = buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0;
     assert.ok(isId3 || isSync, `Invalid MP3 header for ${f}`);
   }
-  assert.ok(html.includes("TRACKS=['m2','m4','m1','m3','c1','c2','c3','c4','c5','c6','c7','c8','c9','c10']"), 'Playlist orders all 4 From the New World movements first');
+  assert.ok(html.includes("TRACKS=['m2','m4','m1','m3','c2','c4','c6','c7','c8','c9','c10']"), 'Playlist orders all 4 From the New World movements first');
 });
 
 test('sun lighting & corona shader eliminates square clipping, flat map dot, and wide glare washout, and weather system is completely removed', () => {

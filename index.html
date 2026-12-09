@@ -4258,7 +4258,7 @@ await Promise.all([worker(),worker(),worker()]);
 window.X_TEX_STATS={qLevel:qLvl,isMobile:X_MOB,memGB:X_MEM,glMax,count:Object.keys(RT).length,estMB:Math.round(estBytes/1048576),items};
 build(Object.assign({},RT));PV.built=true;setSite(0);const ldEl=$('#ld');if(ldEl)ldEl.remove();if(!PV.on)setMode('vab');try{const sv=JSON.parse(localStorage.getItem('dsh.auto')||'null');if(sv&&JSON.parse(sv.d).length){LTI=sv.l;setSite(sv.s);load(sv.d)}else preset(PRE[1].p)}catch(_){preset(PRE[1].p)}if(PV.on)selectPvBody(PV.idx);XASSETS.bootPhase1();startLoop();window.__dshReady=true;maybeAutoStartTutorial()},40);</script>
 <style>#intro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 42%,#071124,#02040a 72%);color:#fff;font-family:system-ui;overflow:hidden;transition:opacity .8s}#intro,#intro *{pointer-events:auto}#intro canvas{position:absolute;inset:0;width:100%;height:100%}#ib{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}#ib h1{font:300 24px/1.35 system-ui;letter-spacing:.3em;margin:0;opacity:.96;text-shadow:0 2px 18px rgba(100,170,255,.35);user-select:none}#ib p{margin:0;font-size:13px;opacity:.84;max-width:300px;min-height:40px}#ig2{margin-top:8px;padding:14px 36px;font:400 15px system-ui;letter-spacing:.2em;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(130,175,235,.06));border:1px solid rgba(255,255,255,.38);border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 24px rgba(0,0,0,.45)}#ipv{padding:10px 24px;font:500 13.5px system-ui;letter-spacing:.08em;color:#d6ecff;background:rgba(42,124,210,.26);border:1px solid rgba(124,206,255,.52);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}#iach{padding:9px 22px;font:500 13px system-ui;letter-spacing:.06em;color:#ffe69a;background:rgba(240,165,42,.18);border:1px solid rgba(255,204,96,.46);border-radius:22px}#iq{padding:8px 18px;font:600 12px system-ui;color:#cfe6ff;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);border-radius:20px}#iexit{margin-top:2px;padding:9px 22px;font:500 12.5px system-ui;letter-spacing:.1em;color:#c3d3e6;background:rgba(255,255,255,.04);border:1px solid rgba(160,190,220,.24);border-radius:20px}#iexit:active{background:rgba(60,170,255,.25)}#iver{position:absolute;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 12px);font:500 11px system-ui;color:rgba(180,200,225,.55);letter-spacing:.12em;z-index:2}</style>
-<div id="intro"><canvas></canvas><div id="ib"><h1 id="ih">DEEP SPACE<br>HORIZON</h1><p id="it">教育版太空飞行模拟 · 从地球出发</p><button id="ig2">开始任务</button><button id="ipv">🪐 星球与地表预览</button><button id="iach">🏆 探索成就</button><button id="iq">画质：极致</button><button id="iexit">退出游戏</button></div><div id="iver">v1.0.11</div></div>
+<div id="intro"><canvas></canvas><div id="ib"><h1 id="ih">DEEP SPACE<br>HORIZON</h1><p id="it">教育版太空飞行模拟 · 从地球出发</p><button id="ig2">开始任务</button><button id="ipv">🪐 星球与地表预览</button><button id="iach">🏆 探索成就</button><button id="iq">画质：极致</button><button id="iexit">退出游戏</button></div><div id="iver">v1.0.12</div></div>
 <script>
 (()=>{const I=document.getElementById('intro'),cv=I.querySelector('canvas'),x=cv.getContext('2d'),tx=document.getElementById('it'),Q=['轨道力学第一定律：想去更高的地方，先往旁边加速。','Δv 从不撒谎，燃料表才会。','齐奥尔科夫斯基：质量比决定一切。','引力是最慷慨的免费发动机，记得借它一把。','最危险的一步，是降落伞没开。'];let W,H,dp=1,st=[],hold=0,qi=0,mc=0,tc=0,alive=1,lastT=0;
 const rs=()=>{W=innerWidth;H=innerHeight;dp=Math.min(2,Math.max(1,devicePixelRatio||1));cv.width=W*dp;cv.height=H*dp;x.setTransform(dp,0,0,dp,0,0);st=Array.from({length:240},()=>({x:Math.random()*W-W/2,y:Math.random()*H-H/2,z:Math.random()*W}))};rs();addEventListener('resize',rs);
@@ -4370,13 +4370,6 @@ const XBGM=(()=>{
          [8,1,587.3],[9,1,523.3],[10,1,493.9],[11,1,440.0],[12,2,392.0],[14,2,370.0],
          [16,1,329.6],[17,1,392.0],[18,1,493.9],[19,1,659.3],[20,1,587.3],[21,1,493.9],[22,2,440.0],
          [24,1,392.0],[25,1,370.0],[26,2,329.6],[28,4,246.9]]},
-    c1:{url:'./assets/audio/cl_clair.mp3',lb:'德彪西 · 月光',bt:.92,padLp:780,leadTp:'cel',arp:1,
-      CH:[[130.8,196.0,261.6,329.6],[123.5,196.0,246.9,392.0],[110.0,164.8,220.0,329.6],[87.3,174.6,220.0,349.2],
-          [130.8,196.0,261.6,392.0],[146.8,220.0,261.6,349.2],[98.0,196.0,246.9,392.0],[130.8,196.0,261.6,329.6]],
-      M:[[0,2,523.3],[2,2,659.3],[4,1.5,587.3],[5.5,.5,659.3],[6,2,784.0],
-         [8,2,440.0],[10,2,523.3],[12,2,440.0],[14,2,392.0],
-         [16,1.5,523.3],[17.5,.5,587.3],[18,2,659.3],[20,1.5,698.5],[21.5,.5,659.3],[22,2,587.3],
-         [24,2,587.3],[26,2,493.9],[28,4,523.3]]},
     c2:{url:'./assets/audio/cl_mars.mp3',lb:'霍尔斯特 · 行星组曲：火星',bt:.45,padLp:1180,leadTp:'horn',arp:1,pulse:1,
       CH:[[82.4,164.8,246.9,329.6],[98.0,196.0,246.9,392.0],[73.4,146.8,220.0,293.7],[98.0,146.8,196.0,293.7],
           [65.4,130.8,196.0,329.6],[73.4,146.8,220.0,293.7],[123.5,185.0,246.9,370.0],[82.4,164.8,246.9,329.6]],
@@ -4384,13 +4377,6 @@ const XBGM=(()=>{
          [8,1.5,440.0],[9.5,.5,493.9],[10,2,587.3],[12,2,392.0],[14,2,440.0],
          [16,1.5,523.3],[17.5,.5,587.3],[18,2,659.3],[20,1.5,587.3],[21.5,.5,523.3],[22,2,493.9],
          [24,2,493.9],[26,1,587.3],[27,1,659.3],[28,4,659.3]]},
-    c3:{url:'./assets/audio/cl_danube.mp3',lb:'施特劳斯 · 蓝色多瑙河',bt:1.05,padLp:680,leadTp:'cel',arp:1,
-      CH:[[146.8,220.0,293.7,440.0],[130.8,196.0,261.6,392.0],[116.5,174.6,233.1,349.2],[110.0,164.8,220.0,329.6],
-          [98.0,146.8,196.0,293.7],[116.5,174.6,233.1,349.2],[110.0,164.8,220.0,329.6],[146.8,220.0,293.7,440.0]],
-      M:[[0,2,440.0],[2,2,659.3],[4,2,587.3],[6,2,523.3],
-         [8,2,466.2],[10,2,523.3],[12,2,440.0],[14,2,392.0],
-         [16,2,392.0],[18,2,440.0],[20,2,523.3],[22,2,587.3],
-         [24,2,523.3],[26,2,440.0],[28,4,440.0]]},
     c4:{url:'./assets/audio/cl_jupiter.mp3',lb:'霍尔斯特 · 行星组曲：木星',bt:.54,padLp:1080,leadTp:'horn',arp:1,pulse:1,
       CH:[[77.8,155.6,233.1,311.1],[116.5,174.6,233.1,349.2],[103.8,155.6,207.7,311.1],[116.5,174.6,233.1,349.2],
           [98.0,146.8,196.0,293.7],[103.8,155.6,207.7,311.1],[116.5,174.6,233.1,349.2],[77.8,155.6,233.1,311.1]],
@@ -4398,13 +4384,6 @@ const XBGM=(()=>{
          [8,1,415.3],[9,1,392.0],[10,2,349.2],[12,1,392.0],[13,1,415.3],[14,2,466.2],
          [16,1.5,587.3],[17.5,.5,523.3],[18,2,466.2],[20,1.5,622.3],[21.5,.5,587.3],[22,2,523.3],
          [24,2,466.2],[26,2,392.0],[28,4,311.1]]},
-    c5:{url:'./assets/audio/cl_air.mp3',lb:'巴赫 · G弦上的咏叹调',bt:.88,padLp:740,leadTp:'horn',arp:1,
-      CH:[[146.8,220.0,293.7,370.0],[130.8,220.0,277.2,370.0],[123.5,185.0,246.9,370.0],[98.0,146.8,196.0,293.7],
-          [110.0,164.8,220.0,329.6],[98.0,146.8,196.0,293.7],[110.0,164.8,220.0,329.6],[146.8,220.0,293.7,370.0]],
-      M:[[0,1.5,587.3],[1.5,.5,659.3],[2,2,740.0],[4,1.5,659.3],[5.5,.5,587.3],[6,2,554.4],
-         [8,1.5,493.9],[9.5,.5,587.3],[10,2,493.9],[12,2,440.0],[14,2,392.0],
-         [16,1.5,440.0],[17.5,.5,493.9],[18,2,554.4],[20,1.5,587.3],[21.5,.5,659.3],[22,2,740.0],
-         [24,2,659.3],[26,2,554.4],[28,4,587.3]]},
     c6:{synth:1,lb:'维瓦尔第 · 四季：春',bt:.52,padLp:980,leadTp:'cel',arp:1,
       CH:[[164.8,207.7,246.9,329.6],[123.5,185.0,246.9,370.0],[110.0,164.8,220.0,277.2],[164.8,207.7,246.9,329.6],
           [164.8,207.7,246.9,329.6],[123.5,185.0,246.9,370.0],[110.0,164.8,220.0,277.2],[164.8,207.7,246.9,329.6]],
@@ -4532,7 +4511,7 @@ const XBGM=(()=>{
     const bt=MOVS[cur].bt;
     while(t0+bar*4*bt<AC.currentTime+2.8)sched(bar++,cur,synG);
   };
-  const TRACKS=['m2','m4','m1','m3','c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'];
+  const TRACKS=['m2','m4','m1','m3','c2','c4','c6','c7','c8','c9','c10'];
   return{
     start(){
       if(on)return sync();
