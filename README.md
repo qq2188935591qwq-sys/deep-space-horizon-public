@@ -37,7 +37,7 @@ npm start
 
 ```bash
 bash android/build-apk.sh
-# 产物：build/deep-space-horizon-1.0.12.apk
+# 产物：build/deep-space-horizon-1.0.11.apk
 ```
 
 纯原生 WebView 壳，不依赖 Gradle/AndroidX；`assets/www/` 由 `node tools/build-android.mjs` 同步。
