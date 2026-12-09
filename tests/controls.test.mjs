@@ -628,23 +628,23 @@ test('trajectory prediction skips grounded vessel, handles child SOI proximity, 
   assert.ok(html.includes('z>1.5') && html.includes('so=Math.max(22,(S.top+S.bot)*1.35+S.rmax*2)'), 'flTraj clips near plane cleanly and starts outside rocket standoff radius');
 });
 
-test('resolveMusicTrack rotates across 9 bundled/procedural tracks without breaking resolveNewWorldMovement', () => {
+test('resolveMusicTrack rotates across bundled orchestral tracks without breaking resolveNewWorldMovement', () => {
   const { defs } = loadNamedFromMain(['resolveMusicTrack']);
   const ctx = { exports: null };
   vm.runInNewContext(`${defs}\nthis.exports = resolveMusicTrack;`, ctx);
   const resolveMusicTrack = ctx.exports;
 
   assert.equal(resolveMusicTrack({ mode: 'vab', cycle: 0 }), 'm2');
-  assert.equal(resolveMusicTrack({ mode: 'vab', cycle: 1 }), 'c1');
+  assert.equal(resolveMusicTrack({ mode: 'vab', cycle: 1 }), 'c2');
   assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: true, cycle: 0 }), 'm4');
   assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: true, cycle: 1 }), 'c2');
   assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: false, cycle: 0 }), 'm1');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: false, cycle: 1 }), 'c3');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 2, inAtm: false, cycle: 1 }), 'c4');
-  assert.equal(resolveMusicTrack({ mode: 'fl', reentry: true, cycle: 0 }), 'c5');
-  assert.equal(resolveMusicTrack({ mode: 'fl', manualMov: 'c3', cycle: 0 }), 'c3');
+  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: false, cycle: 1 }), 'c4');
+  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 2, inAtm: false, cycle: 1 }), 'c2');
+  assert.equal(resolveMusicTrack({ mode: 'fl', reentry: true, cycle: 0 }), 'c2');
+  assert.equal(resolveMusicTrack({ mode: 'fl', manualMov: 'c4', cycle: 0 }), 'c4');
 
-  for (const id of ['c1:', 'c2:', 'c3:', 'c4:', 'c5:', 'id="bgm"', 'id="vbgm"', 'nextTrack()']) {
+  for (const id of ['c2:', 'c4:', 'id="bgm"', 'id="vbgm"', 'nextTrack()']) {
     assert.ok(html.includes(id), `Expanded music system missing: ${id}`);
   }
 });
@@ -822,7 +822,7 @@ test('classical music suite keeps From the New World primary and bundles real PD
     const isSync = buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0;
     assert.ok(isId3 || isSync, `Invalid MP3 header for ${f}`);
   }
-  assert.ok(html.includes("TRACKS=['m2','m4','m1','m3','c2','c4','c6','c7','c8','c9','c10']"), 'Playlist orders all 4 From the New World movements first');
+  assert.ok(html.includes("TRACKS=['m2','m4','m1','m3','c2','c4']"), 'Playlist orders all 4 From the New World movements first');
 });
 
 test('sun lighting & corona shader eliminates square clipping, flat map dot, and wide glare washout, and weather system is completely removed', () => {
