@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  《鲸落之后，仍有回应》Android 壳工程
+  ==================================================================
+  纯原生 WebView，不依赖 AndroidX / Capacitor，因此可以用最小的
+  工具链（javac + d8 + aapt2 + apksigner）离线打包成 APK。
+
+  关键设计：
+   · 自定义 shouldInterceptRequest 把 https://appassets.local/ 映射到 assets/www/，
+     这样页面拥有真正的 https 源，ES module / fetch / localStorage 全部可用
+     （file:// 下 ES module 会被 CORS 拦截，这是必须绕开的一点）。
+   · configChanges 覆盖旋转与尺寸变化 → 转屏不重启 WebView，游戏状态不丢。
+   · 边到边全屏 + 刘海安全区由 CSS env() 处理。
+   · 返回键交给 JS 决定（游戏内返回 → 打开菜单；标题页返回 → 退出）。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.deepspace.horizon"
+    android:versionCode="12"
+    android:versionName="1.0.11">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+
+    <!-- WebView 加载的是 https://appassets.local/，请求全部由 shouldInterceptRequest
+         从 assets 里就地应答、并不真的联网；但部分 ROM（Android 12+ 的国产系统）会在
+         WebView 初始化网络栈时检查该权限，缺失时直接抛异常 → 点图标闪退。
+         2026-09-21 轮 7 起显式声明，属于「宁可多给也不闪退」的保险。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <uses-feature android:name="android.hardware.touchscreen" android:required="true" />
+    <uses-feature android:name="android.hardware.touchscreen.multitouch" android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@style/HorizonTheme"
+        android:hardwareAccelerated="true"
+        android:largeHeap="true"
+        android:allowBackup="true"
+        android:supportsRtl="false"
+        android:usesCleartextTraffic="false"
+        android:extractNativeLibs="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|layoutDirection|locale|touchscreen">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

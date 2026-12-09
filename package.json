@@ -1,0 +1,16 @@
+{
+  "name": "deep-space-horizon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Three.js 太空飞行模拟（教育版）",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"console.log('Static build complete')\"",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "three": "0.128.0"
+  }
+}

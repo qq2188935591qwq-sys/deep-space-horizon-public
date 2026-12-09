@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+Deep-Space-Horizon.html
+dist/
+android/assets/www/
+android/keystore/
+build/
+*.apk
+
+# 公开仓库不提交音乐文件
+assets/audio/**/*.mp3
