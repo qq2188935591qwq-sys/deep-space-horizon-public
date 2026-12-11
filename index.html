@@ -1008,6 +1008,10 @@ const t=new T.CanvasTexture(c);t.anisotropy=8;return tkC[k]=t}
 function chuteTex(){if(chC[0])return chC[0];const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');for(let i=0;i<12;i++){x.fillStyle=i%2?'#ff5c28':'#f4f1ea';x.fillRect(i*512/12,0,512/12+1,256)}x.fillStyle='#2a2f38';x.fillRect(0,236,512,20);x.strokeStyle='rgba(0,0,0,.22)';x.lineWidth=2;for(let j=48;j<236;j+=48){x.beginPath();x.moveTo(0,j);x.lineTo(512,j);x.stroke()}const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.anisotropy=4;return chC[0]=t}
 const glC=[];function glowTex(){if(glC[0])return glC[0];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,2,64,64,62);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(.35,'rgba(255,160,70,.55)');g.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return glC[0]=new T.CanvasTexture(c)}
 const PLUME_GEO=(()=>{const g=new T.CylinderGeometry(.38,1,1,28,16,true);g.translate(0,-.5,0);return g})();
+
+const NZC={};
+function nozzleMetalTex(baseHex,isWhite){const k='nz_'+baseHex+'_'+(isWhite?1:0);if(NZC[k])return NZC[k];const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle=isWhite?'#e6e8ec':baseHex;x.fillRect(0,0,512,512);const N=128,cw=512/N;for(let i=0;i<N;i++){x.fillStyle=i%2===0?'rgba(255,255,255,0.08)':'rgba(15,18,24,0.18)';x.fillRect(i*cw,0,cw*0.6,512)}const weldY=[0.22,0.45,0.68,0.88];weldY.forEach((wy,idx)=>{const cy=wy*512,bandH=idx===0?38:24;const g=x.createLinearGradient(0,cy-bandH,0,cy+bandH);g.addColorStop(0,'rgba(180,140,60,0)');g.addColorStop(0.25,'rgba(195,145,55,0.28)');g.addColorStop(0.45,'rgba(135,65,130,0.34)');g.addColorStop(0.50,'rgba(40,45,55,0.65)');g.addColorStop(0.55,'rgba(55,95,165,0.36)');g.addColorStop(0.75,'rgba(180,135,65,0.22)');g.addColorStop(1,'rgba(180,140,60,0)');x.fillStyle=g;x.fillRect(0,cy-bandH,512,bandH*2)});for(let i=0;i<1600;i++){x.fillStyle=Math.random()<0.5?'rgba(255,245,230,0.05)':'rgba(20,24,32,0.08)';x.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,2+Math.random()*14)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return NZC[k]=t}
+function nozzleBumpTex(){if(NZC.bump)return NZC.bump;const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,512,256);const N=128,cw=512/N;for(let i=0;i<N;i++){const g=x.createLinearGradient(i*cw,0,(i+1)*cw,0);g.addColorStop(0,'#484848');g.addColorStop(0.5,'#d8d8d8');g.addColorStop(1,'#484848');x.fillStyle=g;x.fillRect(i*cw,0,cw,256)}[0.22,0.45,0.68,0.88].forEach(wy=>{x.fillStyle='#efefef';x.fillRect(0,wy*256-2,512,4)});const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return NZC.bump=t}
 const PLUME_VS=`varying vec2 vUv;varying float vAx;varying vec3 vNrm,vView;uniform float uTm,uThr,uSl,uVac,uRad,uLayer;
 void main(){vUv=uv;float ax=clamp(-position.y,0.,1.);vAx=ax;
 float corePinch=uLayer<.5?mix(.72,.28,ax):mix(.62,1.,smoothstep(0.,.12,ax));
@@ -1053,7 +1057,7 @@ SP=(r_,ws,hs,ps,pl,ts,tl)=>XG('s_'+r_+'_'+ws+'_'+hs+'_'+(ps||0)+'_'+(pl||7)+'_'+
 TR=(r_,t_,rs,ts)=>XG('t_'+r_+'_'+t_+'_'+rs+'_'+ts,()=>new T.TorusGeometry(r_,t_,rs,ts)),
 CN=(r_,hh,rs,hs,op)=>XG('c_'+r_+'_'+hh+'_'+rs+'_'+(hs||1)+'_'+(op?1:0),()=>new T.ConeGeometry(r_,hh,rs,hs||1,!!op)),
 L=(p,k)=>k?XG('l_'+k,()=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),40)):new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),40),
-mt=XM('mt_'+d.c,d.c,.62,.38,null,{envMapIntensity:1.08}),wh=XM('wh','#f1f2ee',.28,.38,null,{envMapIntensity:1.05}),dk=XM('dk','#23262c',.86,.30,BM,{envMapIntensity:1.12}),gd=XM('gd','#b9873a',.94,.24,BM,{envMapIntensity:1.18}),st=XM('st','#9aa0aa',.90,.26,BM,{envMapIntensity:1.15}),bl=XM('bl','#0c1522',.92,.08,null,{emissive:'#4698e0',emissiveIntensity:.55}),fl=XM('fl','#ffffff',.92,.3,foilTex(),{bumpMap:foilTex(),bumpScale:.03}),
+mt=XM('mt_'+d.c,d.c,.62,.38,null,{envMapIntensity:1.08}),wh=XM('wh','#f1f2ee',.28,.38,null,{envMapIntensity:1.05}),dk=XM('dk','#23262c',.86,.30,BM,{envMapIntensity:1.12}),gd=XM('gd','#b9873a',.94,.24,BM,{envMapIntensity:1.18}),st=XM('st','#9aa0aa',.90,.26,BM,{envMapIntensity:1.15}),bl=XM('bl','#0c1522',.92,.08,null,{emissive:'#4698e0',emissiveIntensity:.55}),fl=XM('fl','#ffffff',.92,.3,foilTex(),{bumpMap:foilTex(),bumpScale:.03}),cu=XM('cu','#b86438',.95,.20,BM,{envMapIntensity:1.28}),flSilver=XM('fl_sv','#d2d7e0',.94,.28,foilTex(),{bumpMap:foilTex(),bumpScale:.035}),flGold=XM('fl_gd','#e2b44c',.96,.24,foilTex(),{bumpMap:foilTex(),bumpScale:.038}),
 plume=(y,k,prof)=>{const P=new T.Group(),kind=prof==='ion'?3:prof==='nuc'?4:prof==='solid'?2:prof==='liq-vac'?1:0;
 const u={uTm:{value:0},uThr:{value:1},uSl:{value:1},uVac:{value:0},uKind:{value:kind}};
 const mkSh=(rad,op,lay)=>new T.ShaderMaterial({uniforms:{uTm:u.uTm,uThr:u.uThr,uSl:u.uSl,uVac:u.uVac,uKind:u.uKind,uRad:{value:rad},uOpacity:{value:op},uLayer:{value:lay}},vertexShader:PLUME_VS,fragmentShader:PLUME_FS,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
@@ -1095,17 +1099,145 @@ if(isCryo){M(Y(r*.065,r*.065,h*.88,10),wh,0,r*1.05,0);for(let y=-.3;y<=.31;y+=.3
 else if(r>.75){M(BX(.12,h*.82,.1),st,0,r+.04,0);M(Y(.045,.045,h*.75,8),dk,0,-r-.03,0);for(const y of[-.25,.25])M(TR(r*1.008,.024,6,32),dk,h*y).rotation.x=PI/2;if(h>4)M(BX(.16,.24,.18),gd,-h*.32,r+.05,0)}}}
 else if(d.k==='dc'){if(d.id==='dcQuad'||d.id==='dcXL2'){const n=(d.id==='dcXL2'?14:10);M(XG('dc_sh_'+d.id,()=>new T.CylinderGeometry(r*.95,r*1.008,r*2.4,32,1,true)),XM('dc_sh','#eceff2',.4,.4,BM),h/2+r*1.2);for(const s of[-1,1])M(Y(r*1.015,r*1.015,h*.14,32),dk,s*h*.43);M(Y(r*.92,r*.92,.08,28),st,h*.36);M(XG('dc_tr_'+d.id,()=>{const lst=[],sg=new T.CylinderGeometry(.045,.045,h*1.12,6);for(let i=0;i<n;i++){const a=i*2*PI/n,c=Math.cos(a)*r*.94,s=Math.sin(a)*r*.94,q1=sg.clone(),q2=sg.clone();q1.rotateZ(.46);q1.rotateY(-a);q1.translate(c,0,s);q2.rotateZ(-.46);q2.rotateY(-a);q2.translate(c,0,s);lst.push(q1,q2)}sg.dispose();return mergeGeoList(lst)}),st)}
 else{M(XG('dc_sh_'+d.id,()=>new T.CylinderGeometry(r*.96,r*1.008,r*2.4,32,1,true)),XM('dc_sh','#eceff2',.4,.4,BM),h/2+r*1.2);M(Y(r,r,h),XM('dc_bd','#d9dce2',.52,.44,BM));const dcM=XM('dc_'+d.c,d.c,.5,.48);for(const s of[-1,1])M(Y(r*1.012,r*1.012,h*.20),dcM,s*h*.4);M(Y(r*.99,r*.99,h*.18),dk);const stG=XG('dc_st_'+d.id,()=>{const n=Math.min(28,Math.round(r*16)),k=Math.max(1,r*.5),sg=new T.CylinderGeometry(.036*k,.036*k,h*.8,6),lst=[];for(let i=0;i<n;i++){const a=i*2*PI/n,q=sg.clone();q.translate(Math.cos(a)*r,0,Math.sin(a)*r);lst.push(q)}sg.dispose();return mergeGeoList(lst)});M(stG,st)}}
-else if(d.k==='en'){const nb=d.nb||1,rr=nb>1?r*.34*(nb>5?.9:nb===3?1.22:1.12):r*.9,pos=[],nzMs=[],gimbals=[];M(Y(r*.96,r*.92,h*.12),dk,h*.44);M(Y(r*.82,r*.76,h*.12),st,h*.34);M(TR(r*.86,.025,6,28),dk,h*.38).rotation.x=PI/2;if(nb===1)M(Y(r*.6,r*.6,h*.08),fl,h*.24);
-if(d.id==='eIon'||d.id==='eVasimr'){const iv=d.id==='eVasimr';M(Y(r*.90,r*.78,h*(iv?.5:.62),24),st,h*.14);for(let ci=0;ci<(iv?3:1);ci++)M(TR(r*.68,.06,10,24),XM('eIon_r','#3ab8ff',.75,.25),h*(iv?.12-ci*.18:.05)).rotation.x=PI/2;const ig=M(Y(r*(iv?.42:.68),r*(iv?.56:.72),h*(iv?.38:.16),24),new T.MeshStandardMaterial({color:'#48c8ff',emissive:'#1878c8',emissiveIntensity:.95,metalness:.8,roughness:.2}),-h*(iv?.2:.22));M(Y(r*(iv?.46:.70),r*(iv?.86:.76),h*.22,24,1),dk,-h*.39);nzMs.push(ig.material)}
-else if(d.id==='eAer'||d.id==='eAeroL'){const lin=d.id==='eAeroL';if(lin){M(BX(r*1.68,h*.24,r*.92),dk,h*.3);M(BX(r*1.58,h*.16,r*.8),st,h*.14);const wG=XG('eaer_w',()=>new T.CylinderGeometry(.04,r*.44,h*.64,4));const spk=M(wG,gd.clone(),-h*.18);spk.material.userData={};spk.scale.set(r*3.4,1,1);spk.rotation.y=PI/4;nzMs.push(spk.material);for(const z of[-.36,.36])for(let xi=-5;xi<=5;xi+=2){const cb=M(BX(r*.18,h*.16,.14),gd.clone(),h*.06,xi*r*.13,z*r);cb.material.userData={};nzMs.push(cb.material)}}else{M(Y(r*.86,r*.86,h*.18,28),dk,h*.32);M(TR(r*.72,.09,10,28),st,h*.15).rotation.x=PI/2;const spk=M(CN(r*.74,h*.72,28),gd.clone(),-h*.14);spk.material.userData={};spk.rotation.x=PI;nzMs.push(spk.material)}}
-else{if(d.id==='eNuc'||d.id==='eNucQuad')M(Y(r*.88,r*.66,h*.22,20),XM('nuc_s','#5d6b7a',.7,.45),h*.3);
-if(nb===1)pos.push([0,0]);else{const c=nb===5||nb===9?1:0,n=nb-c,rad=nb===3?.52:.62;if(c)pos.push([0,0]);for(let i=0;i<n;i++){const a=i*2*PI/n;pos.push([Math.cos(a)*r*rad,Math.sin(a)*r*rad])}}
-const bellG=L([[rr*.28,h*.33],[rr*.3,h*.1],[rr*.42,-h*.12],[rr*.7,-h*.35],[rr,-h*.5],[rr*.97,-h*.5],[rr*.68,-h*.34],[rr*.4,-h*.1],[rr*.25,h*.1],[rr*.26,h*.33]],'en_'+d.id+'_'+nb);
-pos.forEach(q=>{const piv=new T.Group();piv.position.set(q[0],h*.28,q[1]);g.add(piv);gimbals.push(piv);const Mg=(geo,mt,y,x,z)=>{const m=new T.Mesh(geo,mt);m.position.set(x||0,(y||0)-h*.28,z||0);m.castShadow=m.receiveShadow=true;piv.add(m);return m};const bm=(d.id==='eRS25'?wh:gd).clone();bm.userData={};bm.side=T.DoubleSide;nzMs.push(bm);Mg(bellG,bm,0,0,0);
-for(const rf of[-.06,-.24,-.4])Mg(TR(rr*(rf===-.06?.38:rf===-.24?.58:.82),rr*.022,6,18),dk,h*rf,0,0).rotation.x=PI/2;
-Mg(TR(rr*.34,rr*.035,6,16),st,h*.08,0,0).rotation.x=PI/2;
-Mg(Y(rr*.2,rr*.2,h*.32,12),dk,h*.2,rr*.38,0);Mg(Y(rr*.11,rr*.13,h*.24,8),st,h*.05,-rr*.34,0).rotation.z=.22;
-if(nb<=5){Mg(Y(rr*.04,rr*.04,h*.26,6),st,h*.18,0,rr*.40).rotation.x=-.28;Mg(Y(rr*.04,rr*.04,h*.26,6),st,h*.18,0,-rr*.40).rotation.x=.28}})}g.userData.nz=nzMs;g.userData.gimbals=gimbals;plume(-h*.5,r*(nb>1?.9:.75),plumeProfile(d))}
+else if(d.k==='en'){
+    const nb=d.nb||1;
+    const rr=nb>1?r*.34*(nb>5?.9:nb===3?1.22:1.12):r*.92;
+    const pos=[],nzMs=[],gimbals=[];
+
+    M(Y(r*.96,r*.92,h*.10),dk,h*.45);
+    M(Y(r*.84,r*.78,h*.10),st,h*.36);
+    M(TR(r*.88,.025,6,32),dk,h*.40).rotation.x=PI/2;
+    if(nb===1){
+      M(BX(r*1.65,.065,.11),dk,h*.42);
+      M(BX(.11,.065,r*1.65),dk,h*.42);
+      M(Y(r*.58,r*.58,h*.09),flSilver,h*.26);
+    }
+
+    if(d.id==='eIon'||d.id==='eVasimr'){
+      const iv=d.id==='eVasimr';
+      M(Y(r*.90,r*.78,h*(iv?.5:.62),24),st,h*.14);
+      for(let ci=0;ci<(iv?3:1);ci++){
+        M(TR(r*.72,.065,12,28),XM('eIon_r','#3ab8ff',.78,.22),h*(iv?.14-ci*.18:.05)).rotation.x=PI/2;
+        M(TR(r*.78,.03,8,28),cu,h*(iv?.14-ci*.18:.05)).rotation.x=PI/2;
+      }
+      M(Y(r*.12,r*.12,h*.42,10),flGold,h*.15,r*.78,0);
+      const ig=M(Y(r*(iv?.42:.68),r*(iv?.56:.72),h*(iv?.38:.16),24),new T.MeshStandardMaterial({
+        color:'#48c8ff',emissive:'#1878c8',emissiveIntensity:.95,metalness:.8,roughness:.2
+      }),-h*(iv?.2:.22));
+      M(Y(r*(iv?.46:.70),r*(iv?.86:.76),h*.22,24,1),dk,-h*.39);
+      nzMs.push(ig.material);
+    }
+    else if(d.id==='eAer'||d.id==='eAeroL'){
+      const lin=d.id==='eAeroL';
+      const spkTex=nozzleMetalTex('#8a6838',false);
+      const spkBump=nozzleBumpTex();
+      if(lin){
+        M(BX(r*1.68,h*.24,r*.92),dk,h*.3);
+        M(BX(r*1.58,h*.16,r*.8),st,h*.14);
+        const wG=XG('eaer_w',()=>new T.CylinderGeometry(.04,r*.44,h*.64,4));
+        const spk=M(wG,new T.MeshStandardMaterial({color:'#c89246',metalness:.92,roughness:.24,map:spkTex,bumpMap:spkBump,bumpScale:.02}),-h*.18);
+        spk.material.userData={};spk.scale.set(r*3.4,1,1);spk.rotation.y=PI/4;
+        nzMs.push(spk.material);
+        for(const z of[-.36,.36])for(let xi=-5;xi<=5;xi+=2){
+          const cb=M(BX(r*.18,h*.16,.14),cu.clone(),h*.06,xi*r*.13,z*r);
+          cb.material.userData={};nzMs.push(cb.material);
+        }
+      }else{
+        M(Y(r*.86,r*.86,h*.18,28),dk,h*.32);
+        M(TR(r*.72,.09,10,28),st,h*.15).rotation.x=PI/2;
+        const spk=M(CN(r*.74,h*.72,32),new T.MeshStandardMaterial({color:'#c89246',metalness:.92,roughness:.24,map:spkTex,bumpMap:spkBump,bumpScale:.02}),-h*.14);
+        spk.material.userData={};spk.rotation.x=PI;
+        nzMs.push(spk.material);
+      }
+    }
+    else{
+      if(d.id==='eNuc'||d.id==='eNucQuad')M(Y(r*.88,r*.66,h*.22,20),XM('nuc_s','#5d6b7a',.72,.42,BM),h*.3);
+      if(nb===1)pos.push([0,0]);
+      else{
+        const c=nb===5||nb===9?1:0,n=nb-c,rad=nb===3?.52:.62;
+        if(c)pos.push([0,0]);
+        for(let i=0;i<n;i++){const a=i*2*PI/n;pos.push([Math.cos(a)*r*rad,Math.sin(a)*r*rad])}
+      }
+
+      const bellG=L([
+        [rr*.34, h*.33],
+        [rr*.34, h*.16],
+        [rr*.25, h*.05],
+        [rr*.38,-h*.10],
+        [rr*.66,-h*.32],
+        [rr*.92,-h*.46],
+        [rr*1.0,-h*.50],
+        [rr*.97,-h*.50],
+        [rr*.89,-h*.46],
+        [rr*.63,-h*.31],
+        [rr*.35,-h*.09],
+        [rr*.22, h*.05],
+        [rr*.31, h*.16],
+        [rr*.31, h*.33]
+      ],'en_pro_'+d.id+'_'+nb,48);
+
+      const isWhiteNozzle=(d.id==='eRS25'||d.id==='be3');
+      const nzTex=nozzleMetalTex(isWhiteNozzle?'#dcdfe6':'#7e8590',isWhiteNozzle);
+      const nzBmp=nozzleBumpTex();
+
+      pos.forEach(q=>{
+        const piv=new T.Group();
+        piv.position.set(q[0],h*.28,q[1]);
+        g.add(piv);gimbals.push(piv);
+
+        const Mg=(geo,mt,y,x,z)=>{
+          const m=new T.Mesh(geo,mt);
+          m.position.set(x||0,(y||0)-h*.28,z||0);
+          m.castShadow=m.receiveShadow=true;
+          piv.add(m);return m;
+        };
+
+        const bm=new T.MeshStandardMaterial({
+          color: isWhiteNozzle ? '#f0f2f6' : '#9aa0aa',
+          metalness: isWhiteNozzle ? 0.42 : 0.90,
+          roughness: isWhiteNozzle ? 0.34 : 0.26,
+          map: nzTex,
+          bumpMap: nzBmp,
+          bumpScale: 0.025,
+          side: T.DoubleSide,
+          envMapIntensity: 1.25
+        });
+        bm.userData={};
+        nzMs.push(bm);
+        Mg(bellG,bm,0,0,0);
+
+        Mg(Y(rr*.36,rr*.35,h*.14,28),cu,h*.18,0,0);
+        Mg(TR(rr*.365,rr*.022,8,24),st,h*.24,0,0).rotation.x=PI/2;
+        Mg(TR(rr*.365,rr*.022,8,24),st,h*.12,0,0).rotation.x=PI/2;
+
+        const ringHeights = [0.02, -0.07, -0.16, -0.25, -0.35, -0.45];
+        const ringRadii   = [0.27,  0.35,  0.46,  0.58,  0.73,  0.90];
+        ringHeights.forEach((ry, idx) => {
+          const ring = Mg(TR(rr * ringRadii[idx], rr * 0.016, 8, 28), dk, h * ry, 0, 0);
+          ring.rotation.x = PI / 2;
+        });
+
+        Mg(TR(rr*.33,rr*.034,10,24),st,h*.08,0,0).rotation.x=PI/2;
+
+        Mg(Y(rr*.18,rr*.18,h*.28,16),dk,h*.20,rr*.40,0);
+        Mg(TR(rr*.19,rr*.025,8,16),st,h*.26,rr*.40,0).rotation.x=PI/2;
+        Mg(Y(rr*.14,rr*.15,h*.24,14),flGold,h*.16,-rr*.38,0);
+
+        Mg(Y(rr*.055,rr*.055,h*.28,10),st,h*.04,-rr*.32,rr*.18).rotation.z=.22;
+        Mg(Y(rr*.05,rr*.05,h*.26,10),flSilver,h*.08,rr*.30,-rr*.20).rotation.z=-.18;
+
+        if(nb<=5){
+          const act1=Mg(Y(rr*.036,rr*.036,h*.26,8),st,h*.19,0,rr*.42);
+          act1.rotation.x=-.28;
+          const act2=Mg(Y(rr*.036,rr*.036,h*.26,8),st,h*.19,0,-rr*.42);
+          act2.rotation.x=.28;
+        }
+      });
+    }
+    g.userData.nz=nzMs;
+    g.userData.gimbals=gimbals;
+    plume(-h*.5,r*(nb>1?.92:.78),plumeProfile(d));
+  }
 else if(d.k==='pc'){if(d.id==='pcQuad'){M(BX(r*2,h,r*1.2),XM('pcq_b','#e87a30',.3,.52),0);for(const x of[-.35,.35])for(const z of[-.25,.25])M(Y(r*.24,r*.24,.08,12),dk,h*.48,x*r,z*r)}else{M(Y(r,r*1.1,h),mt);M(Y(r*.85,r*.92,h*.14),dk,h*.45)}const cn=new T.Group();cn.name='cn';cn.visible=false;const dm=new T.Mesh(SP(10,24,10,0,PI*2,0,PI/2),XM('pc_cn','#ffffff',0,.75,chuteTex(),{side:T.DoubleSide}));dm.scale.y=.55;dm.position.y=18;cn.add(dm);cn.add(new T.Mesh(XG('pc_ln',()=>{const lst=[],sg=new T.CylinderGeometry(.028,.028,20.6,4);for(let i=0;i<12;i++){const a=i*PI/6,q=sg.clone();q.rotateX(Math.sin(a)*.5);q.rotateZ(-Math.cos(a)*.5);q.translate(Math.cos(a)*5,9,Math.sin(a)*5);lst.push(q)}sg.dispose();return mergeGeoList(lst)}),dk));g.add(cn)}
 else if(d.k==='rw'){if(d.id==='sasBox'){M(Y(r,r,h),XM('sas_m','#3a4b63',.52,.38,BM));for(const q of[-1,1])M(Y(r*1.015,r*1.015,h*.16),dk,q*h*.42);for(let i=0;i<4;i++){const a=i*PI/2+.78;M(Y(r*.08,r*.12,.22,10),st,0,Math.cos(a)*r*1.02,Math.sin(a)*r*1.02).rotation.set(Math.sin(a)*PI/2,0,-Math.cos(a)*PI/2);M(SP(r*.06,10,8),bl,0,Math.cos(a)*r*1.08,Math.sin(a)*r*1.08)}}else if(d.id==='rwX'){for(const q of[-1,1])M(Y(r,r,h*.20,32),dk,q*h*.40);for(let i=0;i<8;i++){const a=i*PI/4;M(Y(.05,.05,h*.8,6),st,0,Math.cos(a)*r*.94,Math.sin(a)*r*.94)}for(let i=0;i<3;i++){const tw=M(TR(r*.52,.07,10,24),gd,0);tw.rotation.set(i===0?PI/2:.4,i*1.05,0)}}else{M(Y(r,r,h),XM('rw_m','#8f98a6',.75,.36,BM));for(const q of[-1,1])M(Y(r*1.015,r*1.015,h*.2),dk,q*h*.40);M(TR(r*.98,.03,8,28),st,0).rotation.x=PI/2}}
 else if(d.k==='rd'){if(d.id==='rdL'){M(BX(.40,h,.62),mt);for(const s of[-1,1]){M(BX(.42,.12,.64),dk,s*h*.36);M(Y(.06,.06,.44,8),st,s*h*.22,.14,0).rotation.z=PI/2}}else{M(BX(.3,h,.5),mt);for(const s of[-1,1])M(BX(.32,.08,.52),dk,s*h*.3);M(Y(.06,.06,.34,8),st,0,.12,0).rotation.z=PI/2}}
