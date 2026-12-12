@@ -136,16 +136,19 @@
 
 ```text
 /
-├── index.html              # 主应用程序（HTML + CSS + Three.js r128 全部核心逻辑，单文件结构）
+├── index.html              # 主应用程序（HTML + CSS + Three.js r128 核心逻辑）
 ├── server.js               # 本地 Express 5.3 静态服务，将 /three.min.js 映射至 node_modules
-├── package.json            # dev / start / build / lint 脚本
+├── package.json            # dev / start / build / test / lint 脚本
 ├── README.md               # 简明运行与历史说明
 ├── DOCUMENTS.md            # 本文档：完整玩法、特性说明与工程结构地图
 ├── assets/
 │   ├── tex/                # 25 张本地 NASA / SSS 行星与深空贴图
 │   └── audio/              # 本地古典交响配乐（《自新大陆》等）与环境/火箭音效
+├── src/rocket/
+│   └── RocketComponentSystem.js # 火箭接口契约、装配图校验与子组件树操作
 ├── tests/
-│   └── controls.test.mjs   # 58 项自动化逻辑与接线测试（物理、轨道、着陆、对接、引导、相机、拼装、模块化登陆车等）
+│   ├── controls.test.mjs   # 既有游戏逻辑与接线测试
+│   └── rocket-modularity.test.mjs # 接口兼容、存档结构、子组件树及 140 件目录检查
 ├── android/                # Android WebView 打包工程脚本与 Manifest
 └── tools/                  # Android 资源同步工具脚本
 ```
@@ -153,7 +156,7 @@
 ### `index.html` 核心函数分段速查
 - **天体与开普勒轨道引擎**：`BD`、`solveKep()`、`rel()`、`rv()`、`bp()`、`soi()`、`rk()` / `rkStep()`
 - **程序化与 NASA 混合地形/着色器**：`loadTex()`、`computeTexBudget()`、`Xhf()`、`terrainLocalY()`、`samplePlanetDEM()`、`surfaceFluidAt()`、`SURF_SKY`、`SKYD`、`VS`/`FS`
-- **VAB 拼装与热/结构统计**：`D`（140 部件）、`PRE`（18 预设）、`st()`、`dragStart()`/`dragEnd()`、`stats2()`
+- **VAB 拼装与热/结构统计**：`D`（140 部件）、`PRE`（18 预设）、`st()`、`dragStart()`/`dragEnd()`、`stats2()`；`RocketComponentSystem.js` 独立维护轴向/径向接口契约、存档装配图校验与子树重映射。
 - **飞行物理、再入与着陆**：`phys()`、`ground()`、`evaluateGroundImpact()`、`attitude()`、`autoland()`、`chutes()`、`Xpf`（粒子池）
 - **一体化登陆车与停驻切换**：`extractCraftRoverMetrics()`、`deployRoverStage()`、`switchCraft()`、`computeParkedTransform()`、`syncCraftWheels()`、`stepRover()`、`buildRoverMesh()`、`roverFrame()`、`roverSyncMesh()`、`toggleRover()`、`roverScan()`
 - **空间站交会对接**：`STA`、`initStation()`、`stationStateAt()`、`computeOrbitalRendezvous()`、`buildStationMesh()`、`stationSyncMesh()`、`spawnStationHere()`、`undockStation()`
@@ -175,10 +178,10 @@ npm start
 
 ### 运行测试与检查
 ```bash
-# 运行全部 58 项自动化单元测试（覆盖轨道、物理、着陆损伤、太阳充电、对接、快存校验、相机阻尼、缝隙/贴图、模块化登陆车与新手引导）
-npx --yes tsx --test tests/controls.test.mjs
+# 运行全部自动化测试（包括火箭组件模块化专项测试）
+npm test
 
-# 静态语法与服务端检查
+# 静态语法与火箭组件模块检查
 npm run lint
 npm run build
 ```

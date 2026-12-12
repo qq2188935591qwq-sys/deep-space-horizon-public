@@ -1545,7 +1545,9 @@ test('celestial texture seam elimination and zero-gap VAB rocket geometry & radi
   assert.ok(html.includes('((((lo_-q[0]+540)%360)-180))'), 'Procedural gen() must wrap longitudes modularly across +-180 seam');
 
   // Zero-gap VAB part geometry & radial offset fixes
-  assert.ok(html.includes('M(Y(r,r,h),tMat);'), 'Standard tanks must span exact part height h without axial air gap');
+  assert.ok(html.includes("tk_domed_"), 'Standard tanks must use formed domed endcaps');
+  assert.ok(html.includes('M(Y(r*1.025,r*1.025,Math.max(.10,h*.035),40),dk'), 'Tank stack interfaces must have continuous end collars');
+  assert.ok(html.includes('dcXL2:{topR:1.25,bottomR:1.9}') && html.includes('const topR=1.25,botR=1.9'), 'Heavy adapter must match engine and tank interface diameters');
   assert.ok(html.includes("M(Y(r*(iv?.46:.70),r*(iv?.86:.76),h*.22,24,1),dk,-h*.39)"), 'eIon/eVasimr must include lower collar skirt');
   assert.ok(html.includes("M(Y(r*.42,r*.42,h*.07,20),dk,h*.465)"), 'roverPod must cap mast top flush at +h/2');
   assert.ok(!html.includes("ex=rd?.15:a.d.r"), 'cands/commit/preset must use exact a.d.r instead of shrinking rd attachment radius to 0.15');

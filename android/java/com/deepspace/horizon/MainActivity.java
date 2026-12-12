@@ -491,7 +491,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void exitApp() {
             runOnUiThread(new Runnable() {
-                @Override public void run() { finish(); }
+                @Override public void run() {
+                    try {
+                        if (webView != null) {
+                            webView.evaluateJavascript(
+                                    "window.DeepSpaceNativeBridge && window.DeepSpaceNativeBridge.onNativePause();", null);
+                            webView.onPause();
+                            webView.stopLoading();
+                            webView.loadUrl("about:blank");
+                        }
+                    } catch (Throwable ignored) { }
+                    finish();
+                }
             });
         }
 
@@ -525,12 +536,23 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             recordCrash("onResume", t);
         }
+        try {
+            if (webView != null) {
+                webView.resumeTimers();
+                webView.onResume();
+            }
+        } catch (Throwable ignored) { }
         dispatchToJs("onNativeResume");
     }
 
     @Override
     protected void onPause() {
         dispatchToJs("onNativePause");
+        try {
+            if (webView != null) {
+                webView.onPause();
+            }
+        } catch (Throwable ignored) { }
         super.onPause();
     }
 
@@ -556,6 +578,10 @@ public class MainActivity extends Activity {
         if (webView != null) {
             try {
                 webView.removeJavascriptInterface("DeepSpaceNative");
+                webView.stopLoading();
+                webView.loadUrl("about:blank");
+                webView.clearHistory();
+                webView.removeAllViews();
                 webView.destroy();
             } catch (Throwable ignored) { }
             webView = null;
