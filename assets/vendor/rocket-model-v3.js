@@ -145,11 +145,18 @@ varying vec2 vUv; varying vec3 vLocal;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
- float y=clamp(vUv.y,0.0,1.0); float edge=pow(max(0.0,1.0-abs(vUv.x-.5)*2.0),1.55);
- float taper=mix(1.0,.10,y); float n=noise(vec2(vUv.x*13.0+uTm*2.1,vUv.y*8.0-uTm*4.0));
- float turbulence=.72+.28*n; float flicker=.94+.06*sin(uTm*19.0+vUv.y*35.0);
- float core=pow(edge,uLayer<.5?1.0:2.4); float tail=pow(1.0-y,.62);
- float alpha=edge*taper*tail*turbulence*flicker*uOpacity*uThr;
+ float y=clamp(vUv.y,0.0,1.0);
+ float n=noise(vec2(vUv.x*17.0+uTm*2.8,vUv.y*10.0-uTm*5.2));
+ float wave=sin(vUv.y*34.0-uTm*13.0)*.025+(n-.5)*.11;
+ float edgeCoord=abs(vUv.x-.5)*2.0;
+ float edge=pow(max(0.0,1.0-edgeCoord+wave),1.35);
+ float taper=mix(1.0,.035,y);
+ float turbulence=.58+.42*n;
+ float flicker=.86+.14*sin(uTm*24.0+vUv.y*47.0+uLayer*1.7);
+ float core=pow(edge,uLayer<.5?1.0:2.4);
+ float tail=pow(1.0-y,.48);
+ float atmosphericFade=mix(1.0,.72,clamp(uSl,0.0,1.0));
+ float alpha=edge*taper*tail*turbulence*flicker*uOpacity*uThr*atmosphericFade;
  vec3 hot=vec3(1.0,.96,.78); vec3 orange=vec3(1.0,.43,.10);
  vec3 color=mix(orange,hot,clamp(core*1.8,0.0,1.0));
  if(uKind>2.5) color=mix(vec3(.16,.42,.92),vec3(.50,.83,1.0),core);
@@ -506,7 +513,7 @@ function makePlume(parent, y, scale, profile) {
   const type = profile === 'ion' ? 3 : profile === 'nuc' ? 4 : profile === 'solid' ? 2 : profile === 'liq-vac' ? 1 : 0;
   const shared = { uTm:{value:0}, uThr:{value:0}, uSl:{value:1}, uVac:{value:0}, uKind:{value:type} };
   const plume = new T.Group(); plume.name = 'pl'; plume.userData.effectType = 'engine-plume';
-  const length = scale * (type===3?7.4:type===4?12.5:type===1?21.0:type===2?13.5:16.2);
+  const length = scale * (type===3?7.4:type===4?11.5:type===1?17.0:type===2?11.5:9.5);
   const cone=PLUME_GEO.clone(); cone.rotateX(Math.PI);
   const addLayer=(name,radius,len,opacity,layerIndex)=>{
     const mat=new T.ShaderMaterial({uniforms:{uTm:shared.uTm,uThr:shared.uThr,uSl:shared.uSl,uVac:shared.uVac,uKind:shared.uKind,uRad:{value:radius},uOpacity:{value:opacity},uLayer:{value:layerIndex}},vertexShader:PLUME_VS,fragmentShader:PLUME_FS,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
@@ -526,7 +533,7 @@ function makeGroundEffect(parent, scale) {
   const inner=new T.Mesh(new T.CircleGeometry(scale*.72,48),new T.MeshBasicMaterial({color:0xffa96b,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
   inner.rotation.x=-Math.PI/2; inner.position.y=.008; group.add(inner);
   const dust=[];
-  for(let i=0;i<20;i++){const sprite=new T.Sprite(new T.SpriteMaterial({map:glowTex(),color:i%3===0?0xd8c4a7:0x9d8a78,transparent:true,opacity:0,depthWrite:false}));sprite.scale.set(scale*.55,scale*.55,1);const a=i*PI*2/20;sprite.position.set(Math.cos(a)*scale*.9,.05+(i%4)*.025,Math.sin(a)*scale*.9);group.add(sprite);dust.push(sprite);}
+  for(let i=0;i<12;i++){const sprite=new T.Sprite(new T.SpriteMaterial({map:glowTex(),color:i%3===0?0xd8c4a7:0x9d8a78,transparent:true,opacity:0,depthWrite:false}));sprite.scale.set(scale*.55,scale*.55,1);const a=i*PI*2/12;sprite.position.set(Math.cos(a)*scale*.9,.05+(i%4)*.025,Math.sin(a)*scale*.9);group.add(sprite);dust.push(sprite);}
   parent.add(group); group.userData={ring,inner,dust,scale}; return group;
 }
 function makeTank(d, g) {
@@ -796,20 +803,22 @@ function makeHeatShield(d, g) {
   addBoltRing(g, r * .99, h * .35, d.id === 'hsX2' ? 96 : 72, .012 * r, R.aluminum());
 }
 function makeInterstage(d, g) {
-  const r = d.r, h = d.h, openH = Math.max(h, r * .18), shell = RM('interstage_' + d.id, d.c || '#aeb6c1', .62, .40, BM);
-  const sh = makePartMesh(g, new T.CylinderGeometry(r * .96, r * 1.01, openH, 96, 3, true), shell, 0, 0, 0);
-  sh.material.side = T.DoubleSide;
-  addRing(g, r * 1.015, .055, -openH * .46, R.dark());
-  addRing(g, r * .99, .055, openH * .46, R.aluminum());
-  addBoltRing(g, r * 1.018, -openH * .44, 48, .018, R.aluminum());
-  addBoltRing(g, r * 1.00, openH * .44, 48, .018, R.aluminum());
-  const n = d.id === 'dcXL2' ? 20 : d.id === 'dcQuad' ? 16 : 12;
+  const r = d.r, h = d.h, openH = h, shell = RM('interstage_' + d.id, d.c || '#aeb6c1', .48, .46, BM);
+  // Closed aerodynamic interstage skin: hides the exposed coupler hardware while retaining the declared mating planes.
+  const sh = makePartMesh(g, new T.CylinderGeometry(r * .985, r * 1.015, openH, 128, 4, false), shell, 0, 0, 0);
+  sh.name = 'enclosed-interstage-aeroshell'; sh.material.side = T.DoubleSide;
+  addRing(g, r * 1.018, .035, -openH * .46, R.dark());
+  addRing(g, r * .995, .028, openH * .46, R.aluminum());
+  addBoltRing(g, r * 1.012, -openH * .42, 48, .014, R.aluminum());
+  addBoltRing(g, r * .99, openH * .42, 48, .014, R.aluminum());
+  const n = d.id === 'dcXL2' ? 16 : d.id === 'dcQuad' ? 12 : 8;
   for (let i = 0; i < n; i++) {
     const a = i * PI * 2 / n, x = Math.cos(a), z = Math.sin(a);
-    addStrut(g, [x * r * .93, -openH * .40, z * r * .93], [x * r * .93, openH * .40, z * r * .93], .025 * Math.max(.8, r), R.aluminum());
+    // Internal axial load posts and diagonal braces remain inside the closed shell.
+    addStrut(g, [x * r * .90, -openH * .34, z * r * .90], [x * r * .90, openH * .34, z * r * .90], .018 * Math.max(.8, r), R.aluminum());
     if (d.id === 'dcQuad' || d.id === 'dcXL2') {
       const b = a + PI * 2 / n;
-      addStrut(g, [x * r * .93, -openH * .40, z * r * .93], [Math.cos(b) * r * .93, openH * .40, Math.sin(b) * r * .93], .018 * Math.max(.8, r), R.gold());
+      addStrut(g, [x * r * .90, -openH * .34, z * r * .90], [Math.cos(b) * r * .90, openH * .34, Math.sin(b) * r * .90], .014 * Math.max(.8, r), R.gold());
     }
   }
   addRing(g, r * .88, .035, -openH * .10, R.dark());
@@ -881,7 +890,7 @@ function makeEngine(d, g) {
   }
   addRing(g, r * .78, .055, h * .08, copper);
   addBoltRing(g, r * .91, h * .43, 32, .018, steel);
-  const nozzles = [], gimbals = [];
+  const nozzles = [], gimbals = [], plumes = [];
   positions.forEach((p, idx) => {
     const pivot = new T.Group(); pivot.position.set(p[0], -h * .16, p[1]); pivot.name = 'engine-gimbal-' + idx; g.add(pivot); gimbals.push(pivot);
     const rr = nozzleRadius;
@@ -922,16 +931,22 @@ function makeEngine(d, g) {
         for (let f = 0; f < 12; f++) { const a = f * PI / 6; addStrut(pivot, [Math.cos(a) * rr * .72, -len * .48, Math.sin(a) * rr * .72], [Math.cos(a) * rr * 1.02, -len * .43, Math.sin(a) * rr * 1.02], .018, copper); }
       }
     }
+    // Every physical nozzle gets its own exhaust column, aligned to the bell exit and gimbal pivot.
+    const plume = makePlume(pivot, -len * .62, rr * .76, plumeProfile(d));
+    plume.name = 'engine-plume-' + idx;
+    plumes.push(plume);
   });
-  g.userData.nz = nozzles; g.userData.gimbals = gimbals;
+  g.userData.nz = nozzles; g.userData.gimbals = gimbals; g.userData.plumes = plumes;
   // Cluster thrust frame and oxidiser/fuel feed manifolds.
   addRing(g, r * .88, .075, -h * .10, steel, 96);
   for (let i = 0; i < Math.min(12, nb * 2); i++) {
     const a = i * PI * 2 / Math.min(12, nb * 2), x = Math.cos(a), z = Math.sin(a);
     addStrut(g, [x * r * .75, h * .13, z * r * .75], [x * r * .88, -h * .18, z * r * .88], .035, dark);
   }
-  const plume = makePlume(g, -h * .5, r * (nb > 1 ? .82 : .76), plumeProfile(d));
-  g.userData.plumes = [plume]; g.userData.groundEffects = [makeGroundEffect(g, Math.max(r * 1.8, .45))];
+  // One economical cluster-wide impact field avoids spawning dozens of particle systems on mobile.
+  const groundEffect = makeGroundEffect(g, Math.max(r * 2.35, .55));
+  groundEffect.position.set(0, -h * .5, 0);
+  g.userData.groundEffects = [groundEffect];
 }
 function makeSolidBooster(d, g) {
   const r = d.r, h = d.h, liquid = d.fuel === 'liquid';
@@ -1192,7 +1207,7 @@ function mk(d) {
   else if (d.k === 'pod') makePod(d, g);
   else if (d.k === 'nos') makeNoseOrFairing(d, g);
   else if (d.k === 'hs') makeHeatShield(d, g);
-  else if (d.k === 'dc' && (d.id === 'dcQuad' || d.id === 'dcXL2')) makeInterstage(d, g);
+  else if (d.k === 'dc') makeInterstage(d, g);
   else if (d.k === 'en') makeEngine(d, g);
   else if (d.k === 'sb') makeSolidBooster(d, g);
   else makeMisc(d, g);

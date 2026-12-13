@@ -162,3 +162,33 @@ test('rocket plume updater processes every engine effect without leaking loop st
  ctx.updateRocketEffects(root,{throttle:0,time:3});
  assert.ok(effects.every(e=>!e.visible),'Ground effects must hide when ground contact is not evaluated');
 });
+
+test('each physical engine nozzle owns an aligned plume while ground particles stay clustered',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function makeEngine('),end=model.indexOf('function makeSolidBooster',start);
+ const engine=model.slice(start,end);
+ assert.ok(engine.includes('const nozzles = [], gimbals = [], plumes = [];'),'Engine must collect individual nozzle plumes');
+ assert.ok(engine.includes('makePlume(pivot, -len * .62, rr * .76, plumeProfile(d))'),'Every nozzle plume must originate at its own nozzle exit');
+ assert.ok(engine.includes('g.userData.plumes = plumes'),'All nozzle plumes must be exposed to the runtime updater');
+ assert.ok(engine.includes('const groundEffect = makeGroundEffect(g'),'Ground dust should use one cluster-level particle system');
+ assert.ok(!engine.includes('makePlume(g, -h * .5'),'Legacy single central exhaust column must not return');
+});
+test('all stage couplers receive a closed aerodynamic interstage skin',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const mkStart=model.indexOf('function mk('),mkEnd=model.indexOf('function syncPartSolarPose',mkStart);
+ const mk=model.slice(mkStart,mkEnd);
+ assert.ok(mk.includes("else if (d.k === 'dc') makeInterstage(d, g)"),'Every decoupler size must use the interstage fairing model');
+ const start=model.indexOf('function makeInterstage('),end=model.indexOf('function enginePositions',start);
+ const interstage=model.slice(start,end);
+ assert.ok(interstage.includes('CylinderGeometry(r * .985, r * 1.015, openH, 128, 4, false)'),'Interstage skin must be closed rather than an exposed open truss');
+ assert.ok(interstage.includes("sh.name = 'enclosed-interstage-aeroshell'"),'Interstage shell needs a stable identifiable mesh');
+ assert.ok(interstage.includes('Internal axial load posts'),'Structural load paths must remain represented inside the shell');
+});
+test('exhaust shader includes turbulent edges and altitude-aware intensity',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('const PLUME_FS'),end=model.indexOf('const PLUME_GEO',start);
+ const shader=model.slice(start,end);
+ assert.ok(shader.includes('float wave='),'Plume edge should have non-uniform turbulent motion');
+ assert.ok(shader.includes('atmosphericFade'),'Exhaust brightness should respond to atmospheric density');
+ assert.ok(shader.includes('float tail=pow(1.0-y,.48)'),'Plume should taper into a soft exhaust tail');
+});
