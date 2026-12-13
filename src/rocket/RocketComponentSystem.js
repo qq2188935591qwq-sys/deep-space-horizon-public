@@ -51,6 +51,12 @@
     }
     const roots=parsed.map((n,i)=>n.par===-1?i:-1).filter(i=>i>=0);
     if(roots.length!==1)return {ok:false,reason:'root-count',index:-1};
+    for(let i=0;i<parsed.length;i++){
+      const n=parsed[i];if(n.par<0)continue;
+      const child=catalog[n.id],parent=catalog[parsed[n.par].id];
+      const compatible=n.rel==='r'?canRadialAttach(child,parent):n.rel==='u'?canAxialAttach(child,parent):canAxialAttach(parent,child);
+      if(!compatible)return {ok:false,reason:'incompatible-interface',index:i,parent:n.par,relation:n.rel};
+    }
     const state=new Uint8Array(parsed.length);
     function visit(i){if(state[i]===1)return false;if(state[i]===2)return true;state[i]=1;const p=parsed[i].par;if(p>=0&&!visit(p))return false;state[i]=2;return true}
     for(let i=0;i<parsed.length;i++)if(!visit(i))return {ok:false,reason:'cycle',index:i};

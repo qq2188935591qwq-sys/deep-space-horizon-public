@@ -545,9 +545,27 @@ function makeTank(d, g) {
       addRing(g, r * .17, .025, sy * h * .43, R.dark(), 40);
     }
     addBoltRing(g, r * .985, 0, 64, .014, R.aluminum());
+    // Spherical tanks still expose real axial ports; blend the small necks into the vessel rather than leaving flat, unusable poles.
+    const topPort = portRadius(d, 'top'), bottomPort = portRadius(d, 'bottom');
+    const neckH = Math.max(.08, h * .075), shoulderR = r * .38;
+    addCylinder(g, topPort, shoulderR, neckH, R.aluminum(), 0, h * .46, 0, 64, true).name = 'spherical-tank-top-port';
+    addCylinder(g, shoulderR, bottomPort, neckH, R.aluminum(), 0, -h * .46, 0, 64, true).name = 'spherical-tank-bottom-port';
+    addRing(g, topPort * .99, .022, h * .5, R.dark(), 64);
+    addRing(g, bottomPort * .99, .022, -h * .5, R.dark(), 64);
     return;
   }
   lathe(g, tankProfile(r, h, isSteel ? .17 : .15), main, 0, 0, 0, 128, 'pressure-vessel-shell');
+  // Tapered structural necks blend the barrel into non-standard mating diameters.
+  const portBlend = Math.min(.22, Math.max(.07, h * .055));
+  const topPort = portRadius(d, 'top'), bottomPort = portRadius(d, 'bottom');
+  if (Math.abs(topPort - r) > Math.max(.04, r * .025)) {
+    const neck = addCylinder(g, topPort, r, portBlend, main, 0, h * .5 - portBlend * .5, 0, 96, true);
+    neck.name = 'tank-top-interface-transition';
+  }
+  if (Math.abs(bottomPort - r) > Math.max(.04, r * .025)) {
+    const neck = addCylinder(g, r, bottomPort, portBlend, main, 0, -h * .5 + portBlend * .5, 0, 96, true);
+    neck.name = 'tank-bottom-interface-transition';
+  }
   addTankDetails(g, d, main, r, h);
   // End interfaces are deliberately kept inside the pressure-vessel silhouette.
   // No oversized external collars: adjacent modules can meet without visible steps.
@@ -812,8 +830,40 @@ function enginePositions(d) {
   }
   const out = []; for (let i = 0; i < n; i++) out.push([Math.cos(i * PI * 2 / n) * r * .60, Math.sin(i * PI * 2 / n) * r * .60]); return out;
 }
+function engineNozzleExpansion(d) {
+  const key = d && d.id || '';
+  return key === 'eVac' || key === 'rap33' ? 1.16 : key === 'be3' ? 1.10 : key === 'eRS25' ? 1.04 : key === 'eMerlin' ? .94 : key === 'eAer' || key === 'eAeroL' ? .88 : 1;
+}
+function engineNozzleRadius(d, positions) {
+  const r = d.r, n = positions.length, expansion = engineNozzleExpansion(d);
+  const nominal = n === 1 ? r * .82 : r * (d.id === 'rap33' ? .105 : n > 5 ? .25 : n === 3 ? .31 : .34);
+  if (n < 2) return nominal;
+  let nearest = Infinity;
+  for (let i = 0; i < positions.length; i++) for (let j = i + 1; j < positions.length; j++) {
+    const dx = positions[i][0] - positions[j][0], dz = positions[i][1] - positions[j][1];
+    nearest = Math.min(nearest, Math.hypot(dx, dz));
+  }
+  // Keep a visible clearance between adjacent nozzle bells instead of allowing their geometry to intersect.
+  return Math.min(nominal, nearest * .46 / expansion);
+}
+function engineNozzleProfile(d, rr, len) {
+  const key = d.id || '';
+  const expansion = engineNozzleExpansion(d);
+  const throat = key === 'eRS25' ? .29 : key === 'be3' ? .32 : key === 'eMerlin' ? .34 : .31;
+  const exit = rr * expansion;
+  return [
+    [rr * throat, len * .50], [rr * throat, len * .34], [rr * throat * .91, len * .20],
+    [rr * throat * 1.18, len * .06], [rr * .53, -len * .12],
+    [exit * .76, -len * .31], [exit, -len * .50],
+    [exit * .94, -len * .50], [exit * .70, -len * .30],
+    [rr * .49, -len * .10], [rr * throat * 1.12, len * .08],
+    [rr * throat * .88, len * .20], [rr * throat * .94, len * .34],
+    [rr * throat, len * .50]
+  ];
+}
 function makeEngine(d, g) {
   const r = d.r, h = d.h, positions = enginePositions(d), nb = positions.length;
+  const nozzleRadius = engineNozzleRadius(d, positions);
   const isIon = d.prof === 'ion', isNuclear = d.prof === 'nuc', isAero = d.id === 'eAer' || d.id === 'eAeroL';
   const dark = R.dark(), steel = R.aluminum(), copper = R.copper(), gold = R.gold();
   const caseMat = RM('engine_case_' + d.id, d.c || '#525b68', .68, .34, BM);
@@ -834,7 +884,7 @@ function makeEngine(d, g) {
   const nozzles = [], gimbals = [];
   positions.forEach((p, idx) => {
     const pivot = new T.Group(); pivot.position.set(p[0], -h * .16, p[1]); pivot.name = 'engine-gimbal-' + idx; g.add(pivot); gimbals.push(pivot);
-    const rr = nb === 1 ? r * .82 : r * (d.id === 'rap33' ? .105 : nb > 5 ? .25 : nb === 3 ? .31 : .34);
+    const rr = nozzleRadius;
     const len = h * (isIon ? .34 : isNuclear ? .70 : .62);
     if (isIon) {
       addCylinder(pivot, rr * .92, rr * .72, len * .48, RM('ion_ceramic', '#263c54', .58, .30), 0, len * .08, 0, 48);
@@ -845,12 +895,7 @@ function makeEngine(d, g) {
       const chamberLen = len * .24;
       addCylinder(pivot, rr * .34, rr * .42, chamberLen, caseMat, 0, len * .34, 0, 40);
       addRing(pivot, rr * .44, .035, len * .23, steel);
-      const nozzleProfile = [
-        [rr * .34, len * .50], [rr * .34, len * .34], [rr * .30, len * .20],
-        [rr * .38, len * .06], [rr * .54, -len * .12], [rr * .74, -len * .31],
-        [rr, -len * .50], [rr * .94, -len * .50], [rr * .70, -len * .30],
-        [rr * .50, -len * .10], [rr * .34, len * .08], [rr * .27, len * .20], [rr * .31, len * .34], [rr * .31, len * .50]
-      ];
+      const nozzleProfile = engineNozzleProfile(d, rr, len);
       const nozzleMat = RM('nozzle_' + d.id, d.id === 'eRS25' || d.id === 'be3' ? '#d9dce2' : '#777f89', .88, .27, nozzleMetalTex(d.id === 'eRS25' || d.id === 'be3' ? '#d9dce2' : '#777f89'), { bumpMap: nozzleBumpTex(), bumpScale: .035, side: T.DoubleSide });
       const bell = lathe(pivot, nozzleProfile, nozzleMat, 0, -len * .12, 0, 96, 'regeneratively-cooled-nozzle');
       nozzles.push(nozzleMat);
@@ -1073,16 +1118,24 @@ function makeParachute(d, g) {
   g.add(cn);
 }
 function makeDecoupler(d, g) {
-  const r = d.r, h = d.h;
-  addCylinder(g, r, r * .985, h * .78, R.gold(), 0, 0, 0, 96, true).material.side = T.DoubleSide;
-  addRing(g, r * .975, .025, -h * .36, R.dark());
-  addRing(g, r * .975, .025, h * .36, R.aluminum());
-  addBoltRing(g, r * .94, -h * .33, 48, .010, R.aluminum());
-  addBoltRing(g, r * .94, h * .33, 48, .010, R.aluminum());
-  for (let i = 0; i < 12; i++) {
-    const a = i * PI / 6, x = Math.cos(a), z = Math.sin(a);
-    addBox(g, .075, h * .34, .10, R.dark(), x * r * .88, 0, z * r * .88).rotation.y = -a;
+  const r = d.r, h = d.h, gold = R.gold(), steel = R.aluminum(), dark = R.dark();
+  // Thin load-bearing sleeve; the two mating collars remain distinct and inspectable.
+  const sleeve = addCylinder(g, r * .985, r * .985, h * .58, gold, 0, 0, 0, 96, true);
+  sleeve.material.side = T.DoubleSide;
+  for (const side of [-1, 1]) {
+    const y = side * h * .34;
+    addCylinder(g, r * 1.015, r * .965, h * .105, side < 0 ? steel : gold, 0, y, 0, 96, true).material.side = T.DoubleSide;
+    addRing(g, r * 1.005, .032, side * h * .395, dark);
+    addRing(g, r * .965, .022, side * h * .275, steel);
+    addBoltRing(g, r * .99, side * h * .34, 32, Math.max(.009, r * .009), steel);
   }
+  // Discrete separation fittings and pusher cartridges, not a continuous decorative cage.
+  for (let i = 0; i < 8; i++) {
+    const a = i * PI / 4, x = Math.cos(a), z = Math.sin(a);
+    addBox(g, Math.max(.035, r * .075), h * .22, Math.max(.045, r * .09), dark, x * r * .91, 0, z * r * .91).rotation.y = -a;
+    addCylinder(g, Math.max(.018, r * .025), Math.max(.018, r * .025), h * .12, steel, x * r * .91, -h * .18, z * r * .91, 12);
+  }
+  addRing(g, r * .91, .025, 0, dark);
 }
 function makeMisc(d, g) {
   if (d.k === 'rd') {
@@ -1108,17 +1161,25 @@ function axialInterfaceType(d, end) {
   return 'universal-axial';
 }
 function getPartSpec(id) { return DM[id] || null; }
+function portRadius(d, port) {
+  if (!d) return 0;
+  const key = port === 'top' ? 'topR' : 'bottomR';
+  const explicit = d[key] != null ? d[key] : (d.interfaces && d.interfaces[port] && d.interfaces[port].radius);
+  return Number.isFinite(explicit) && explicit > 0 ? explicit : (Number.isFinite(d.r) && d.r > 0 ? d.r : 0);
+}
 function canConnect(parentId, parentPort, childId, childPort, tolerance) {
   const a = DM[parentId], b = DM[childId];
-  if (!a || !b || !a.r || !b.r) return { ok: false, reason: 'unknown-part' };
-  const pa = parentPort === 'top' ? a.r * 2 : a.r * 2;
-  const pb = childPort === 'top' ? b.r * 2 : b.r * 2;
+  if (!a || !b) return { ok: false, reason: 'unknown-part' };
+  if (!['top','bottom'].includes(parentPort) || !['top','bottom'].includes(childPort)) return { ok: false, reason: 'unknown-port' };
+  const ra = portRadius(a, parentPort), rb = portRadius(b, childPort);
+  if (!(ra > 0) || !(rb > 0)) return { ok: false, reason: 'missing-interface' };
+  const pa = ra * 2, pb = rb * 2;
   const eps = tolerance == null ? Math.max(0.01, Math.min(pa, pb) * 0.015) : tolerance;
   const delta = Math.abs(pa - pb);
   if (delta > eps) return { ok: false, reason: 'diameter-mismatch', parentDiameter: pa, childDiameter: pb, difference: delta };
   const axialKinds = new Set(['tk','sb','dc','en','pod','nos','hs']);
   if (!axialKinds.has(a.k) || !axialKinds.has(b.k)) return { ok: false, reason: 'unsupported-interface' };
-  return { ok: true, diameter: (pa + pb) * 0.5, difference: delta };
+  return { ok: true, diameter: (pa + pb) * 0.5, difference: delta, parentRadius: ra, childRadius: rb };
 }
 function connectionOffset(parent, child, parentPort, childPort) {
   const ps = parentPort === 'bottom' ? -1 : 1;
@@ -1137,10 +1198,11 @@ function mk(d) {
   else makeMisc(d, g);
   g.userData.partId = d.id;
   g.userData.modelQuality = 'modular-engineering-v3';
-  g.userData.dimensions = { radius: d.r, diameter: d.r * 2, height: d.h };
+  const topR = portRadius(d, 'top'), bottomR = portRadius(d, 'bottom');
+  g.userData.dimensions = { radius: d.r, diameter: d.r * 2, height: d.h, topDiameter: topR * 2, bottomDiameter: bottomR * 2 };
   g.userData.interfaces = {
-    top: { type: axialInterfaceType(d, 'top'), axis: [0, 1, 0], position: [0, d.h * 0.5, 0], diameter: d.r * 2, radius: d.r, tolerance: Math.max(0.002, d.r * 0.002) },
-    bottom: { type: axialInterfaceType(d, 'bottom'), axis: [0, -1, 0], position: [0, -d.h * 0.5, 0], diameter: d.r * 2, radius: d.r, tolerance: Math.max(0.002, d.r * 0.002) }
+    top: { type: axialInterfaceType(d, 'top'), axis: [0, 1, 0], position: [0, d.h * 0.5, 0], matingPlane: [0, d.h * 0.5, 0], diameter: topR * 2, radius: topR, tolerance: Math.max(0.002, topR * 0.002) },
+    bottom: { type: axialInterfaceType(d, 'bottom'), axis: [0, -1, 0], position: [0, -d.h * 0.5, 0], matingPlane: [0, -d.h * 0.5, 0], diameter: bottomR * 2, radius: bottomR, tolerance: Math.max(0.002, bottomR * 0.002) }
   };
   return g;
 }
@@ -1227,45 +1289,42 @@ function updateRocketEffects(rocket, options) {
     if (rocket.userData) rocket.userData.__effectCache = cache;
   }
   for (let ci = 0; ci < cache.length; ci++) {
-    const entry = cache[ci], engine = entry.engine, plume = entry.plume, index = entry.index;
-    const effect = entry.effect;
-    {
-      const u = plume.userData.u;
-      u.uTm.value = time; u.uThr.value = throttle;
-      u.uSl.value = o.seaLevel == null ? 1 : o.seaLevel;
-      u.uVac.value = o.vacuum ? 1 : 0;
-      plume.visible = throttle > .005;
-      if (plume.userData.glow) plume.userData.glow.material.opacity = throttle * (.45 + .18 * Math.sin(time * 22 + index));
-      const effect = effects && effects[index];
-      if (!effect || localGround == null || throttle <= .01) { if (effect) effect.visible = false; return; }
-      const nozzleWorld = new T.Vector3();
-      plume.getWorldPosition(nozzleWorld);
-      const nozzleInRoot = rocket.worldToLocal(nozzleWorld);
-      const flameLength = plume.userData.L * throttle;
-      const gap = nozzleInRoot.y - localGround;
-      const contact = cl((flameLength - gap) / Math.max(.1, flameLength * .22), 0, 1);
-      if (contact <= .001) { effect.visible = false; return; }
-      effect.visible = true;
-      const groundPointRoot = new T.Vector3(nozzleInRoot.x, localGround + .018, nozzleInRoot.z);
-      const groundPointWorld = rocket.localToWorld(groundPointRoot.clone());
-      effect.position.copy(engine.worldToLocal(groundPointWorld));
-      const phase = time * 2.6;
-      const size = effect.userData.scale * (1.0 + .20 * Math.sin(phase));
-      effect.userData.ring.scale.setScalar(1.0 + .22 * Math.sin(phase * .8));
-      effect.userData.ring.material.opacity = .34 * contact * throttle;
-      effect.userData.inner.material.opacity = .12 * contact * throttle;
-      effect.userData.inner.scale.setScalar(.85 + .15 * Math.sin(phase * 1.4));
-      effect.userData.dust.forEach((sprite, i) => {
-        const a = i * PI * 2 / effect.userData.dust.length + phase * .13;
-        const spread = size * (1.0 + .35 * ((time * .7 + i * .17) % 1));
-        sprite.position.set(Math.cos(a) * spread, .08 + ((time * .45 + i * .11) % 1) * size * .18, Math.sin(a) * spread);
-        sprite.scale.setScalar(size * (.24 + .20 * ((i % 4) / 3)) * contact);
-        sprite.material.opacity = .16 * contact * throttle * (1 - ((time * .45 + i * .11) % 1) * .55);
-      });
-    }
+    const entry = cache[ci], engine = entry.engine, plume = entry.plume, effect = entry.effect, index = entry.index;
+    const u = plume.userData && plume.userData.u;
+    if (!u) continue;
+    u.uTm.value = time; u.uThr.value = throttle;
+    u.uSl.value = o.seaLevel == null ? 1 : o.seaLevel;
+    u.uVac.value = o.vacuum ? 1 : 0;
+    plume.visible = throttle > .005;
+    if (plume.userData.glow) plume.userData.glow.material.opacity = throttle * (.45 + .18 * Math.sin(time * 22 + index));
+    if (!effect) continue;
+    if (localGround == null || throttle <= .01) { effect.visible = false; continue; }
+    const nozzleWorld = new T.Vector3();
+    plume.getWorldPosition(nozzleWorld);
+    const nozzleInRoot = rocket.worldToLocal(nozzleWorld);
+    const flameLength = plume.userData.L * throttle;
+    const gap = nozzleInRoot.y - localGround;
+    const contact = cl((flameLength - gap) / Math.max(.1, flameLength * .22), 0, 1);
+    if (contact <= .001) { effect.visible = false; continue; }
+    effect.visible = true;
+    const groundPointRoot = new T.Vector3(nozzleInRoot.x, localGround + .018, nozzleInRoot.z);
+    const groundPointWorld = rocket.localToWorld(groundPointRoot.clone());
+    effect.position.copy(engine.worldToLocal(groundPointWorld));
+    const phase = time * 2.6;
+    const size = effect.userData.scale * (1.0 + .20 * Math.sin(phase));
+    effect.userData.ring.scale.setScalar(1.0 + .22 * Math.sin(phase * .8));
+    effect.userData.ring.material.opacity = .34 * contact * throttle;
+    effect.userData.inner.material.opacity = .12 * contact * throttle;
+    effect.userData.inner.scale.setScalar(.85 + .15 * Math.sin(phase * 1.4));
+    effect.userData.dust.forEach((sprite, i) => {
+      const a = i * PI * 2 / effect.userData.dust.length + phase * .13;
+      const spread = size * (1.0 + .35 * ((time * .7 + i * .17) % 1));
+      sprite.position.set(Math.cos(a) * spread, .08 + ((time * .45 + i * .11) % 1) * size * .18, Math.sin(a) * spread);
+      sprite.scale.setScalar(size * (.24 + .20 * ((i % 4) / 3)) * contact);
+      sprite.material.opacity = .16 * contact * throttle * (1 - ((time * .45 + i * .11) % 1) * .55);
+    });
   }
 }
-
 function disposeRocket(g) {
   if (!g) return;
   const disposedGeometry = new Set(), disposedMaterials = new Set();
@@ -1282,5 +1341,5 @@ function disposeRocket(g) {
     }
   });
 }
-return { PARTS: D, PARTS_BY_ID: DM, buildPart: mk, buildRocket, buildConnectedRocket, canConnect, getPartSpec, updateRocketEffects, disposeRocket, syncPartSolarPose, syncPartWheelHeading };
+return { PARTS: D, PARTS_BY_ID: DM, buildPart: mk, buildRocket, buildConnectedRocket, canConnect, getPartSpec, enginePositions, engineNozzleRadius, engineNozzleExpansion, engineNozzleProfile, updateRocketEffects, disposeRocket, syncPartSolarPose, syncPartWheelHeading };
 });

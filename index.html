@@ -1275,7 +1275,16 @@ else if(d.k==='whl'){const mTire=XM('rv_tire','#181a1f',.15,.92),mRim=XM('rv_rim
 if(d.id==='rvBogie'){const wr=.28,ww=.21,hbY=-.16;M(BX(.34,.06,.08),st,.01,-r*.28,0);M(BX(.07,.07,1.82),st,.02,.10,0);M(BX(.08,.12,.38),dk,.04,.16,0);for(const az of[-.84,0,.84]){const arm=M(Y(.035,.035,.32,8),st,-.05,.06,az);arm.rotation.x=az===0?0:az>0?-.32:.32;const spv=new T.Group();spv.position.set(.10,hbY,az);g.add(spv);const wpv=new T.Group();spv.add(wpv);const tGeo=XG('whl_tb',()=>{const q=new T.CylinderGeometry(wr,wr,ww,20);q.rotateZ(PI/2);return q}),rGeo=XG('whl_rb',()=>{const q=new T.CylinderGeometry(wr*.58,wr*.58,ww+.02,14);q.rotateZ(PI/2);return q}),hGeo=XG('whl_hb',()=>{const q=new T.CylinderGeometry(wr*.24,wr*.24,ww+.05,10);q.rotateZ(PI/2);return q});const ti=new T.Mesh(tGeo,mTire),rm=new T.Mesh(rGeo,mRim),hb=new T.Mesh(hGeo,dk);ti.castShadow=ti.receiveShadow=true;wpv.add(ti,rm,hb);for(let b=0;b<6;b++){const clt=new T.Mesh(BX(ww+.03,.035,.055),st),a=b*PI/3;clt.position.set(0,Math.cos(a)*(wr-.01),Math.sin(a)*(wr-.01));clt.rotation.x=-a;wpv.add(clt)}steers.push({g:spv,x:spv.position.x,z:spv.position.z,baseYaw:0});wheels.push(wpv)}}
 else{const lrg=d.id==='rvWheelL',wr=d.wRad||(lrg?.40:.28),ww=lrg?.30:.21,hbY=lrg?-.12:-.08,hx=lrg?.14:.09;const arm=M(Y(.038,.045,lrg?.42:.34,8),st,.02,-r*.32,0);arm.rotation.z=-.72;M(Y(.028,.028,lrg?.34:.26,8),gd,.05,-r*.24,0).rotation.z=-.48;const spv=new T.Group();spv.position.set(hx,hbY,0);g.add(spv);const wpv=new T.Group();spv.add(wpv);const tGeo=XG('whl_t_'+d.id,()=>{const q=new T.CylinderGeometry(wr,wr,ww,22);q.rotateZ(PI/2);return q}),rGeo=XG('whl_r_'+d.id,()=>{const q=new T.CylinderGeometry(wr*.58,wr*.58,ww+.02,14);q.rotateZ(PI/2);return q}),hGeo=XG('whl_h_'+d.id,()=>{const q=new T.CylinderGeometry(wr*.24,wr*.24,ww+.05,10);q.rotateZ(PI/2);return q});const ti=new T.Mesh(tGeo,mTire),rm=new T.Mesh(rGeo,mRim),hb=new T.Mesh(hGeo,dk);ti.castShadow=ti.receiveShadow=true;wpv.add(ti,rm,hb);for(let b=0;b<(lrg?8:6);b++){const clt=new T.Mesh(BX(ww+.03,.04,.06),st),a=b*PI/(lrg?4:3);clt.position.set(0,Math.cos(a)*(wr-.01),Math.sin(a)*(wr-.01));clt.rotation.x=-a;wpv.add(clt)}steers.push({g:spv,x:spv.position.x,z:spv.position.z,baseYaw:0});wheels.push(wpv)}
 g.userData.steers=steers;g.userData.wheels=wheels}
-if(['pod','tk','hs','nos'].includes(d.k)){const addInterfaceRing=(rad,y,key)=>{if(!(rad>0)||Math.abs(rad-r)<=Math.max(.08,r*.12))return;const ring=M(TR(rad,.026,8,48),st,y);ring.rotation.x=PI/2;ring.name='interface_'+key};addInterfaceRing(d.topR,h*.5,'top');addInterfaceRing(d.bottomR,-h*.5,'bottom')}
+if(['pod','tk','hs','nos','dc','en','sb'].includes(d.k)){
+ const addInterfaceTransition=(rad,end)=>{
+  if(!(rad>0)||Math.abs(rad-r)<=Math.max(.08,r*.12))return;
+  const ch=Math.min(.18,Math.max(.055,h*.055));
+  const top=end==='top',y=(top?1:-1)*(h*.5-ch*.5);
+  const geo=top?Y(rad,r,ch,64):Y(r,rad,ch,64);
+  const part=M(geo,st,y);part.name='interface_transition_'+end;
+ };
+ addInterfaceTransition(d.topR,'top');addInterfaceTransition(d.bottomR,'bottom')
+}
 return g}
 function mk(d){
   if(typeof RocketModel!=='undefined'&&RocketModel&&RocketModel.buildPart){

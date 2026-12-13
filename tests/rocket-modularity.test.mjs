@@ -22,6 +22,10 @@ test('assembly validation rejects corrupt references, cycles and multiple roots'
  assert.equal(RCS.validateAssembly([good[0],{...good[1],par:1}],catalog).reason,'cycle');
  assert.equal(RCS.validateAssembly([good[0],{...good[1],par:-1,rel:''}],catalog).reason,'root-count');
  assert.equal(RCS.validateAssembly([good[0],{...good[1],x:Infinity}],catalog).reason,'transform');
+ const badFit=[good[0],{...good[1],id:'booster',par:0,rel:'u'}];
+ assert.equal(RCS.validateAssembly(badFit,catalog).reason,'incompatible-interface');
+ const badRadial=[good[0],{...good[1],id:'wheel',par:0,rel:'r'}];
+ assert.equal(RCS.validateAssembly(badRadial,catalog).reason,'incompatible-interface');
 });
 test('legacy tuple saves remain valid and subtree traversal/remapping are stable',()=>{
  const legacy=[['tank',0,2,0,0,-1,''],['pod',0,5,0,0,0,'u']];
@@ -34,12 +38,11 @@ test('legacy tuple saves remain valid and subtree traversal/remapping are stable
 
 test('live v3 rocket catalog contains 140 unique, dimensioned component definitions',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
- const start=html.indexOf('const D=['),end=html.indexOf('const IFACE=',start);
+ const start=html.indexOf('const D=['),end=html.indexOf('function brushed()',start);
  assert.ok(start>=0&&end>start,'Rocket catalog and interface map must exist');
- const catalogSource=html.slice(start,end)+'\nthis.catalog=D;';
- const ctx={};vm.runInNewContext(catalogSource,ctx);
- const parts=ctx.catalog;
- for(const p of parts)if(p.k==='tk'&&!p.fx){const v=Math.PI*p.r*p.r*p.h;p.f=v*1350;p.m=v*65;}
+ const catalogSource=html.slice(start,end)+'\nthis.catalog=DM;';
+ const ctx={PI:Math.PI};vm.runInNewContext(catalogSource,ctx);
+ const parts=Object.values(ctx.catalog);
  assert.equal(parts.length,140,'Catalog count must match the documented 140 parts');
  const ids=parts.map(p=>p.id);
  assert.equal(new Set(ids).size,ids.length,'Part IDs must be unique');
@@ -49,8 +52,113 @@ test('live v3 rocket catalog contains 140 unique, dimensioned component definiti
   assert.ok(Number.isFinite(p.h)&&p.h>0,'Every part needs a positive height: '+p.id);
   assert.ok(Number.isFinite(p.m)&&p.m>=0,'Every part needs a valid dry mass: '+p.id);
  }
- const kinds=new Set(parts.map(p=>p.k));
- for(const k of kinds)assert.ok(html.includes("if(d.k==='"+k+"')"),'Missing component geometry branch: '+k);
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ for(const k of ['tk','pod','nos','hs','dc','en','sb'])assert.ok(model.includes("d.k === '"+k+"'"),'Missing dedicated model builder for category '+k);
+ assert.ok(model.includes('function makeMisc('),'Unclassified component families need a complete fallback builder');
  for(const api of ['function addP(','function load(','function stats2(','function cands(','function commit('])assert.ok(html.includes(api),'Legacy VAB API must remain: '+api);
- assert.ok(html.includes('interface_'),'Axial interface rings must remain in the component builder');
+ assert.ok(model.includes('function portRadius(d, port)'),'Model needs port-specific radius lookup');
+ assert.ok(model.includes('portRadius(a, parentPort)')&&model.includes('portRadius(b, childPort)'),'Connector checks must use the selected ports');
+ assert.ok(model.includes('topDiameter: topR * 2')&&model.includes('bottomDiameter: bottomR * 2'),'Built parts must expose real top/bottom interface diameters');
+ assert.ok(model.includes('tank-top-interface-transition')&&model.includes('tank-bottom-interface-transition'),'Tank connector necks must blend into the barrel');
+ assert.ok(html.includes('interface_transition_')&&!html.includes('addInterfaceRing='),'Fallback connector geometry must be integrated, not a floating torus');
+});;
+
+test('all shipped rocket presets use compatible modular interfaces',()=>{
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const catStart=html.indexOf('const D=['),catEnd=html.indexOf('function brushed()',catStart);
+ const catCtx={PI:Math.PI};vm.runInNewContext(html.slice(catStart,catEnd)+'\nthis.catalog=DM;',catCtx);
+ const catalog=catCtx.catalog;
+ const preStart=html.indexOf('const PRE=['),preEnd=html.indexOf('function preset(',preStart);
+ assert.ok(preStart>=0&&preEnd>preStart,'Rocket presets must exist');
+ const preCtx={};vm.runInNewContext(html.slice(preStart,preEnd)+'\nthis.presets=PRE;',preCtx);
+ const presets=preCtx.presets;
+ assert.equal(presets.length,18,'Expected all 18 documented rocket presets');
+ const failures=[];
+ for(const preset of presets){
+  for(let i=1;i<preset.p.length;i++){
+   const row=preset.p[i],id=row[0],rel=row[1],parentIndex=row[2],child=catalog[id],parentRow=preset.p[parentIndex],parent=parentRow&&catalog[parentRow[0]];
+   if(!child||!parent){failures.push(preset.n+': missing part/parent '+id);continue}
+   const ok=rel==='u'?RCS.canAxialAttach(child,parent):rel==='d'?RCS.canAxialAttach(parent,child):RCS.canRadialAttach(child,parent);
+   if(!ok)failures.push(preset.n+': '+id+' '+rel+' -> '+parent.id);
+  }
+ }
+ assert.deepEqual(failures,[],'Preset connector mismatches: '+failures.join('; '));
+});
+test('engine cluster nozzle bells maintain geometric clearance',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function enginePositions('),end=model.indexOf('function makeEngine(',start);
+ assert.ok(start>=0&&end>start,'Engine layout helpers must be available');
+ const ctx={PI:Math.PI};
+ vm.runInNewContext(model.slice(start,end)+'\nthis.enginePositions=enginePositions;this.engineNozzleRadius=engineNozzleRadius;',ctx);
+ for(const [id,nb] of [['single',1],['rap33',33],['cluster2',2],['cluster4',4],['cluster5',5],['cluster9',9]]){
+  const d={id,r:1,nb},positions=ctx.enginePositions(d),radius=ctx.engineNozzleRadius(d,positions);
+  assert.equal(positions.length,nb,'Unexpected nozzle count for '+id);
+  assert.ok(radius>0&&Number.isFinite(radius),'Invalid nozzle radius for '+id);
+  for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){
+   const gap=Math.hypot(positions[i][0]-positions[j][0],positions[i][1]-positions[j][1]);
+   assert.ok(radius*2<=gap*.92+1e-9,'Nozzle bells overlap in '+id+' at '+i+'/'+j);
+  }
+ }
+});
+test('decoupler uses separated collars and discrete separation fittings',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function makeDecoupler('),end=model.indexOf('function makeMisc(',start);
+ const block=model.slice(start,end);
+ assert.ok(block.includes('h * .58'),'Decoupler sleeve should remain a thin structural shell');
+ assert.ok(block.includes('side * h * .34'),'Upper and lower collars must be distinct');
+ assert.ok(block.includes('i < 8'),'Separation fittings should be discrete and evenly distributed');
+ assert.ok(!block.includes('h * .34, 0, 0, 0'),'Legacy full-height gold sleeve must not return');
+});
+
+test('expanded nozzle bells retain clearance for every engine profile',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function enginePositions('),end=model.indexOf('function makeEngine(',start);
+ const ctx={PI:Math.PI};
+ vm.runInNewContext(model.slice(start,end)+'\nthis.enginePositions=enginePositions;this.engineNozzleRadius=engineNozzleRadius;this.engineNozzleProfile=engineNozzleProfile;',ctx);
+ for(const id of ['rap33','eVac','be3','eRS25','eMerlin','eAer']){
+  const d={id,r:1,nb:9},positions=ctx.enginePositions(d),radius=ctx.engineNozzleRadius(d,positions);
+  const profile=ctx.engineNozzleProfile(d,radius,1),outer=Math.max(...profile.map(p=>p[0]));
+  for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){
+   const gap=Math.hypot(positions[i][0]-positions[j][0],positions[i][1]-positions[j][1]);
+   assert.ok(outer*2<=gap*.92+1e-9,'Expanded nozzle bells overlap for '+id);
+  }
+ }
+ const profiles=['eVac','be3','eRS25','eMerlin','eAer'].map(id=>ctx.engineNozzleProfile({id},1,1));
+ assert.ok(new Set(profiles.map(p=>Math.max(...p.map(v=>v[0]).map(v=>v.toFixed(4))))).size>=4,'Engine families should have visibly distinct expansion profiles');
+});
+test('spherical pressure vessels include structural top and bottom ports',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf("if (d.id === 'tkSph')"),end=model.indexOf("lathe(g, tankProfile",start);
+ const sphere=model.slice(start,end);
+ assert.ok(sphere.includes("portRadius(d, 'top')")&&sphere.includes("portRadius(d, 'bottom')"),'Spherical tank needs explicit top and bottom ports');
+ assert.ok(sphere.includes('spherical-tank-top-port')&&sphere.includes('spherical-tank-bottom-port'),'Spherical tank ports need integrated connector necks');
+ assert.ok(sphere.includes("h * .5")&&sphere.includes("-h * .5"),'Port end planes must align with declared tank height');
+});
+
+test('rocket plume updater processes every engine effect without leaking loop state',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function updateRocketEffects('),end=model.indexOf('function disposeRocket(',start);
+ const code=model.slice(start,end);
+ assert.ok(code.includes('effect = entry.effect'),'Each cached entry must use its own ground effect');
+ assert.ok(!code.includes('const effect = effects && effects[index]'),'Updater must use the cached entry effect, not an out-of-scope variable');
+ assert.ok(code.includes('effect.visible = false; continue;'),'Missing ground contact must not abort later engine updates');
+ class Vec3 {
+  constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}
+  set(x,y,z){this.x=x;this.y=y;this.z=z;return this}
+  copy(v){this.x=v.x;this.y=v.y;this.z=v.z;return this}
+  clone(){return new Vec3(this.x,this.y,this.z)}
+ }
+ const ctx={T:{Vector3:Vec3},PI:Math.PI,cl:(v,a,b)=>Math.max(a,Math.min(b,v))};
+ vm.runInNewContext(code+'\nthis.updateRocketEffects=updateRocketEffects;',ctx);
+ const makeEffect=()=>({visible:false,position:new Vec3(),userData:{scale:2,ring:{scale:{setScalar(){}},material:{opacity:0}},inner:{scale:{setScalar(){}},material:{opacity:0}},dust:[]}});
+ const makePlume=()=>({visible:false,userData:{L:10,u:{uTm:{value:0},uThr:{value:0},uSl:{value:0},uVac:{value:0}},glow:{material:{opacity:0}}},getWorldPosition(v){return v.set(0,.5,0)}});
+ const plumes=[makePlume(),makePlume()],effects=[makeEffect(),makeEffect()];
+ const engine={userData:{plumes,groundEffects:effects},worldToLocal(v){return v}};
+ const root={userData:{},traverse(fn){fn(engine)},updateMatrixWorld(){},worldToLocal(v){return v},localToWorld(v){return v}};
+ ctx.updateRocketEffects(root,{throttle:.8,time:2,groundY:0});
+ assert.ok(plumes.every(p=>p.visible),'All engine plumes should activate');
+ assert.ok(effects.every(e=>e.visible),'All corresponding ground effects should activate');
+ assert.ok(plumes.every(p=>p.userData.u.uThr.value===.8),'Throttle must propagate to every plume');
+ ctx.updateRocketEffects(root,{throttle:0,time:3});
+ assert.ok(effects.every(e=>!e.visible),'Ground effects must hide when ground contact is not evaluated');
 });
