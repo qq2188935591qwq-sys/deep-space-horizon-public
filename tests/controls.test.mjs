@@ -1439,6 +1439,20 @@ test('airbag landing gear raises survivable touchdown limits while non-airbag ge
   assert.equal(bagSurvive.outcome, 'partial', 'Airbag gear must raise the fatal limit by 30% and preserve the pod');
 });
 
+test('STAR 48 upper stage is flagged as solid propellant so it burns without a liquid tank', () => {
+  const { defs } = loadNamedFromMain(['isSolidProp', 'propType', 'isRocketThrusting']);
+  const ctx = { Math, exports: null };
+  vm.runInNewContext(`${defs}\nthis.exports = { isSolidProp, propType, isRocketThrusting };`, ctx);
+  const { isSolidProp, propType, isRocketThrusting } = ctx.exports;
+  assert.match(html, /id:'star48'[^}]*fuel:'solid'/, 'STAR 48 catalog entry must declare solid fuel');
+  assert.match(html, /id:'star48'[^}]*f:1800/, 'STAR 48 must carry 1800 kg of solid propellant');
+  const d = { id: 'star48', k: 'en', solid: 1, prof: 'solid', fuel: 'solid', e: [6.6e4, 250, 286] };
+  assert.equal(isSolidProp(d), true);
+  assert.equal(propType(d), 'solid');
+  assert.equal(isSolidProp({ id: 'eM', k: 'en' }), false);
+  assert.equal(isRocketThrusting({ dead: 0, F: 0, burn: 0, ig: 1, thr: 0, st: 0 }, [{ alive: 1, stg: 0, f: 1800, d }]), true, 'Solid upper stage must ignite and produce thrust at zero throttle like other solid motors');
+});
+
 test('validateFlightSnapshot validates quicksave payloads and getQualityConfig scales render tiers', () => {
   const { defs } = loadNamedFromMain(['validateFlightSnapshot', 'getQualityConfig']);
   const ctx = {

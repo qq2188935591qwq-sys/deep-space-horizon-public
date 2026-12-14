@@ -298,4 +298,9 @@ test('all 24 new parts are wired through catalog metadata, VAB tabs, description
  for(const side of ['sepMotor','ullageMotor','coldGas','star48']){
   assert.ok(html.includes(side),'Flight logic must reference '+side);
  }
+ for(const id of ['rtg','battery','magBoom','drillArm','airbag','sepMotor','ullageMotor','coldGas']){
+  const d=c[id];
+  assert.ok(d.mountR>0&&d.mountR<=.05,'New radial part must sit flush on its host (small mountR): '+id+' mountR='+d.mountR);
+  assert.ok(d.r>d.mountR,'Radial part physical radius must exceed its mount offset: '+id);
+ }
 });

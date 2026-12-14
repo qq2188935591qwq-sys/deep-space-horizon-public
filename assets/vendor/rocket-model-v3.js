@@ -276,19 +276,19 @@ D.push(
 {id:'pafS',nm:'载荷适配器 PAF S',k:'dc',r:.9,h:.5,m:45,c:'#7b8490',n:'tb',topR:.45,bottomR:.7},
 {id:'pafM',nm:'载荷适配器 PAF M',k:'dc',r:1.25,h:.65,m:80,c:'#7b8490',n:'tb',topR:.9,bottomR:1.25},
 {id:'pafL',nm:'载荷适配器 PAF L',k:'dc',r:1.9,h:.85,m:140,c:'#7b8490',n:'tb',topR:1.2,bottomR:1.9},
-{id:'rtg',nm:'放射性同位素电源',k:'pw',r:.32,h:1,m:48,c:'#3a3f47',n:'r'},
-{id:'battery',nm:'锂离子电池组',k:'pw',r:.26,h:.75,m:32,c:'#59616b',n:'r'},
-{id:'magBoom',nm:'磁强计探杆',k:'sci',r:.22,h:.6,m:26,c:'#c9ced6',n:'r'},
+{id:'rtg',nm:'放射性同位素电源',k:'pw',r:.32,h:1,m:48,c:'#3a3f47',n:'r',mountR:0.02},
+{id:'battery',nm:'锂离子电池组',k:'pw',r:.26,h:.75,m:32,c:'#59616b',n:'r',mountR:0.02},
+{id:'magBoom',nm:'磁强计探杆',k:'sci',r:.22,h:.6,m:26,c:'#c9ced6',n:'r',mountR:0.02},
 {id:'specCam',nm:'多光谱相机舱',k:'sci',r:.75,h:1.6,m:380,c:'#d7dde5',n:'tb',topR:.45,bottomR:.9},
-{id:'drillArm',nm:'钻探取样臂',k:'sci',r:.28,h:1,m:68,c:'#c8cdd4',n:'r'},
+{id:'drillArm',nm:'钻探取样臂',k:'sci',r:.28,h:1,m:68,c:'#c8cdd4',n:'r',mountR:0.03},
 {id:'airlock',nm:'气闸舱',k:'pod',r:1.25,h:3.2,m:2600,c:'#eef1f5',n:'tb'},
 {id:'beamHab',nm:'充气式居住舱',k:'pod',r:1.25,h:3.4,m:1900,c:'#e8e6dc',n:'tb'},
-{id:'airbag',nm:'着陆缓冲气囊',k:'lg',r:.55,h:1.35,m:85,c:'#e8a13a',n:'r'},
+{id:'airbag',nm:'着陆缓冲气囊',k:'lg',r:.55,h:1.35,m:85,c:'#e8a13a',n:'r',mountR:0.03},
 {id:'inflatableDecel',nm:'充气式减速罩',k:'hs',r:1.25,h:1.15,m:390,c:'#a8502c',n:'tb'},
-{id:'sepMotor',nm:'分离小火箭',k:'rc',r:.16,h:.42,m:12,c:'#7c8590',n:'r'},
-{id:'ullageMotor',nm:'沉底小火箭',k:'rc',r:.14,h:.5,m:15,c:'#7c8590',n:'r'},
-{id:'coldGas',nm:'冷气推进组',k:'rc',r:.2,h:.55,m:18,c:'#96a0ac',n:'r'},
-{id:'star48',nm:'STAR 48 固体末级',k:'en',r:.7,h:2.4,m:220,f:1800,e:[6.6e4,250,286],c:'#8d949e',n:'tb',solid:1,prof:'solid'});
+{id:'sepMotor',nm:'分离小火箭',k:'rc',r:.16,h:.42,m:12,c:'#7c8590',n:'r',mountR:0.02},
+{id:'ullageMotor',nm:'沉底小火箭',k:'rc',r:.14,h:.5,m:15,c:'#7c8590',n:'r',mountR:0.02},
+{id:'coldGas',nm:'冷气推进组',k:'rc',r:.2,h:.55,m:18,c:'#96a0ac',n:'r',mountR:0.02},
+{id:'star48',nm:'STAR 48 固体末级',k:'en',r:.7,h:2.4,m:220,f:1800,e:[6.6e4,250,286],c:'#8d949e',n:'tb',solid:1,prof:'solid',fuel:'solid'});
 const DM={};D.forEach(d=>{DM[d.id]=d;if(d.k==='tk'&&!d.fx){const v=PI*d.r*d.r*d.h;d.f=v*1350;d.m=v*65}});
 function brushed(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#c4c9d2';x.fillRect(0,0,256,256);for(let i=0;i<2400;i++){x.fillStyle='rgba('+(Math.random()<.5?'255,255,255':'42,48,62')+','+Math.random()*.16+')';x.fillRect(Math.random()*256,Math.random()*256,Math.random()*96+12,1)}for(let y=32;y<256;y+=64){x.fillStyle='rgba(30,34,44,.22)';x.fillRect(0,y,256,1);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(0,y+1,256,1)}x.fillStyle='rgba(32,36,48,.68)';x.fillRect(0,0,256,3);x.fillRect(0,253,256,3);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
 const BM=brushed(),mat=(c,m,r,map)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,map:map||null}),XMC={},XM=(k,c,m,r,map,ex)=>{if(XMC[k])return XMC[k];const o=new T.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r,map:map||null},ex||{}));o.userData._keep=1;return XMC[k]=o};
