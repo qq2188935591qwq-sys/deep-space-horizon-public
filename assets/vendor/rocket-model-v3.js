@@ -264,6 +264,31 @@ RP('soyP','联盟号飞船','pod',1.1,3.6,6500,0,0,'#d8d6cc','tb'),RP('soyT3','�
 RP('les','逃逸塔','nos',.55,10,3200,0,0,'#f2f2f2','b'),RP('cm','阿波罗指令舱','pod',1.95,3.2,5400,0,0,'#d8d8d8','tb'),RP('sm','阿波罗服务舱','tk',1.95,7.5,4200,28000,0,'#d8d8d8','tb',{s:'#555'}),RP('aj10','AJ10 发动机','en',.6,3,300,0,[9.1e4,200,324],'#4a4f58','tb'),RP('sla','登月舱适配器','dc',3.3,5,1600,0,0,'#e8e8e8','tb'),RP('s4b','S-IVB 三级箱','tk',3.3,17.8,8500,145000,0,'#f2f2f2','tb',{s:'#111'}),RP('j2','J-2','en',1.2,3.4,1500,0,[1.033e6,300,421],'#4a4f58','tb'),RP('is2','S-II 级间','dc',5,3,3600,0,0,'#e8e8e8','tb'),RP('s2','S-II 二级箱','tk',5.05,24.9,26000,540000,0,'#f2f2f2','tb',{s:'#111'}),RP('j25','J-2×5','en',5,3.4,7500,0,[5.17e6,300,421],'#4a4f58','tb',{nb:5}),RP('is1','S-IC 级间','dc',5.05,3,3600,0,0,'#e8e8e8','tb'),RP('s1','S-IC 一级箱','tk',5.05,33,82000,2450000,0,'#f2f2f2','tb',{s:'#111'}),RP('f1','F-1×5','en',5.05,5.5,40000,0,[4.75e7,263,304],'#4a4f58','tb',{nb:5}),
 RP('ssShip','星舰飞船 Starship','pod',2.25,18,22000,0,0,'#c6ccd4','tb'),RP('ssTank','星舰储箱','tk',2.25,22,18000,580000,0,'#c4cad2','tb',{s:'#1b2028',st:1}),RP('rapV','猛禽×6（真空/海平面）','en',2.2,3.2,6500,0,[1.15e7,330,382],'#3e4550','tb',{nb:6}),RP('dcSH','热分离环','dc',2.25,1.4,2400,0,0,'#6d7480','tb'),RP('shT','超重助推 Super Heavy','tk',2.25,42,46000,1950000,0,'#c4cad2','tb',{s:'#1b2028',st:1}),RP('rap33','猛禽×33','en',2.25,3.4,26000,0,[4.8e7,327,350],'#353b45','tb',{nb:9}),
 RP('czF','长征五号整流罩','nos',2.5,12.2,1600,0,0,'#f2f4f8','b'),RP('czP','深空探月载荷','pod',2.5,3.2,4200,0,0,'#e8ecf2','tb'),RP('czT2','长五芯二级氢氧箱','tk',2.5,11,3600,68000,0,'#f3f4f6','tb',{s:'#1e4ca1'}),RP('yf75','YF-75D×2','en',1.8,2.6,1100,0,[1.8e6,310,442],'#4a5260','tb',{nb:2}),RP('dcCZ','长五级间段','dc',2.5,1.6,1400,0,0,'#dfe4ec','tb'),RP('czT1','长五芯一级箱','tk',2.5,24,9500,260000,0,'#f3f4f6','tb',{s:'#c8281e'}),RP('yf77','YF-77×2','en',2.4,2.8,2800,0,[4.2e6,330,430],'#424854','tb',{nb:2}),RP('czB','3.35m 液体助推','sb',1.35,21,3800,140000,[2.65e6,305,335],'#f2f3f5','r',{fuel:'liquid'}));
+D.push(
+{id:'adS',nm:'变径连接环 S',k:'st',r:.9,h:.55,m:35,c:'#66707c',n:'tb',topR:.7,bottomR:.9},
+{id:'adM',nm:'变径连接环 M',k:'st',r:1.25,h:.7,m:55,c:'#66707c',n:'tb',topR:.9,bottomR:1.25},
+{id:'adL',nm:'变径连接环 L',k:'st',r:1.9,h:.9,m:95,c:'#66707c',n:'tb',topR:1.25,bottomR:1.9},
+{id:'adXL',nm:'变径连接环 XL',k:'st',r:2.5,h:1.05,m:150,c:'#66707c',n:'tb',topR:1.9,bottomR:2.5},
+{id:'espa',nm:'多星分配器 ESPA',k:'st',r:1.25,h:.55,m:210,c:'#3f4753',n:'tb',topR:.9,bottomR:1.25},
+{id:'truss',nm:'开放桁架段 M',k:'st',r:1.25,h:3.2,m:140,c:'#5b6470',n:'tb'},
+{id:'dockActive',nm:'主动对接口',k:'st',r:.9,h:.62,m:85,c:'#aeb7c2',n:'tb'},
+{id:'dockPassive',nm:'被动对接口',k:'st',r:.9,h:.36,m:55,c:'#aeb7c2',n:'tb'},
+{id:'pafS',nm:'载荷适配器 PAF S',k:'dc',r:.9,h:.5,m:45,c:'#7b8490',n:'tb',topR:.45,bottomR:.7},
+{id:'pafM',nm:'载荷适配器 PAF M',k:'dc',r:1.25,h:.65,m:80,c:'#7b8490',n:'tb',topR:.9,bottomR:1.25},
+{id:'pafL',nm:'载荷适配器 PAF L',k:'dc',r:1.9,h:.85,m:140,c:'#7b8490',n:'tb',topR:1.2,bottomR:1.9},
+{id:'rtg',nm:'放射性同位素电源',k:'pw',r:.32,h:1,m:48,c:'#3a3f47',n:'r'},
+{id:'battery',nm:'锂离子电池组',k:'pw',r:.26,h:.75,m:32,c:'#59616b',n:'r'},
+{id:'magBoom',nm:'磁强计探杆',k:'sci',r:.22,h:.6,m:26,c:'#c9ced6',n:'r'},
+{id:'specCam',nm:'多光谱相机舱',k:'sci',r:.75,h:1.6,m:380,c:'#d7dde5',n:'tb',topR:.45,bottomR:.9},
+{id:'drillArm',nm:'钻探取样臂',k:'sci',r:.28,h:1,m:68,c:'#c8cdd4',n:'r'},
+{id:'airlock',nm:'气闸舱',k:'pod',r:1.25,h:3.2,m:2600,c:'#eef1f5',n:'tb'},
+{id:'beamHab',nm:'充气式居住舱',k:'pod',r:1.25,h:3.4,m:1900,c:'#e8e6dc',n:'tb'},
+{id:'airbag',nm:'着陆缓冲气囊',k:'lg',r:.55,h:1.35,m:85,c:'#e8a13a',n:'r'},
+{id:'inflatableDecel',nm:'充气式减速罩',k:'hs',r:1.25,h:1.15,m:390,c:'#a8502c',n:'tb'},
+{id:'sepMotor',nm:'分离小火箭',k:'rc',r:.16,h:.42,m:12,c:'#7c8590',n:'r'},
+{id:'ullageMotor',nm:'沉底小火箭',k:'rc',r:.14,h:.5,m:15,c:'#7c8590',n:'r'},
+{id:'coldGas',nm:'冷气推进组',k:'rc',r:.2,h:.55,m:18,c:'#96a0ac',n:'r'},
+{id:'star48',nm:'STAR 48 固体末级',k:'en',r:.7,h:2.4,m:220,f:1800,e:[6.6e4,250,286],c:'#8d949e',n:'tb',solid:1,prof:'solid'});
 const DM={};D.forEach(d=>{DM[d.id]=d;if(d.k==='tk'&&!d.fx){const v=PI*d.r*d.r*d.h;d.f=v*1350;d.m=v*65}});
 function brushed(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#c4c9d2';x.fillRect(0,0,256,256);for(let i=0;i<2400;i++){x.fillStyle='rgba('+(Math.random()<.5?'255,255,255':'42,48,62')+','+Math.random()*.16+')';x.fillRect(Math.random()*256,Math.random()*256,Math.random()*96+12,1)}for(let y=32;y<256;y+=64){x.fillStyle='rgba(30,34,44,.22)';x.fillRect(0,y,256,1);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(0,y+1,256,1)}x.fillStyle='rgba(32,36,48,.68)';x.fillRect(0,0,256,3);x.fillRect(0,253,256,3);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
 const BM=brushed(),mat=(c,m,r,map)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,map:map||null}),XMC={},XM=(k,c,m,r,map,ex)=>{if(XMC[k])return XMC[k];const o=new T.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r,map:map||null},ex||{}));o.userData._keep=1;return XMC[k]=o};
@@ -622,6 +647,8 @@ function addWindow(g, x, y, z, radius, rotationY = 0) {
   addSphere(g, radius * .23, radius * .14, radius * .035, RM('glass_glint', '#b6dcf4', .25, .16, null, { emissive: '#467da8', emissiveIntensity: .22 }), x - radius * .24, y + radius * .22, z + radius * .14, 16, 10).rotation.y = rotationY;
 }
 function makePod(d, g) {
+  if (d.id === 'airlock') { makeAirlock(d, g); return; }
+  if (d.id === 'beamHab') { makeBeamHab(d, g); return; }
   const h = d.h, r = d.r, isSteel = d.id === 'ssShip';
   const shell = isSteel ? R.steel() : d.id === 'lm' ? RM('lander_gold', '#d4bd7b', .55, .38, BM) : RM('capsule_shell_' + d.id, d.c || '#e9edf2', .32, .36, paintTexture(d.c || '#e9edf2'));
   if (d.id === 'ssShip') {
@@ -801,6 +828,7 @@ function makeNoseOrFairing(d, g) {
   }
 }
 function makeHeatShield(d, g) {
+  if (d.id === 'inflatableDecel') { makeInflatableDecel(d, g); return; }
   const r = d.r, h = d.h, dark = d.id === 'hsX2' ? '#282321' : '#6b5135';
   const body = RM('ablative_' + d.id, dark, .10, .94, tileTexture(), { bumpMap: tkBump(), bumpScale: .055 });
   const geo = new T.CylinderGeometry(r, r * .94, h, 96, 3, false);
@@ -819,6 +847,7 @@ function makeHeatShield(d, g) {
   addBoltRing(g, r * .99, h * .35, d.id === 'hsX2' ? 96 : 72, .012 * r, R.aluminum());
 }
 function makeInterstage(d, g) {
+  if (d.id === 'pafS' || d.id === 'pafM' || d.id === 'pafL') { makePaf(d, g); return; }
   const r = d.r, h = d.h, shell = RM('interstage_' + d.id, d.c || '#aeb6c1', .38, .50, BM);
   // Aerodynamic stage skirt: wider lower shoulder, tapered closed shell, and flush upper adapter.
   const lowerR = r * 1.075, upperR = r * .995;
@@ -892,6 +921,7 @@ function engineNozzleProfile(d, rr, len) {
   ];
 }
 function makeEngine(d, g) {
+  if (d.id === 'star48') { makeStar48(d, g); return; }
   const r = d.r, h = d.h, positions = enginePositions(d), nb = positions.length;
   const nozzleRadius = engineNozzleRadius(d, positions);
   const isIon = d.prof === 'ion', isNuclear = d.prof === 'nuc', isAero = d.id === 'eAer' || d.id === 'eAeroL';
@@ -1017,6 +1047,7 @@ function makeSolidBooster(d, g) {
   g.userData.plumes = [plume]; g.userData.groundEffects = [makeGroundEffect(g, Math.max(r * 2.0, .5))];
 }
 function makeLandingGear(d, g) {
+  if (d.id === 'airbag') { makeAirbag(d, g); return; }
   const r = d.r, h = d.h, heavy = d.id === 'lgHeavy', legMat = R.aluminum(), dark = R.dark();
   addBox(g, r * 2.4, h * .18, r * 1.8, dark, 0, h * .35, 0);
   for (const side of [-1, 1]) {
@@ -1104,6 +1135,9 @@ function makeWheel(d, g) {
   g.userData.steers = steers; g.userData.wheels = wheels;
 }
 function makeReactionControl(d, g) {
+  if (d.id === 'sepMotor') { makeSepMotor(d, g); return; }
+  if (d.id === 'ullageMotor') { makeUllageMotor(d, g); return; }
+  if (d.id === 'coldGas') { makeColdGas(d, g); return; }
   const r = d.r, h = d.h;
   if (d.id === 'gridFin') {
     addBox(g, r * 1.5, h * .3, r * 1.3, R.dark());
@@ -1173,6 +1207,1760 @@ function makeDecoupler(d, g) {
   }
   addRing(g, r * .91, .025, 0, dark);
 }
+/* =====================================================================
+ * 新增高精度部件（结构 / 载荷适配器 / 电源 / 科学 / 舱段 / 回收 / 末级）
+ * 只新增私有辅助与 builder，不改动既有材质/几何 helper 的签名。
+ * ===================================================================== */
+/* ---------- 私有贴图与材质 ---------- */
+function clothTex(key, base, thread, stitch) {
+  if (TEX[key]) return TEX[key];
+  return TEX[key] = canvasTex(512, 512, (x, w, h) => {
+    x.fillStyle = base; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < w; i += 8) {
+      x.fillStyle = i % 16 < 8 ? thread : 'rgba(0,0,0,.06)';
+      x.fillRect(i, 0, 3, h);
+    }
+    for (let j = 0; j < h; j += 8) {
+      x.fillStyle = j % 16 < 8 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.08)';
+      x.fillRect(0, j, w, 3);
+    }
+    for (let i = 0; i < 240; i++) {
+      x.fillStyle = 'rgba(' + (Math.random() < .5 ? '255,255,255' : '18,18,18') + ',' + (Math.random() * .05) + ')';
+      x.fillRect(Math.random() * w, Math.random() * h, Math.random() * 26 + 4, Math.random() * 6 + 1);
+    }
+    if (stitch) {
+      x.strokeStyle = stitch; x.lineWidth = 2; x.setLineDash([7, 6]);
+      for (let k = 0; k < 4; k++) {
+        const yy = (k + .5) * h / 4;
+        x.beginPath(); x.moveTo(0, yy); x.lineTo(w, yy); x.stroke();
+      }
+      x.setLineDash([]);
+    }
+  });
+}
+function clothMat(key, base, thread, stitch, rough, metal) {
+  return RM('cloth_' + key, '#ffffff', metal == null ? .05 : metal, rough == null ? .82 : rough,
+    clothTex('cloth_' + key, base, thread, stitch), { side: T.DoubleSide });
+}
+function carbonTexV3() {
+  if (TEX.carbonV3) return TEX.carbonV3;
+  return TEX.carbonV3 = canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = '#262b33'; x.fillRect(0, 0, w, h);
+    for (let yy = 0; yy < h; yy += 16) for (let xx = 0; xx < w; xx += 16) {
+      const odd = ((xx / 16 + yy / 16) & 1) === 1;
+      x.fillStyle = odd ? 'rgba(130,140,155,.22)' : 'rgba(6,8,12,.30)';
+      x.fillRect(xx + 1, yy + 1, 13, 13);
+      x.fillStyle = 'rgba(255,255,255,.045)'; x.fillRect(xx + 1, yy + 1, 13, 1);
+    }
+  });
+}
+function carbonMat() { return RM('carbon_fiber_dsh', '#ffffff', .46, .36, carbonTexV3(), { bumpMap: tkBump(), bumpScale: .012 }); }
+function goldFoilMat() { return RM('gold_mli_dsh', '#d8a64a', .72, .34, foilTex(), { bumpMap: tkBump(), bumpScale: .022 }); }
+function orangeMat(key, hex) { return RM('orange_' + key, hex || '#d06a2a', .38, .46, paintTexture(hex || '#d06a2a', 'fine')); }
+/* ---------- 私有几何辅助 ---------- */
+function addBoltCircle(parent, cx, cy, cz, radius, count, size, material, ax, ay, az) {
+  const axis = new T.Vector3(ax == null ? 0 : ax, ay == null ? 1 : ay, az == null ? 0 : az).normalize();
+  const ref = Math.abs(axis.y) > .9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0);
+  const u = ref.clone().cross(axis).normalize();
+  const v = new T.Vector3().crossVectors(axis, u).normalize();
+  const geo = new T.CylinderGeometry(size, size, Math.max(.012, size * .42), 8, 1, false);
+  const mesh = new T.InstancedMesh(geo, material, count), dummy = new T.Object3D();
+  const up = new T.Vector3(0, 1, 0), p = new T.Vector3();
+  for (let i = 0; i < count; i++) {
+    const a = i * PI * 2 / count;
+    p.set(cx, cy, cz).addScaledVector(u, Math.cos(a) * radius).addScaledVector(v, Math.sin(a) * radius);
+    dummy.position.copy(p);
+    dummy.quaternion.setFromUnitVectors(up, axis);
+    dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
+}
+function addBoltRingX(parent, x, radius, count, size, material) {
+  const geo = new T.CylinderGeometry(size, size, Math.max(.012, size * .42), 8, 1, false);
+  const mesh = new T.InstancedMesh(geo, material, count), dummy = new T.Object3D(), up = new T.Vector3(0, 1, 0);
+  for (let i = 0; i < count; i++) {
+    const a = i * PI * 2 / count, ny = Math.cos(a), nz = Math.sin(a);
+    dummy.position.set(x, ny * (radius + size * .2), nz * (radius + size * .2));
+    dummy.quaternion.setFromUnitVectors(up, new T.Vector3(0, ny, nz));
+    dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
+}
+function addRingAxis(parent, radius, tube, x, y, z, material, axis, segs) {
+  const m = makePartMesh(parent, new T.TorusGeometry(Math.max(.001, radius), Math.max(.002, tube), 10, segs || 64), material, x, y, z);
+  if (axis === 'x') m.rotation.y = PI / 2;
+  else if (axis === 'y') m.rotation.x = PI / 2;
+  return m;
+}
+function addInstSpheres(parent, pts, radius, material, ws, hs) {
+  if (!pts.length) return null;
+  const mesh = new T.InstancedMesh(new T.SphereGeometry(radius, ws || 14, hs || 9), material, pts.length);
+  const dummy = new T.Object3D();
+  pts.forEach((p, i) => { dummy.position.set(p[0], p[1], p[2]); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); });
+  mesh.instanceMatrix.needsUpdate = true; mesh.castShadow = true; parent.add(mesh); return mesh;
+}
+function addConeRib(parent, a, y0, y1, r0, r1, w, lip, material) {
+  const len = Math.hypot(y1 - y0, r1 - r0);
+  const rm = (r0 + r1) * .5 + lip * .32;
+  const m = addBox(parent, lip, len, w, material, Math.cos(a) * rm, (y0 + y1) * .5, Math.sin(a) * rm);
+  m.rotation.set(0, -a, Math.atan2(r0 - r1, y1 - y0));
+  return m;
+}
+function coneFrame(parent, a, y, r, tilt) {
+  const grp = new T.Group();
+  grp.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+  grp.rotation.set(0, -a, tilt || 0);
+  parent.add(grp); return grp;
+}
+function radialGroup(parent, angle, radius, y) {
+  const grp = new T.Group();
+  grp.position.set(Math.cos(angle) * (radius || 0), y || 0, Math.sin(angle) * (radius || 0));
+  grp.rotation.y = -angle;
+  parent.add(grp); return grp;
+}
+function axialGroup(parent, x, angle) {
+  const grp = new T.Group();
+  grp.position.set(x || 0, 0, 0);
+  grp.rotation.x = angle || 0;
+  parent.add(grp); return grp;
+}
+function addStrutBundle(parent, pairs, radius, material, radial) {
+  if (!pairs || !pairs.length) return null;
+  const up = new T.Vector3(0, 1, 0), geos = [];
+  for (const p of pairs) {
+    const va = new T.Vector3(p[0][0], p[0][1], p[0][2]), vb = new T.Vector3(p[1][0], p[1][1], p[1][2]);
+    const delta = new T.Vector3().subVectors(vb, va), len = delta.length();
+    if (len < 1e-5) continue;
+    const geo = new T.CylinderGeometry(radius, radius, len, radial || 6, 1, false);
+    const q = new T.Quaternion().setFromUnitVectors(up, delta.clone().normalize());
+    geo.applyMatrix4(new T.Matrix4().compose(new T.Vector3().addVectors(va, vb).multiplyScalar(.5), q, new T.Vector3(1, 1, 1)));
+    geos.push(geo);
+  }
+  const merged = mergeGeoList(geos);
+  if (!merged) return null;
+  return makePartMesh(parent, merged, material);
+}
+function hexRingGeo(outerR, innerR, thick) {
+  const sh = new T.Shape();
+  for (let i = 0; i < 6; i++) {
+    const a = i * PI / 3 + PI / 6, x = Math.cos(a) * outerR, y = Math.sin(a) * outerR;
+    if (i === 0) sh.moveTo(x, y); else sh.lineTo(x, y);
+  }
+  sh.closePath();
+  const hole = new T.Path();
+  hole.absarc(0, 0, innerR, 0, PI * 2, true);
+  sh.holes.push(hole);
+  const geo = new T.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false, curveSegments: 40 });
+  geo.translate(0, 0, -thick * .5);
+  geo.rotateX(-PI / 2);
+  return geo;
+}
+/* ---------- 结构件：锥形承力适配器 ---------- */
+function makeConeAdapter(d, g) {
+  const R0 = portRadius(d, 'bottom'), R1 = portRadius(d, 'top'), h = d.h;
+  const steel = R.aluminum(), dark = R.dark(), bright = R.steel(), gold = goldFoilMat();
+  const shellMat = RM('adapter_shell_' + d.id, d.c || '#66707c', .54, .38, paintTexture(d.c || '#66707c', 'fine'), { bumpMap: tkBump(), bumpScale: .016 });
+  const k = Math.max(.65, R0);
+  const endH = cl(h * .16, .04, .11);
+  const innerR = Math.max(.10, R1 * .52);
+  const prof = [[innerR, -h / 2], [R0, -h / 2], [R0, -h / 2 + endH], [R1, h / 2 - endH], [R1, h / 2], [innerR, h / 2], [innerR, -h / 2]];
+  const sh = lathe(g, prof, shellMat, 0, 0, 0, 112, 'conical-load-adapter-shell');
+  sh.material.side = T.DoubleSide;
+  const tilt = Math.atan2(R0 - R1, h);
+  const rAt = y => R0 + (R1 - R0) * (y + h / 2) / h;
+  const bSize = cl(R0 * .020, .012, .03);
+  addBoltCircle(g, 0, -h / 2 + bSize * .21, 0, R0 * .90, Math.max(18, Math.round(R0 * 38)), bSize, bright, 0, -1, 0);
+  addBoltCircle(g, 0, h / 2 - bSize * .21, 0, R1 * .90, Math.max(16, Math.round(R1 * 38)), bSize, bright, 0, 1, 0);
+  addRing(g, R0 - .012 * k, .014 * k, -h / 2 + endH * .92, dark, 96);
+  addRing(g, R1 - .010 * k, .012 * k, h / 2 - endH * .92, dark, 96);
+  addBoltRing(g, R0 - .006 * k, -h / 2 + endH * 1.42, 40, bSize * .85, bright);
+  addBoltRing(g, R1 - .005 * k, h / 2 - endH * 1.42, 36, bSize * .85, bright);
+  addLongSeams(g, R0 * .999, endH * .72, 16, dark, .006 * k).position.y = -h / 2 + endH * .5;
+  addLongSeams(g, R1 * .999, endH * .72, 16, dark, .006 * k).position.y = h / 2 - endH * .5;
+  const nRib = (d.id === 'adS' || d.id === 'adM') ? 8 : 12;
+  for (let i = 0; i < nRib; i++) {
+    const a = (i + .5) * PI * 2 / nRib;
+    addConeRib(g, a, -h / 2 + endH, h / 2 - endH, R0, R1, .016 * k, .022 * k, i % 3 === 0 ? bright : steel);
+  }
+  const bandCount = (d.id === 'adL' || d.id === 'adXL') ? 2 : 0;
+  for (let b = 0; b < bandCount; b++) {
+    const y = (b - (bandCount - 1) / 2) * h * .30, rr = rAt(y);
+    addRing(g, rr - .006, .016 * k, y, bright, 96);
+    addBoltRing(g, rr, y, Math.max(24, Math.round(rr * 34)), .010 * k, dark);
+  }
+  // 检修口（带四角螺钉与拉手）
+  const pl = Math.max(.075, h * .20), pw = Math.max(.06, h * .16);
+  [.55, 2.35, 3.9].forEach((a, idx) => {
+    const y = idx === 1 ? h * .07 : -h * .10;
+    const grp = coneFrame(g, a, y, rAt(y) + .004, tilt);
+    addBox(grp, .022, pl, pw, dark, 0, 0, 0);
+    addBox(grp, .016, pl * .76, pw * .76, steel, .008, 0, 0);
+    for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      const bolt = addCylinder(grp, .008 * k, .008 * k, .012, bright, .018, sy * pl * .40, sz * pw * .40, 8);
+      bolt.rotation.z = -PI / 2;
+    }
+    addBox(grp, .010, pl * .30, pw * .26, dark, .018, 0, 0);
+    addStrut(grp, [.030, -pl * .18, 0], [.030, pl * .18, 0], .007 * k, bright);
+  });
+  // MLI 金箔补丁
+  [[.05, -.05], [1.7, .02], [4.8, -.1]].forEach((p, i) => {
+    const a = p[0], y = p[1] * h + (i % 2 ? h * .04 : -h * .02);
+    const grp = coneFrame(g, a, y, rAt(y) + .003, tilt);
+    addBox(grp, .012, Math.max(.09, h * .26), Math.max(.07, h * .20), gold, 0, 0, 0);
+    for (const yy of [-.22, .22]) addBox(grp, .014, Math.max(.02, h * .035), Math.max(.07, h * .21), dark, .002, yy * Math.max(.4, h), 0);
+  });
+  // 线缆管与卡箍
+  [1.15, 4.2].forEach((a, idx) => {
+    const pts = [];
+    for (let j = 0; j <= 5; j++) {
+      const y = -h * .42 + h * .84 * j / 5, rr = rAt(y) + .012 * k;
+      pts.push([Math.cos(a) * rr, y, Math.sin(a) * rr]);
+    }
+    addTube(g, pts, .011 * k, idx ? dark : steel, 40, 8);
+    for (const yy of [-h * .28, 0, h * .28]) {
+      const rr = rAt(yy) + .012 * k;
+      addBox(g, .04 * k, .035, .05 * k, dark, Math.cos(a) * rr, yy, Math.sin(a) * rr).rotation.y = -a;
+    }
+  });
+  addRing(g, innerR + .012, .014 * k, h / 2 - endH * .55, dark, 80);
+  addRing(g, innerR + .012, .014 * k, -h / 2 + endH * .55, dark, 80);
+  // 铭牌
+  const label = coneFrame(g, 1.35, -h * .05, rAt(-h * .05) + .004, tilt);
+  addBox(label, .012, .07, .16, bright, 0, 0, 0);
+  addBox(label, .014, .016, .13, dark, .002, .012, 0);
+  addBox(label, .014, .012, .10, dark, .002, -.008, 0);
+}
+/* ---------- 结构件：ESPA 六边形多星分配器 ---------- */
+function makeEspa(d, g) {
+  const h = d.h, R0 = portRadius(d, 'bottom'), R1 = portRadius(d, 'top');
+  const steel = R.aluminum(), dark = R.dark(), bright = R.steel(), gold = goldFoilMat();
+  const shellMat = RM('espa_ring_shell', d.c || '#3f4753', .58, .36, paintTexture(d.c || '#3f4753', 'fine'), { bumpMap: tkBump(), bumpScale: .02 });
+  const hexR = R0 * .92, apothem = hexR * .8660254, innerR = hexR * .46;
+  const bodyH = h * .78, tH = (h - bodyH) / 2;
+  let prof = [[innerR, -h / 2], [R0, -h / 2], [R0, -h / 2 + tH * .36], [hexR * .985, -h / 2 + tH], [innerR, -h / 2 + tH], [innerR, -h / 2]];
+  const lower = lathe(g, prof, shellMat, 0, 0, 0, 96, 'espa-lower-transition'); lower.material.side = T.DoubleSide;
+  prof = [[innerR, h / 2 - tH], [hexR * .985, h / 2 - tH], [R1, h / 2 - tH * .36], [R1, h / 2], [innerR, h / 2], [innerR, h / 2 - tH]];
+  const upper = lathe(g, prof, shellMat, 0, 0, 0, 96, 'espa-upper-transition'); upper.material.side = T.DoubleSide;
+  makePartMesh(g, hexRingGeo(hexR, innerR, bodyH), shellMat, 0, 0, 0).name = 'espa-hexagonal-ring';
+  // 六条外棱立柱
+  for (let i = 0; i < 6; i++) {
+    const a = i * PI / 3 + PI / 6;
+    addBox(g, Math.max(.03, hexR * .045), bodyH * .98, Math.max(.03, hexR * .045), bright, Math.cos(a) * hexR * .995, 0, Math.sin(a) * hexR * .995).rotation.y = -a;
+    addCylinder(g, .018, .018, bodyH * 1.02, dark, Math.cos(a) * hexR * 1.005, 0, Math.sin(a) * hexR * 1.005, 10);
+  }
+  // 六个侧面圆形星箭端口
+  const pyro = orangeMat('espa_sep', '#d06a2a');
+  for (let i = 0; i < 6; i++) {
+    const a = i * PI / 3;
+    const port = new T.Group();
+    port.position.set(Math.cos(a) * apothem, 0, Math.sin(a) * apothem);
+    port.rotation.set(0, -a, -PI / 2);
+    port.scale.setScalar(.74);
+    g.add(port);
+    addCylinder(port, .27, .285, .045, shellMat, 0, .02, 0, 40);
+    addRing(port, .285, .024, .02, bright, 48);
+    addRing(port, .255, .012, .045, dark, 40);
+    addCylinder(port, .235, .235, .012, dark, 0, .043, 0, 36);
+    addCylinder(port, .19, .19, .02, steel, 0, .052, 0, 32);
+    addBoltCircle(port, 0, .046, 0, .248, 12, .013, bright, 0, 1, 0);
+    addBoltCircle(port, 0, .063, 0, .185, 8, .010, steel, 0, 1, 0);
+    addCylinder(port, .09, .10, .022, bright, 0, .068, 0, 24);
+    addRing(port, .095, .010, .082, gold, 24);
+    // 分离弹簧筒 ×3
+    for (let s = 0; s < 3; s++) {
+      const b2 = s * PI * 2 / 3 + PI / 6, sx = Math.cos(b2) * .20, sz = Math.sin(b2) * .20;
+      addCylinder(port, .028, .032, .10, steel, sx, .085, sz, 14);
+      addCylinder(port, .020, .020, .028, pyro, sx, .148, sz, 12);
+      addRing(port, .031, .006, .035, bright, 16).position.set(sx, .035, sz);
+    }
+    // 包带卡座
+    for (const sgn of [-1, 1]) {
+      addBox(port, .06, .075, .07, dark, 0, .04, sgn * .255);
+      addBox(port, .085, .022, .10, bright, 0, .082, sgn * .255);
+      const lock = addCylinder(port, .016, .016, .05, bright, 0, .06, sgn * .30, 10);
+      lock.rotation.x = PI / 2;
+    }
+    // 内圈线束与标志
+    addRing(port, .155, .008, .068, dark, 24);
+  }
+  // 过渡段加强环、螺栓与线束
+  addRing(g, R0 - .012, .014, -h / 2 + tH * .44, dark, 96);
+  addRing(g, R1 - .012, .014, h / 2 - tH * .44, dark, 96);
+  addBoltRing(g, R0 - .006, -h / 2 + tH * .52, 44, .010, bright);
+  addBoltRing(g, R1 - .006, h / 2 - tH * .52, 40, .010, bright);
+  const bs = cl(R0 * .018, .012, .026);
+  addBoltCircle(g, 0, -h / 2 + bs * .21, 0, R0 * .93, 44, bs, bright, 0, -1, 0);
+  addBoltCircle(g, 0, h / 2 - bs * .21, 0, R1 * .93, 36, bs, bright, 0, 1, 0);
+  addRing(g, innerR + .012, .016, 0, dark, 80);
+  addRing(g, innerR + .012, .016, -bodyH * .42, steel, 80);
+  addRing(g, innerR + .012, .016, bodyH * .42, steel, 80);
+  const rOut = y => {
+    if (y < -h / 2 + tH) return R0 + (hexR * .985 - R0) * ((y + h / 2) / tH);
+    if (y > h / 2 - tH) return hexR * .985 + (R1 - hexR * .985) * ((y - (h / 2 - tH)) / tH);
+    return hexR;
+  };
+  for (let i = 0; i < 3; i++) {
+    const a = PI / 6 + i * PI * 2 / 3;
+    const pts = [];
+    for (let j = 0; j <= 6; j++) {
+      const y = -h * .44 + h * .88 * j / 6, rr = rOut(y) + .012;
+      pts.push([Math.cos(a) * rr, y, Math.sin(a) * rr]);
+    }
+    addTube(g, pts, .010, i === 0 ? gold : dark, 32, 8);
+    for (const y of [-h * .22, 0, h * .22]) {
+      const rr = rOut(y) + .012;
+      addBox(g, .035, .03, .04, bright, Math.cos(a) * rr, y, Math.sin(a) * rr).rotation.y = -a;
+    }
+  }
+  // 下过渡段金箔补丁
+  const tTilt = Math.atan2(R0 - hexR * .985, tH);
+  [.9, 2.4, 4.6].forEach(a => {
+    const grp = coneFrame(g, a, -h / 2 + tH * .55, (R0 + hexR * .985) * .5 + .004, tTilt);
+    addBox(grp, .012, tH * .50, Math.max(.10, h * .22), gold, 0, 0, 0);
+  });
+  addRing(g, R1 * .80, .012, h / 2 - .005, dark, 64);
+}
+/* ---------- 结构件：开放桁架段 ---------- */
+function makeTruss(d, g) {
+  const r = portRadius(d, 'top'), h = d.h;
+  const steel = R.aluminum(), dark = R.dark(), bright = R.steel(), carb = carbonMat();
+  const fH = cl(h * .04, .06, .13);
+  const beamR = r * .84;
+  const bd = Math.max(.035, r * .045), bw = Math.max(.045, r * .06);
+  const bSize = cl(r * .011, .009, .022);
+  for (const sy of [-1, 1]) {
+    const y0 = sy * h / 2, y1 = sy * (h / 2 - fH);
+    const prof = [[r * .86, y0], [r, y0], [r, y1], [r * .86, y1], [r * .86, y0]];
+    const fl = lathe(g, prof, steel, 0, 0, 0, 96, 'truss-end-flange'); fl.material.side = T.DoubleSide;
+    addBoltCircle(g, 0, y0 - sy * bSize * .21, 0, r * .93, 40, bSize, bright, 0, sy, 0);
+    addBoltRing(g, r - .006, y1 + sy * fH * .5, 44, bSize * .8, dark);
+  }
+  const count = 6;
+  const levelN = Math.max(3, Math.round(h / .62));
+  const yLo = -h / 2 + fH, yHi = h / 2 - fH;
+  const levels = [];
+  for (let i = 0; i <= levelN; i++) levels.push(yLo + (yHi - yLo) * i / levelN);
+  const vertex = [];
+  for (let i = 0; i < count; i++) { const a = i * PI * 2 / count; vertex.push([Math.cos(a), Math.sin(a)]); }
+  // 六根碳纤维纵梁
+  for (let i = 0; i < count; i++) {
+    const a = i * PI * 2 / count;
+    addBox(g, bd, yHi - yLo + fH * .5, bw, carb, Math.cos(a) * beamR, 0, Math.sin(a) * beamR).rotation.y = -a;
+    for (const y of [yLo + .02, yHi - .02]) addBox(g, bd * 1.25, fH * .62, bw * 1.25, bright, Math.cos(a) * beamR, y, Math.sin(a) * beamR).rotation.y = -a;
+  }
+  // 环向与斜向撑杆（合并成单网格）
+  const rods = [];
+  const nodePts = [];
+  for (let li = 0; li <= levelN; li++) {
+    for (let i = 0; i < count; i++) {
+      const a = i * PI * 2 / count;
+      nodePts.push([Math.cos(a) * beamR, levels[li], Math.sin(a) * beamR]);
+    }
+  }
+  for (let li = 0; li <= levelN; li++) {
+    for (let i = 0; i < count; i++) {
+      const a0 = i * PI * 2 / count, a1 = (i + 1) * PI * 2 / count;
+      const p0 = [Math.cos(a0) * beamR, levels[li], Math.sin(a0) * beamR];
+      const p1 = [Math.cos(a1) * beamR, levels[li], Math.sin(a1) * beamR];
+      rods.push([p0, p1]);
+      if (li < levelN) {
+        const up0 = [Math.cos(a0) * beamR, levels[li + 1], Math.sin(a0) * beamR];
+        const up1 = [Math.cos(a1) * beamR, levels[li + 1], Math.sin(a1) * beamR];
+        if ((li + i) % 2 === 0) rods.push([p0, up1]); else rods.push([up0, p1]);
+      }
+    }
+  }
+  addStrutBundle(g, rods, Math.max(.016, r * .015), bright, 6);
+  addInstSpheres(g, nodePts, Math.max(.032, r * .032), dark, 14, 9);
+  // 节点角撑
+  for (let li = 0; li <= levelN; li += levelN) for (let i = 0; i < count; i++) {
+    const a = i * PI * 2 / count;
+    addBox(g, bd * 1.6, .05, bw * 1.6, bright, Math.cos(a) * beamR, levels[li] + (li === 0 ? .03 : -.03), Math.sin(a) * beamR).rotation.y = -a;
+  }
+  // 沿一根纵梁的线束
+  const ca = PI * 1.115;
+  const pts = [];
+  for (let li = 0; li <= levelN; li++) {
+    const rr = beamR + .055;
+    pts.push([Math.cos(ca) * rr, levels[li], Math.sin(ca) * rr]);
+  }
+  addTube(g, pts, .013, dark, 42, 8);
+  const pts2 = pts.map(p => [p[0] * .985, p[1], p[2] * .985]);
+  addTube(g, pts2, .008, goldFoilMat(), 42, 6);
+  for (let li = 0; li <= levelN; li++) {
+    addBox(g, .055, .045, .06, bright, Math.cos(ca) * (beamR + .05), levels[li], Math.sin(ca) * (beamR + .05)).rotation.y = -ca;
+  }
+  // 中央减振/设备安装横梁
+  addBox(g, beamR * 1.2, .045, .07, steel, 0, levels[Math.floor(levelN / 2)], 0);
+  addBox(g, .07, .045, beamR * 1.2, steel, 0, levels[Math.floor(levelN / 2)], 0);
+}
+/* ---------- 结构件：主动 / 被动对接口 ---------- */
+function makeDockActive(d, g) {
+  const r = portRadius(d, 'top'), h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), white = R.white();
+  const innerR = r * .62, endH = h * .16;
+  const shellMat = RM('dock_shell_' + d.id, d.c || '#aeb7c2', .68, .30, paintTexture(d.c || '#aeb7c2', 'fine'), { bumpMap: tkBump(), bumpScale: .010 });
+  const prof = [
+    [innerR, -h / 2], [r, -h / 2], [r, -h / 2 + endH * .45], [r * .90, -h / 2 + endH], [r * .86, h * .06],
+    [r * .86, h * .20], [r * .90, h / 2 - endH * 1.4], [r, h / 2 - endH * .45], [r, h / 2], [innerR, h / 2], [innerR, -h / 2]
+  ];
+  const sh = lathe(g, prof, shellMat, 0, 0, 0, 112, 'apas-active-docking-adapter');
+  sh.material.side = T.DoubleSide;
+  const bSize = cl(r * .022, .012, .028);
+  addBoltCircle(g, 0, -h / 2 + bSize * .21, 0, r * .88, 36, bSize, bright, 0, -1, 0);
+  addBoltCircle(g, 0, h / 2 - bSize * .21, 0, r * .93, 40, bSize, bright, 0, 1, 0);
+  addRing(g, r * .875, .016, -h / 2 + endH * 1.55, dark, 96);
+  addRing(g, r * .885, .014, h / 2 - endH * 1.7, dark, 96);
+  addBoltRing(g, r * .862, -h * .16, 28, bSize * .8, steel);
+  addRing(g, innerR * .985, .011, h / 2 - .010, dark, 72);
+  addRing(g, innerR + .012, .012, -h / 2 + h * .12, dark, 80);
+  // 内部靶标十字（对接通道中央）
+  const tgtY = h / 2 - h * .22;
+  addCylinder(g, r * .34, r * .34, .022, dark, 0, tgtY, 0, 32);
+  addBox(g, .022, .012, r * .50, white, 0, tgtY + .018, 0);
+  addBox(g, r * .50, .012, .022, white, 0, tgtY + .018, 0);
+  addRing(g, r * .20, .008, tgtY + .016, white, 32);
+  // 三片导向花瓣
+  const petalSpan = PI * .30;
+  for (let i = 0; i < 3; i++) {
+    const a = i * PI * 2 / 3 + PI / 6;
+    const p = new T.Group(); p.rotation.y = -a; g.add(p);
+    const petal = makePartMesh(p, new T.CylinderGeometry(r * .44, r * .57, h * .15, 10, 1, true, PI / 2 - petalSpan / 2, petalSpan), bright, 0, h / 2 - h * .075, 0);
+    petal.material.side = T.DoubleSide;
+    addBox(p, .025, h * .17, .035, dark, r * .56, h / 2 - h * .085, 0);
+    addStrut(p, [r * .60, h / 2 - h * .17, 0], [r * .45, h / 2 - h * .03, 0], .011, steel);
+    addBox(p, .045, h * .04, .075, dark, r * .58, h / 2 - h * .155, 0);
+  }
+  // 三组锁钩作动器
+  for (let i = 0; i < 3; i++) {
+    const a = i * PI * 2 / 3 + PI / 3 + PI / 6;
+    const lg = radialGroup(g, a, r * .83, h / 2 - endH * .85);
+    const cyl = addCylinder(lg, .032, .032, .11, steel, .02, 0, 0, 16); cyl.rotation.z = -PI / 2;
+    const cap = addCylinder(lg, .055, .055, .018, dark, .073, 0, 0, 16); cap.rotation.z = -PI / 2;
+    const rod = addCylinder(lg, .012, .012, .055, bright, .108, 0, 0, 10); rod.rotation.z = -PI / 2;
+    const hook = addBox(lg, .042, .042, .032, dark, .125, .012, 0); hook.rotation.z = .24;
+    addSphere(lg, .020, .020, .020, bright, .150, .030, 0, 12, 8);
+    addBox(lg, .060, .11, .075, dark, .002, 0, 0);
+    addTube(lg, [[0, .04, 0], [.04, .05, .02], [.085, .04, .02]], .008, gold, 16, 6);
+  }
+  // 四颗照明灯（下锥段，带护罩）
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4;
+    const grp = radialGroup(g, a, r * .875, -h * .18);
+    addBox(grp, .05, .07, .09, dark, .012, 0, 0);
+    addSphere(grp, .026, .026, .026, R.emissive(), .045, 0, 0, 12, 8);
+    addStrut(grp, [.04, .055, .045], [.04, .0, .045], .006, bright);
+  }
+  // 脐带插头与线缆
+  {
+    const grp = radialGroup(g, 3.9, r * .875, -h * .24);
+    addBox(grp, .065, .17, .13, dark, .035, 0, 0);
+    addBox(grp, .02, .12, .09, steel, .068, 0, 0);
+    for (const z of [-.035, .035]) {
+      const con = addCylinder(grp, .028, .028, .055, gold, .09, 0, z, 16); con.rotation.z = -PI / 2;
+      addRingAxis(grp, .03, .006, .115, 0, z, bright, 'x', 24);
+    }
+    addTube(grp, [[.03, -.05, .05], [.02, -.12, .07], [-.02, -.14, .04]], .010, dark, 20, 6);
+  }
+  // 金箔补丁与铭牌
+  [[.3, -.02], [2.6, -.05]].forEach(p => {
+    const grp = radialGroup(g, p[0], r * .872, h * p[1]);
+    addBox(grp, .012, h * .18, r * .28, gold, 0, 0, 0);
+  });
+  const lb = radialGroup(g, 1.55, r * .875, -h * .08);
+  addBox(lb, .012, .06, .16, bright, 0, 0, 0);
+  addBox(lb, .014, .014, .12, dark, .002, .01, 0);
+}
+function makeDockPassive(d, g) {
+  const r = portRadius(d, 'top'), h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), white = R.white();
+  const shellMat = RM('dock_passive_shell', d.c || '#aeb7c2', .62, .32, paintTexture(d.c || '#aeb7c2', 'fine'), { bumpMap: tkBump(), bumpScale: .010 });
+  const Rside = r * .93, fH = h * .20, funnelIn = r * .80, funnelOut = r * .36;
+  const yb = h / 2 - fH - h * .42;
+  const prof = [
+    [.02, -h / 2], [r, -h / 2], [r, -h / 2 + fH * .45], [Rside, -h / 2 + fH], [Rside, h / 2 - fH],
+    [r, h / 2 - fH * .45], [r, h / 2], [funnelIn, h / 2], [funnelIn, h / 2 - .025], [funnelOut, yb],
+    [funnelOut, yb - .025], [.02, yb - .025], [.02, -h / 2]
+  ];
+  const sh = lathe(g, prof, shellMat, 0, 0, 0, 112, 'apas-passive-docking-ring');
+  sh.material.side = T.DoubleSide;
+  const bSize = cl(r * .018, .010, .024);
+  addBoltCircle(g, 0, -h / 2 + bSize * .21, 0, r * .92, 40, bSize, bright, 0, -1, 0);
+  addBoltCircle(g, 0, h / 2 - bSize * .21, 0, r * .94, 32, bSize, bright, 0, 1, 0);
+  addRing(g, r - .012, .012, h / 2 - .035, dark, 96);
+  addRing(g, r - .012, .012, -h / 2 + .035, dark, 96);
+  addRing(g, funnelIn - .012, .010, h / 2 - .02, dark, 72);
+  // 顶部锁座
+  for (let i = 0; i < 3; i++) {
+    const a = i * PI * 2 / 3 + PI / 6;
+    const grp = radialGroup(g, a, r * .87, h / 2 - .03);
+    addBox(grp, .10, .035, .13, dark, 0, .02, 0);
+    addBox(grp, .07, .022, .09, steel, .012, .042, 0);
+    const pin = addCylinder(grp, .016, .016, .07, bright, -.03, .035, 0, 10); pin.rotation.z = -PI / 2;
+    addBoltCircle(grp, .03, .003, 0, .045, 4, .008, bright, 0, 1, 0);
+  }
+  // 三根导向定位销
+  for (let i = 0; i < 3; i++) {
+    const a = i * PI * 2 / 3 + PI / 6 + PI / 3;
+    addCylinder(g, .012, .030, .045, bright, Math.cos(a) * r * .93, h / 2 - .005, Math.sin(a) * r * .93, 12);
+    addRing(g, .026, .007, h / 2 - .015, dark, 16).position.set(Math.cos(a) * r * .93, 0, Math.sin(a) * r * .93);
+  }
+  // 承接锥面加强肋
+  const coneY0 = yb, coneY1 = h / 2 - .025;
+  const mTilt = Math.atan2(funnelIn - funnelOut, coneY1 - coneY0);
+  for (let i = 0; i < 12; i++) {
+    const a = i * PI / 6 + .18;
+    addConeRib(g, a, coneY0 + .02, coneY1 - .02, funnelOut, funnelIn, .012, .014, i % 2 ? steel : dark);
+  }
+  // 密封圈
+  addRing(g, (funnelIn + funnelOut) * .5, .012, coneY0 + (coneY1 - coneY0) * .32, dark, 72);
+  // 靶标十字（漏斗底部）
+  addCylinder(g, funnelOut * .78, funnelOut * .78, .02, dark, 0, yb - .012, 0, 32);
+  addBox(g, .020, .012, funnelOut * 1.2, white, 0, yb - .002, 0);
+  addBox(g, funnelOut * 1.2, .012, .020, white, 0, yb - .002, 0);
+  addRing(g, funnelOut * .42, .008, yb - .002, white, 32);
+  // 外裙纵肋与环箍
+  for (let i = 0; i < 12; i++) {
+    const a = i * PI / 6 + .1;
+    addBox(g, .022, h * .48, .03, bright, Math.cos(a) * (Rside + .006), 0, Math.sin(a) * (Rside + .006)).rotation.y = -a;
+  }
+  addRing(g, Rside + .006, .012, 0, dark, 96);
+  // 脐带接头
+  {
+    const grp = radialGroup(g, 2.2, Rside + .01, h * .08);
+    addBox(grp, .055, .13, .10, dark, .02, 0, 0);
+    addBox(grp, .018, .09, .07, steel, .052, 0, 0);
+    const con = addCylinder(grp, .024, .024, .05, gold, .075, 0, 0, 14); con.rotation.z = -PI / 2;
+    addTube(grp, [[.01, -.08, 0], [-.01, -.18, .03]], .008, dark, 14, 6);
+  }
+  addRing(g, funnelIn * .98, .010, h / 2 - .002, dark, 64);
+}
+function makeStructure(d, g) {
+  if (d.id === 'espa') { makeEspa(d, g); return; }
+  if (d.id === 'truss') { makeTruss(d, g); return; }
+  if (d.id === 'dockActive') { makeDockActive(d, g); return; }
+  if (d.id === 'dockPassive') { makeDockPassive(d, g); return; }
+  makeConeAdapter(d, g);
+}
+/* ---------- 载荷适配器 PAF（dc 分类） ---------- */
+function makePaf(d, g) {
+  const R0 = portRadius(d, 'bottom'), R1 = portRadius(d, 'top'), h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat();
+  const shellMat = RM('paf_shell_' + d.id, d.c || '#7b8490', .5, .40, paintTexture(d.c || '#7b8490', 'fine'), { bumpMap: tkBump(), bumpScale: .016 });
+  const k = Math.max(.6, R0);
+  const endH = cl(h * .13, .045, .10), bandH = cl(h * .11, .04, .09);
+  const innerR = Math.max(.12, R1 * .62);
+  const coneY0 = -h / 2 + endH + .015, coneY1 = h / 2 - bandH * 1.55;
+  const coneR0 = R0 * .955, coneR1 = R1 * .965;
+  const prof = [
+    [innerR, -h / 2], [R0, -h / 2], [R0, -h / 2 + endH], [coneR0, coneY0], [coneR1, coneY1],
+    [R1, coneY1], [R1, h / 2], [innerR, h / 2], [innerR, -h / 2]
+  ];
+  const sh = lathe(g, prof, shellMat, 0, 0, 0, 112, 'paf-conical-adapter-shell');
+  sh.material.side = T.DoubleSide;
+  const rAt = y => {
+    if (y <= coneY0) return R0;
+    if (y >= coneY1) return R1;
+    return coneR0 + (coneR1 - coneR0) * (y - coneY0) / (coneY1 - coneY0);
+  };
+  const tilt = Math.atan2(coneR0 - coneR1, coneY1 - coneY0);
+  const bSize = cl(R0 * .018, .011, .026);
+  addBoltCircle(g, 0, -h / 2 + bSize * .21, 0, R0 * .93, Math.max(24, Math.round(R0 * 40)), bSize, bright, 0, -1, 0);
+  addBoltCircle(g, 0, h / 2 - bSize * .21, 0, R1 * .90, Math.max(18, Math.round(R1 * 40)), bSize, bright, 0, 1, 0);
+  addRing(g, R0 - .012 * k, .015 * k, -h / 2 + endH * .85, dark, 96);
+  addRing(g, R1 - .010 * k, .012 * k, h / 2 - bandH * .85, dark, 96);
+  addBoltRing(g, R0 - .012 * k, -h / 2 + endH * .48, 48, bSize * .85, bright);
+  addBoltRing(g, R1 - .008 * k, h / 2 - bandH * 1.25, 40, bSize * .8, bright);
+  // 包带分缝
+  [0, PI].forEach(a => {
+    const grp = radialGroup(g, a + .04, R1, h / 2 - bandH * .82);
+    addBox(grp, .012, bandH * 1.42, .02, dark, .002, 0, 0);
+  });
+  // 包带张紧螺栓座
+  const tCount = d.id === 'pafL' ? 18 : d.id === 'pafM' ? 12 : 8;
+  for (let i = 0; i < tCount; i++) {
+    const a = i * PI * 2 / tCount + .12;
+    const grp = radialGroup(g, a, R1, h / 2 - bandH * .8);
+    addBox(grp, .032, bandH * 1.05, .055, i % 3 === 0 ? gold : bright, .004, 0, 0);
+    addBox(grp, .018, bandH * .55, .026, dark, .028, 0, 0);
+    const bolt = addCylinder(grp, .009 * k, .009 * k, .05, dark, .038, 0, 0, 8); bolt.rotation.z = -PI / 2;
+  }
+  // 包带爆炸螺栓 / 火工品接头
+  [.04, PI + .04].forEach((a, ix) => {
+    const grp = radialGroup(g, a, R1, h / 2 - bandH * .78);
+    addBox(grp, .06, bandH * 1.12, .085, dark, .018, 0, 0);
+    addBox(grp, .05, bandH * .55, .04, bright, .048, 0, 0);
+    const pyro = addCylinder(grp, .026, .026, .16, orangeMat('paf_pyro', '#d06a2a'), .062, 0, 0, 16); pyro.rotation.x = PI / 2;
+    const cap = addCylinder(grp, .014, .014, .05, bright, .062, 0, .095, 12); cap.rotation.x = PI / 2;
+    addTube(grp, [[.062, 0, -.09], [.06, -.06, -.13], [.02, -.18, -.10]], .007, gold, 16, 6);
+  });
+  // 加强箍
+  const bands = d.id === 'pafS' ? 0 : 2;
+  for (let b = 0; b < bands; b++) {
+    const y = coneY0 + (coneY1 - coneY0) * (b === 0 ? .28 : .72), rr = rAt(y);
+    addRing(g, rr - .004, .016 * k, y, bright, 96);
+    addBoltRing(g, rr + .002, y, Math.max(28, Math.round(rr * 34)), .009 * k, dark);
+  }
+  // 轻量化桁条
+  const nRib = d.id === 'pafS' ? 10 : d.id === 'pafM' ? 12 : 16;
+  for (let i = 0; i < nRib; i++) {
+    const a = i * PI * 2 / nRib + PI / nRib;
+    addConeRib(g, a, coneY0, coneY1, coneR0, coneR1, .014 * k, .020 * k, i % 4 === 0 ? bright : steel);
+  }
+  // 减重孔
+  const rows = d.id === 'pafS' ? [[.38, 3], [.68, 3]] : d.id === 'pafM' ? [[.30, 4], [.55, 4], [.79, 3]] : [[.24, 5], [.44, 5], [.64, 4], [.85, 3]];
+  const holeR = Math.max(.022, R0 * .038);
+  rows.forEach((row, ri) => {
+    const y = coneY0 + (coneY1 - coneY0) * row[0], rr = rAt(y);
+    for (let j = 0; j < row[1]; j++) {
+      const a = (j + .5) * PI * 2 / row[1] + ri * .18;
+      const grp = coneFrame(g, a, y, rr + .004, tilt);
+      const disc = addCylinder(grp, holeR, holeR, .014, dark, .004, 0, 0, 16); disc.rotation.z = -PI / 2;
+      addRingAxis(grp, holeR, .006, .011, 0, 0, bright, 'x', 20);
+    }
+  });
+  // 脐带支架
+  const umbil = d.id === 'pafL' ? 2 : 1;
+  for (let i = 0; i < umbil; i++) {
+    const a = 1.15 + i * PI;
+    const y = coneY0 + (coneY1 - coneY0) * .46, rr = rAt(y) + .015;
+    const grp = radialGroup(g, a, rr, y);
+    addBox(grp, .075, .15, .10, dark, .03, 0, 0);
+    addBox(grp, .045, .09, .07, steel, .07, .015, 0);
+    const con = addCylinder(grp, .026, .026, .05, i ? gold : bright, .105, .02, 0, 14); con.rotation.z = -PI / 2;
+    addTube(grp, [[.06, -.06, .02], [.04, -.22 * h, .05], [.0, -.44 * h, .09]], .009, dark, 22, 6);
+  }
+  // 线束管
+  [2.2, 4.45].forEach((a, idx) => {
+    const pts = [];
+    for (let j = 0; j <= 4; j++) {
+      const y = coneY0 + (coneY1 - coneY0) * j / 4, rr = rAt(y) + .014 * k;
+      pts.push([Math.cos(a) * rr, y, Math.sin(a) * rr]);
+    }
+    addTube(g, pts, .009 * k, idx ? dark : steel, 30, 6);
+    for (const t of [.2, .55, .85]) {
+      const y = coneY0 + (coneY1 - coneY0) * t, rr = rAt(y) + .014 * k;
+      addBox(g, .036 * k, .03, .045 * k, dark, Math.cos(a) * rr, y, Math.sin(a) * rr).rotation.y = -a;
+    }
+  });
+  // 铭牌 / MLI 补丁
+  const lb = radialGroup(g, .8, R0 - .004, -h / 2 + endH * .5);
+  addBox(lb, .014, .05 * Math.max(.8, h * 2), .14, bright, 0, 0, 0);
+  addBox(lb, .016, .012, .11, dark, .002, .01, 0);
+  [[3.25, .22], [5.25, .68]].forEach(p => {
+    const y = coneY0 + (coneY1 - coneY0) * p[1], rr = rAt(y) + .004;
+    const grp = coneFrame(g, p[0], y, rr, tilt);
+    addBox(grp, .012, (coneY1 - coneY0) * .28, Math.max(.08, h * .20), gold, 0, 0, 0);
+  });
+}
+/* ---------- 电源：MMRTG / 电池 ORU ---------- */
+function makeRtg(d, g) {
+  const r = d.r, h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), copper = R.copper();
+  const caseMat = RM('rtg_case', d.c || '#3a3f47', .58, .40, paintTexture(d.c || '#3a3f47', 'fine'), { bumpMap: tkBump(), bumpScale: .014 });
+  const genR = r * .60, finR = r, genLen = h * .55, genX = h * .61;
+  const b = cl(r * .045, .010, .018);
+  // 安装法兰（挂载面法向 +X）
+  addCylinder(g, r * .50, r * .50, .04, steel, .02, 0, 0, 36).rotation.z = -PI / 2;
+  addBoltCircle(g, .04 - b * .21, 0, 0, r * .38, 8, b, bright, 1, 0, 0);
+  addRingAxis(g, r * .50, .010, .041, 0, 0, dark, 'x', 40);
+  addCylinder(g, r * .36, r * .40, .06, dark, .07, 0, 0, 28).rotation.z = -PI / 2;
+  addBoltRingX(g, .065, r * .39, 12, b * .8, bright);
+  // 吊臂与斜撑
+  addBox(g, .26, .075, .095, carbonMat(), .18, 0, 0);
+  addBox(g, .03, .12, .13, bright, .045, 0, 0);
+  for (const sy of [-1, 1]) addStrut(g, [.055, sy * .11, 0], [.20, sy * .045, 0], .013, steel);
+  for (const sz of [-1, 1]) addStrut(g, [.055, 0, sz * .115], [.20, 0, sz * .05], .013, steel);
+  addCylinder(g, .055, .065, .06, bright, .305, 0, 0, 24).rotation.z = -PI / 2;
+  addRingAxis(g, .062, .010, .335, 0, 0, dark, 'x', 32);
+  addCylinder(g, .038, .038, .10, steel, .31, 0, 0, 16).rotation.z = -PI / 2;
+  // 发电机本体（MMRTG）
+  const body = addCylinder(g, genR, genR, genLen, caseMat, genX, 0, 0, 48);
+  body.rotation.z = -PI / 2;
+  addCylinder(g, genR * .84, genR * 1.01, .05, steel, genX - genLen * .5, 0, 0, 40).rotation.z = -PI / 2;
+  addCylinder(g, genR * 1.01, genR * .84, .05, steel, genX + genLen * .5, 0, 0, 40).rotation.z = -PI / 2;
+  addSphere(g, .055, genR * .78, genR * .78, bright, genX + genLen * .5 + .03, 0, 0, 24, 14);
+  addRingAxis(g, genR * 1.015, .014, genX - genLen * .38, 0, 0, steel, 'x', 48);
+  addRingAxis(g, genR * 1.015, .014, genX + genLen * .38, 0, 0, steel, 'x', 48);
+  addRingAxis(g, genR * 1.020, .011, genX - genLen * .14, 0, 0, dark, 'x', 48);
+  addRingAxis(g, genR * 1.020, .011, genX + genLen * .14, 0, 0, dark, 'x', 48);
+  addBoltRingX(g, genX - genLen * .45, genR * 1.02, 20, b * .8, bright);
+  addBoltRingX(g, genX + genLen * .45, genR * 1.02, 20, b * .8, bright);
+  // 金箔热控套
+  addCylinder(g, genR * 1.012, genR * 1.012, genLen * .16, gold, genX - genLen * .28, 0, 0, 44, true).rotation.z = -PI / 2;
+  addRingAxis(g, genR * 1.020, .008, genX - genLen * .36, 0, 0, dark, 'x', 40);
+  addRingAxis(g, genR * 1.020, .008, genX - genLen * .20, 0, 0, dark, 'x', 40);
+  // 八片径向散热鳍片
+  const finLen = genLen * .93, finIn = genR * .82, finOut = finR;
+  for (let i = 0; i < 8; i++) {
+    const a = i * PI / 4, rm = (finIn + finOut) * .5;
+    const fin = addBox(g, finLen, finOut - finIn, .012, caseMat, genX, Math.cos(a) * rm, Math.sin(a) * rm);
+    fin.rotation.x = a;
+    const tip = addBox(g, finLen, .012, .034, steel, genX, Math.cos(a) * (finOut - .007), Math.sin(a) * (finOut - .007));
+    tip.rotation.x = a;
+    addBox(g, finLen * .34, finOut - finIn * .9, .014, dark, genX - finLen * .5 + finLen * .17, Math.cos(a) * rm, Math.sin(a) * rm).rotation.x = a;
+  }
+  addRingAxis(g, finOut - .02, .010, genX - finLen * .28, 0, 0, bright, 'x', 72);
+  addRingAxis(g, finOut - .02, .010, genX + finLen * .28, 0, 0, bright, 'x', 72);
+  // 电缆、接头与固定卡箍
+  addBox(g, .06, .06, .06, steel, .36, .15, .10);
+  addTube(g, [[.36, .15, .10], [.30, .18, .16], [.20, .14, .12], [.10, .09, .09], [.045, .05, .06]], .014, dark, 36, 8);
+  for (const x of [.11, .20, .29]) addBox(g, .035, .045, .045, dark, x, x === .29 ? .15 : x === .20 ? .13 : .08, .10);
+  const con = addCylinder(g, .026, .032, .05, copper, .36, .19, .10, 12); con.rotation.z = -PI / 2;
+  addBoltCircle(g, .41, 0, 0, .05, 6, .008, bright, 1, 0, 0);
+  // 侧面标签
+  addBox(g, .10, .028, .10, bright, .58, .165, .13);
+  addBox(g, .07, .010, .07, dark, .58, .181, .13);
+}
+function makeBattery(d, g) {
+  const r = d.r, h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), copper = R.copper();
+  const bodyMat = RM('battery_oru_body', d.c || '#59616b', .45, .40, paintTexture(d.c || '#59616b', 'fine'), { bumpMap: tkBump(), bumpScale: .012 });
+  const cellMat = RM('battery_cell_wrap_v3', '#27476b', .42, .34, paintTexture('#27476b'));
+  const ledMat = RM('battery_status_led', '#5ab6ff', .30, .25, null, { emissive: '#1f8fff', emissiveIntensity: 1.4 });
+  const b = cl(r * .05, .010, .016);
+  // 安装支架
+  addBox(g, .028, .46, .40, steel, .014, 0, 0);
+  addBoltCircle(g, .028 + .006, 0, 0, .165, 8, b, bright, 1, 0, 0);
+  for (const sy of [-1, 1]) addBox(g, .10, .035, .30, dark, .075, sy * .15, 0);
+  for (const sz of [-1, 1]) addBox(g, .08, .34, .028, dark, .085, 0, sz * .14);
+  // 电池箱体
+  addBox(g, .62, .42, .37, bodyMat, .43, 0, 0);
+  for (const sy of [-1, 1]) for (const sz of [-1, 1]) addBox(g, .64, .028, .028, bright, .43, sy * .215, sz * .19);
+  for (const x of [.12, .74]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) addBox(g, .028, .028, .37, bright, x, sy * .215, sz * .19);
+  // +Z 侧电芯模块（可见）
+  addBox(g, .56, .35, .024, dark, .43, 0, .194);
+  for (let i = 0; i < 8; i++) {
+    const x = .18 + i * (.52 / 7);
+    addBox(g, .048, .28, .020, cellMat, x, 0, .210);
+    addBox(g, .030, .022, .012, copper, x, .142, .223);
+    addBox(g, .036, .014, .010, bright, x, -.142, .223);
+  }
+  addBox(g, .52, .018, .014, copper, .43, .120, .224);
+  addBox(g, .52, .018, .014, copper, .43, -.120, .224);
+  // -Z 侧散热筋
+  addBox(g, .55, .34, .02, steel, .43, 0, -.194);
+  for (let i = 0; i < 8; i++) {
+    const x = .17 + i * (.52 / 7);
+    addBox(g, .013, .34, .055, bright, x, 0, -.227);
+  }
+  addBox(g, .56, .028, .022, dark, .43, .18, -.20);
+  addBox(g, .56, .028, .022, dark, .43, -.18, -.20);
+  // 提手
+  for (const x of [.27, .60]) {
+    for (const sz of [-1, 1]) addStrut(g, [x, .215, sz * .12], [x, .292, sz * .12], .012, steel);
+    addStrut(g, [x, .292, -.12], [x, .292, .12], .012, steel);
+    addStrut(g, [x, .275, -.05], [x, .275, .05], .018, dark);
+  }
+  // 绑带与金属扣
+  for (const x of [.30, .56]) {
+    for (const sy of [-1, 1]) addBox(g, .038, .012, .40, dark, x, sy * .222, 0);
+    for (const sz of [-1, 1]) addBox(g, .038, .44, .012, dark, x, 0, sz * .196);
+    addBox(g, .05, .026, .06, bright, x, .230, 0);
+  }
+  // MLI 金箔补丁
+  addBox(g, .11, .009, .12, gold, .22, .218, .08);
+  addBox(g, .11, .009, .12, gold, .62, .218, -.06);
+  for (const xx of [.17, .27]) addBox(g, .012, .011, .13, dark, xx, .220, .08);
+  // 外端接插件面板
+  addBox(g, .026, .30, .26, dark, .75, 0, 0);
+  for (const sy of [-1, 1]) {
+    const con = addCylinder(g, .042, .048, .07, bright, .80, sy * .075, 0, 20); con.rotation.z = -PI / 2;
+    addRingAxis(g, .046, .008, .835, sy * .075, 0, copper, 'x', 24);
+  }
+  addBox(g, .04, .07, .10, bodyMat, .775, 0, .085);
+  addBoltCircle(g, .764, 0, 0, .105, 8, .009, bright, 1, 0, 0);
+  // 状态指示灯
+  for (const sy of [-1, 1]) {
+    addBox(g, .02, .036, .036, dark, .765, sy * .14, .08);
+    addSphere(g, .011, .011, .011, ledMat, .778, sy * .14, .08, 8, 6);
+  }
+  // 外部电缆
+  addTube(g, [[.78, -.12, .08], [.765, -.20, .11], [.60, -.222, .17], [.30, -.222, .17]], .009, dark, 28, 6);
+  for (const x of [.42, .63]) addBox(g, .035, .025, .03, bright, x, -.222, .17);
+  // 标签
+  addBox(g, .13, .012, .07, bright, .43, .218, -.10);
+  addBox(g, .10, .014, .018, dark, .43, .221, -.10);
+  addBox(g, .07, .014, .012, dark, .43, .222, -.085);
+}
+/* ---------- 科学载荷：多光谱相机舱 / 磁强计探杆 / 钻探取样臂 ---------- */
+function makeSpecCam(d, g) {
+  const h = d.h, topR = portRadius(d, 'top'), botR = portRadius(d, 'bottom');
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), glass = R.glass(), white = R.white();
+  const shellMat = RM('spec_cam_shell', d.c || '#d7dde5', .34, .42, paintTexture(d.c || '#d7dde5', 'fine'), { bumpMap: tkBump(), bumpScale: .012 });
+  const radMat = RM('spec_cam_radiator', '#e4e9ef', .46, .30, BM);
+  const hoodMat = RM('spec_cam_hood', '#1a1e24', .38, .42, paintTexture('#1a1e24'), { side: T.DoubleSide });
+  const baseH = .11;
+  let prof = [[.34, -h / 2], [botR, -h / 2], [botR, -h / 2 + baseH * .35], [botR * .93, -h / 2 + baseH], [.34, -h / 2 + baseH], [.34, -h / 2]];
+  const base = lathe(g, prof, RM('spec_cam_mount', '#8e98a4', .62, .34, BM), 0, 0, 0, 112, 'octocam-mounting-ring');
+  base.material.side = T.DoubleSide;
+  const R8 = botR * .93, apothem = R8 * Math.cos(PI / 8), bodyBot = -h / 2 + baseH, bodyTop = bodyBot + .98, yc = (bodyBot + bodyTop) * .5;
+  makePartMesh(g, new T.CylinderGeometry(R8, R8, .98, 8, 1, false, PI / 8), shellMat, 0, yc, 0).name = 'octagonal-instrument-bay';
+  const bSize = cl(botR * .022, .012, .028);
+  addBoltCircle(g, 0, -h / 2 + bSize * .21, 0, botR * .90, 40, bSize, bright, 0, -1, 0);
+  addBoltRing(g, botR - .008, -h / 2 + baseH * .55, 44, bSize * .8, gold);
+  addRing(g, botR - .018, .016, -h / 2 + baseH * .85, bright, 96);
+  // 八根角柱
+  for (let i = 0; i < 8; i++) {
+    const a = (i + .5) * PI / 4;
+    addBox(g, .045, .97, .045, dark, Math.cos(a) * R8 * .995, yc, Math.sin(a) * R8 * .995).rotation.y = -a;
+    for (const y of [bodyBot + .06, bodyTop - .06]) addBox(g, .07, .045, .07, bright, Math.cos(a) * R8 * 1.01, y, Math.sin(a) * R8 * 1.01).rotation.y = -a;
+  }
+  // 八个侧面：散热板 / 百叶 / MLI / 检修门 / 星敏感器
+  for (let i = 0; i < 8; i++) {
+    const a = i * PI / 4, grp = radialGroup(g, a, 0, yc);
+    if (i === 0 || i === 4) {
+      addBox(grp, .022, .80, .45, radMat, apothem + .008, 0, 0);
+      for (let k = 0; k < 8; k++) {
+        const lv = addBox(grp, .020, .022, .42, k % 2 ? bright : dark, apothem + .026, -.315 + k * .09, 0);
+        lv.rotation.z = .42;
+      }
+      for (const sy of [-1, 1]) addBox(grp, .032, .035, .47, bright, apothem + .022, sy * .41, 0);
+      for (const sz of [-1, 1]) addBox(grp, .032, .82, .028, bright, apothem + .022, 0, sz * .235);
+      addBox(grp, .018, .06, .12, bright, apothem + .034, .2, .16);
+      addBox(grp, .020, .018, .09, dark, apothem + .036, .2, .16);
+    } else if (i === 2 || i === 6) {
+      addBox(grp, .012, .76, .42, gold, apothem + .006, 0, 0);
+      for (const sy of [-1, 1]) addBox(grp, .016, .028, .44, dark, apothem + .012, sy * .37, 0);
+      for (const sz of [-1, 1]) addBox(grp, .016, .78, .026, dark, apothem + .012, 0, sz * .21);
+      addBox(grp, .016, .11, .16, bright, apothem + .014, -.18, 0);
+    } else if (i === 1 || i === 5) {
+      addBox(grp, .02, .62, .34, dark, apothem + .008, 0, 0);
+      addBox(grp, .02, .55, .28, white, apothem + .020, 0, 0);
+      addBoltCircle(grp, apothem + .034, 0, 0, .19, 8, .009, bright, 1, 0, 0);
+      addBox(grp, .026, .055, .10, bright, apothem + .032, .18, 0);
+    } else {
+      addBox(grp, .018, .62, .34, shellMat, apothem + .006, 0, 0);
+      for (let k = 0; k < 4; k++) addBox(grp, .022, .02, .32, dark, apothem + .016, -.22 + k * .15, 0);
+    }
+  }
+  // 星敏感器（两个，指向侧上方）
+  for (const p of [[2, .15, .12, .18], [6, .18, -.10, .16]]) {
+    const grp = radialGroup(g, p[0] * PI / 4, 0, yc + p[1] * .6);
+    addBox(grp, .08, .10, .10, dark, apothem + .04, 0, p[2]);
+    const tube = addCylinder(grp, .045, .055, p[3], dark, apothem + .16, 0, p[2], 24); tube.rotation.z = -PI / 2;
+    addRingAxis(grp, .055, .010, apothem + .16 + p[3] * .5, 0, p[2], bright, 'x', 28);
+    const lens = addCylinder(grp, .036, .036, .012, glass, apothem + .16 + p[3] * .5 + .004, 0, p[2], 20); lens.rotation.z = -PI / 2;
+    addTube(grp, [[apothem + .02, .03, p[2] + .04], [apothem + .05, .08, p[2] + .02]], .006, dark, 12, 5);
+  }
+  // 顶部过渡至 topR
+  prof = [[.01, bodyTop], [R8 * .97, bodyTop], [R8 * .93, bodyTop + .09], [R8 * .85, bodyTop + .21], [R8 * .76, bodyTop + .34], [topR, h / 2], [.01, h / 2]];
+  const cap = lathe(g, prof, shellMat, 0, 0, 0, 112, 'instrument-top-cover');
+  cap.material.side = T.DoubleSide;
+  addRing(g, R8 * .94, .018, bodyTop + .03, dark, 96);
+  addRing(g, R8 * .78, .014, bodyTop + .32, bright, 96);
+  addBoltCircle(g, 0, h / 2 - .012 * .21, 0, topR * .93, 28, .012, gold, 0, 1, 0);
+  addRing(g, topR - .012, .012, h / 2 - .02, dark, 80);
+  // 顶部主镜头 + 遮光罩
+  addCylinder(g, .175, .195, .035, dark, 0, h / 2 + .008, 0, 48);
+  addRing(g, .185, .016, h / 2 + .026, bright, 48);
+  const hood = new T.Mesh(new T.CylinderGeometry(.19, .215, .075, 48, 1, true), hoodMat);
+  hood.position.set(0, h / 2 + .045, 0); hood.castShadow = true; hood.receiveShadow = true; g.add(hood);
+  addRing(g, .192, .009, h / 2 + .084, bright, 48);
+  const mainLens = addCylinder(g, .15, .16, .02, glass, 0, h / 2 + .012, 0, 48);
+  addRing(g, .15, .010, h / 2 + .026, dark, 48);
+  addCylinder(g, .058, .064, .012, R.black(), 0, h / 2 + .024, 0, 32);
+  addRing(g, .115, .007, h / 2 + .028, dark, 40);
+  // 周围 8 个多孔径镜头
+  for (let i = 0; i < 4; i++) {
+    for (let k = 0; k < 2; k++) {
+      const a = i * PI / 2 + (k ? PI / 4 : 0), rr = k ? .31 : .30, lr = k ? .045 : .058;
+      const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+      addCylinder(g, lr, lr + .006, .022, dark, x, h / 2 + .006, z, 24);
+      addCylinder(g, lr * .86, lr * .86, .014, glass, x, h / 2 + .020, z, 20);
+      addRing(g, lr + .010, .006, h / 2 + .014, bright, 24).position.set(x, h / 2 + .014, z);
+      addCylinder(g, lr * .35, lr * .38, .006, R.black(), x, h / 2 + .029, z, 16);
+    }
+  }
+  // 顶盖加强筋与金螺栓补丁
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4;
+    addBox(g, .018, .012, .11, bright, Math.cos(a) * .37, h / 2 + .006, Math.sin(a) * .37).rotation.y = -a;
+  }
+  // 底部过渡加强肋
+  for (let i = 0; i < 8; i++) {
+    const a = (i + .5) * PI / 4;
+    addBox(g, .03, .11, .04, bright, Math.cos(a) * botR * .87, -h / 2 + baseH * .55, Math.sin(a) * botR * .87).rotation.y = -a;
+  }
+  // 标签
+  {
+    const lb = radialGroup(g, 1.3, 0, -h / 2 + baseH * .52);
+    const lr = botR * .98;
+    addBox(lb, .012, .05, .16, bright, lr + .003, 0, 0);
+    addBox(lb, .014, .016, .11, dark, lr + .006, .01, 0);
+  }
+}
+function makeMagBoom(d, g) {
+  const r = d.r, h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), carb = carbonMat();
+  const avionics = RM('mag_avionics_box', '#bfc7d1', .45, .36, paintTexture('#bfc7d1', 'fine'));
+  const b = cl(r * .055, .008, .02);
+  // 安装法兰（法向 +X）
+  addCylinder(g, r * .72, r * .72, .04, steel, .02, 0, 0, 36).rotation.z = -PI / 2;
+  addBoltCircle(g, .04 - b * .21, 0, 0, r * .56, 8, b, bright, 1, 0, 0);
+  addRingAxis(g, r * .72, .012, .041, 0, 0, dark, 'x', 48);
+  // 基座电子盒
+  addBox(g, .19, .20, .17, avionics, .135, 0, 0);
+  for (const sy of [-1, 1]) for (const sz of [-1, 1]) addBox(g, .20, .018, .018, dark, .135, sy * .10, sz * .085);
+  for (let i = 0; i < 5; i++) addBox(g, .010, .025, .13, steel, .06 + i * .035, .107, 0);
+  addBox(g, .13, .14, .006, gold, .145, -.01, .089);
+  addBox(g, .10, .05, .008, gold, .11, .065, -.089);
+  addBox(g, .15, .07, .012, bright, .135, -.05, .089);
+  addBox(g, .11, .018, .014, dark, .135, -.05, .094);
+  addBox(g, .015, .12, .10, dark, .232, 0, 0);
+  for (const sy of [-1, 1]) {
+    const con = addCylinder(g, .024, .028, .04, bright, .255, sy * .03, 0, 14); con.rotation.z = -PI / 2;
+    addRingAxis(g, .027, .006, .278, sy * .03, 0, gold, 'x', 18);
+  }
+  addSphere(g, .011, .011, .011, R.emissive(), .20, .092, .065, 8, 6);
+  // 铰链（轴 Z）
+  addCylinder(g, .033, .033, .22, steel, .25, 0, 0, 18).rotation.x = PI / 2;
+  for (const z of [-.095, .095]) addBox(g, .065, .10, .02, bright, .25, 0, z);
+  // 展开作动器
+  addStrut(g, [.15, .10, .07], [.38, .035, .04], .011, steel);
+  addStrut(g, [.15, .10, -.07], [.38, .035, -.04], .011, steel);
+  addCylinder(g, .020, .020, .10, dark, .23, .078, .06, 12).rotation.z = -1.05;
+  // 三角桁架伸杆
+  const X0 = .30, X1 = 2.60, nSeg = 14, triR = .050;
+  const phi = [PI / 2, PI * 7 / 6, PI * 11 / 6];
+  const vY = phi.map(p => Math.cos(p) * triR), vZ = phi.map(p => Math.sin(p) * triR);
+  const P = (x, v) => [x, vY[v], vZ[v]];
+  const xAt = s => X0 + (X1 - X0) * s / nSeg;
+  const long = [], diag = [], nodes = [];
+  for (let s = 0; s < nSeg; s++) {
+    for (let v = 0; v < 3; v++) {
+      long.push([P(xAt(s), v), P(xAt(s + 1), v)]);
+      diag.push([P(xAt(s), v), P(xAt(s + 1), (v + 1) % 3)]);
+    }
+  }
+  for (let s = 0; s <= nSeg; s++) for (let v = 0; v < 3; v++) nodes.push(P(xAt(s), v));
+  addStrutBundle(g, long, .0065, carb, 6);
+  addStrutBundle(g, diag, .0042, bright, 5);
+  addInstSpheres(g, nodes, .011, bright, 10, 7);
+  // 根部整流/接口
+  addCylinder(g, .070, .095, .10, dark, .285, 0, 0, 32).rotation.z = -PI / 2;
+  addRingAxis(g, .095, .012, .315, 0, 0, bright, 'x', 40);
+  addCylinder(g, .10, .065, .22, gold, .42, 0, 0, 32, true).rotation.z = -PI / 2;
+  addRingAxis(g, .095, .008, .345, 0, 0, dark, 'x', 36);
+  addRingAxis(g, .075, .008, .515, 0, 0, dark, 'x', 36);
+  // 根部三条连接支腿
+  for (let v = 0; v < 3; v++) addStrut(g, [.24, vY[v] * .8, vZ[v] * .8], [.34, vY[v] * .45, vZ[v] * .45], .006, steel);
+  // 拉丝
+  addStrut(g, [.26, .13, .04], [1.25, .05, .02], .003, bright, 4);
+  addStrut(g, [.26, .13, -.04], [2.15, .035, -.015], .003, bright, 4);
+  addStrut(g, [.26, -.10, .04], [1.9, -.03, .03], .0025, steel, 4);
+  // 线束
+  addTube(g, [[.25, .075, .035], [.45, .07, .04], [.9, .07, .04], [1.5, .065, .035], [2.0, .06, .03], [2.5, .045, .02]], .008, dark, 50, 6);
+  for (let s = 2; s < nSeg; s += 3) addBox(g, .035, .03, .03, bright, xAt(s), .065, .03);
+  // 尖端探头 1（轴向前端）
+  addCylinder(g, .045, .055, .06, steel, 2.63, 0, 0, 20).rotation.z = -PI / 2;
+  addCylinder(g, .034, .038, .16, dark, 2.73, 0, 0, 24).rotation.z = -PI / 2;
+  addRingAxis(g, .040, .008, 2.665, 0, 0, gold, 'x', 24);
+  addRingAxis(g, .040, .008, 2.775, 0, 0, bright, 'x', 24);
+  addSphere(g, .036, .032, .032, bright, 2.815, 0, 0, 16, 10);
+  addBox(g, .02, .03, .03, bright, 2.60, .03, 0);
+  // 尖端探头 2（侧向短臂）
+  addStrut(g, [2.47, .05, 0], [2.47, .19, 0], .007, steel);
+  addStrut(g, [2.47, .05, 0], [2.50, .15, .04], .005, bright);
+  addCylinder(g, .032, .034, .12, dark, 2.47, .23, 0, 20);
+  addRing(g, .035, .007, .30, gold, 20).position.set(2.47, .30, 0);
+  addSphere(g, .03, .026, .03, bright, 2.47, .30, 0, 14, 8);
+  addTube(g, [[2.47, .18, .01], [2.42, .12, .015], [2.36, .06, .01]], .005, dark, 18, 5);
+  // 传感器电缆
+  addTube(g, [[2.60, .01, .012], [2.48, .05, .04], [2.36, .055, .03]], .006, gold, 20, 6);
+  addBox(g, .12, .035, .010, bright, 1.75, .07, .045);
+  addBox(g, .08, .010, .012, dark, 1.75, .074, .052);
+}
+function makeDrillArm(d, g) {
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), glass = R.glass(), white = R.white();
+  const armMat = RM('drill_arm_tube', '#c8cdd4', .42, .40, paintTexture('#c8cdd4', 'fine'));
+  const b = .012;
+  // 安装法兰与基座转台
+  addCylinder(g, .15, .15, .045, steel, .0225, 0, 0, 36).rotation.z = -PI / 2;
+  addBoltCircle(g, .045, 0, 0, .115, 8, b, bright, 1, 0, 0);
+  addCylinder(g, .10, .12, .08, dark, .085, 0, 0, 28).rotation.z = -PI / 2;
+  addBoltRingX(g, .10, .115, 14, .010, bright);
+  addBox(g, .12, .18, .16, armMat, .13, 0, 0);
+  // 肩关节作动器（轴 Z）
+  addCylinder(g, .075, .075, .16, bright, .16, .04, 0, 24).rotation.x = PI / 2;
+  addRingAxis(g, .06, .01, .16, .04, .081, dark, 'z', 28);
+  addRingAxis(g, .06, .01, .16, .04, -.081, dark, 'z', 28);
+  addBoltCircle(g, .16, .04, .084, .052, 8, .009, dark, 0, 0, 1);
+  addBoltCircle(g, .16, .04, -.084, .052, 8, .009, dark, 0, 0, -1);
+  addStrut(g, [.055, .11, .07], [.21, .23, .05], .020, steel);
+  addStrut(g, [.055, .11, .07], [.12, .17, .06], .028, dark);
+  addStrut(g, [.055, .11, -.07], [.21, .23, -.05], .020, steel);
+  // 大臂（肩 → 肘）
+  addBox(g, .42, .072, .09, armMat, .35, .13, 0).rotation.z = .442;
+  addBox(g, .30, .012, .094, bright, .35, .155, 0).rotation.z = .442;
+  addBox(g, .16, .085, .094, bright, .20, .068, 0).rotation.z = .442;
+  addBox(g, .16, .085, .094, bright, .50, .196, 0).rotation.z = .442;
+  for (let i = 0; i < 3; i++) {
+    const x = .26 + i * .085, y = .13 + (x - .35) * Math.tan(.442);
+    for (const z of [-.047, .047]) addBox(g, .045, .022, .006, dark, x, y, z);
+  }
+  addBox(g, .10, .02, .012, gold, .30, .146, .048).rotation.z = .442;
+  // 肘关节
+  addCylinder(g, .068, .068, .15, bright, .54, .22, 0, 24).rotation.x = PI / 2;
+  addBoltCircle(g, .54, .22, .078, .046, 8, .009, dark, 0, 0, 1);
+  addBoltCircle(g, .54, .22, -.078, .046, 8, .009, dark, 0, 0, -1);
+  addStrut(g, [.47, .28, .075], [.60, .255, .05], .018, steel);
+  addStrut(g, [.47, .28, .075], [.52, .27, .06], .026, dark);
+  // 小臂（肘 → 腕）
+  addBox(g, .38, .062, .082, armMat, .71, .135, 0).rotation.z = -.464;
+  addBox(g, .24, .010, .086, bright, .71, .156, 0).rotation.z = -.464;
+  addBox(g, .12, .075, .086, bright, .585, .207, 0).rotation.z = -.464;
+  addBox(g, .12, .075, .086, bright, .835, .074, 0).rotation.z = -.464;
+  addBox(g, .09, .018, .010, gold, .70, .148, .044).rotation.z = -.464;
+  // 腕关节
+  addCylinder(g, .048, .048, .13, bright, .88, .05, 0, 20).rotation.x = PI / 2;
+  addBoltCircle(g, .88, .05, .068, .032, 6, .008, dark, 0, 0, 1);
+  addBoltCircle(g, .88, .05, -.068, .032, 6, .008, dark, 0, 0, -1);
+  addStrut(g, [.80, .16, .065], [.90, .11, .05], .015, steel);
+  // 工具塔
+  addBox(g, .085, .30, .10, armMat, .88, -.12, 0);
+  addBox(g, .09, .055, .105, bright, .88, -.04, 0);
+  addBox(g, .09, .055, .105, bright, .88, -.20, 0);
+  addBox(g, .055, .10, .008, gold, .88, -.12, .055);
+  // 螺旋钻
+  addCylinder(g, .028, .028, .26, dark, .90, -.16, .05, 16);
+  {
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40, ang = t * PI * 2 * 3.2;
+      pts.push([.90 + Math.cos(ang) * .034, -.03 - .26 * t, .05 + Math.sin(ang) * .034]);
+    }
+    addTube(g, pts, .008, bright, 80, 6);
+  }
+  addCylinder(g, .028, .008, .05, steel, .90, -.315, .05, 16);
+  addRingAxis(g, .034, .008, .90, -.03, .05, dark, 'x', 16);
+  // 磨蚀头
+  addCylinder(g, .050, .045, .11, RM('drill_abrade', '#6f6a5d', .35, .75, tileTexture()), .86, -.20, -.07, 20);
+  addRing(g, .050, .010, -.255, bright, 24).position.set(.86, -.255, -.07);
+  for (let i = 0; i < 10; i++) {
+    const a = i * PI / 5;
+    addSphere(g, .012, .012, .012, dark, .86 + Math.cos(a) * .043, -.255, -.07 + Math.sin(a) * .043, 8, 6);
+  }
+  // 样品管转盘（9 孔）
+  addCylinder(g, .10, .10, .028, steel, .84, -.10, -.155, 32);
+  addRing(g, .10, .010, -.114, bright, 32).position.set(.84, -.114, -.155);
+  addRing(g, .032, .006, -.085, dark, 16).position.set(.84, -.085, -.155);
+  addCylinder(g, .022, .022, .012, dark, .84, -.085, -.155, 14);
+  for (let i = 0; i < 8; i++) {
+    const a = i * PI / 4;
+    const x = .84 + Math.cos(a) * .062, z = -.155 + Math.sin(a) * .062;
+    addCylinder(g, .020, .020, .012, dark, x, -.085, z, 12);
+    addRing(g, .023, .005, -.082, bright, 14).position.set(x, -.082, z);
+    if (i < 3) addCylinder(g, .014, .014, .05, white, x, -.062, z, 10);
+  }
+  addBox(g, .035, .10, .035, dark, .84, -.12, -.135);
+  // 相机
+  addBox(g, .07, .06, .06, dark, .85, .14, .075);
+  const cam = addCylinder(g, .020, .024, .05, glass, .90, .14, .075, 16); cam.rotation.z = -PI / 2;
+  addRingAxis(g, .024, .006, .925, .14, .075, bright, 'x', 16);
+  addTube(g, [[.85, .17, .06], [.82, .20, .03], [.78, .18, .01]], .006, dark, 14, 5);
+  // 线缆软管
+  addTube(g, [[.10, .12, .06], [.30, .24, .08], [.54, .30, .06], [.75, .20, .10], [.88, .10, .08]], .012, dark, 46, 8);
+  addTube(g, [[.10, .10, -.06], [.30, .20, -.08], [.54, .26, -.06], [.75, .16, -.10], [.88, .08, -.08]], .010, gold, 46, 6);
+  for (const p of [[.31, .245, .08], [.55, .305, .06], [.76, .205, .10]]) addBox(g, .035, .035, .035, bright, p[0], p[1], p[2]);
+  // 标签
+  addBox(g, .10, .035, .010, bright, .32, .145, .049).rotation.z = .442;
+  addBox(g, .07, .012, .012, dark, .32, .155, .050).rotation.z = .442;
+}
+function makeScience(d, g) {
+  if (d.id === 'magBoom') { makeMagBoom(d, g); return; }
+  if (d.id === 'drillArm') { makeDrillArm(d, g); return; }
+  makeSpecCam(d, g);
+}
+function makePower(d, g) {
+  if (d.id === 'battery') { makeBattery(d, g); return; }
+  makeRtg(d, g);
+}
+/* ---------- 空间站舱段：气闸舱 / 充气式居住舱 ---------- */
+function makeAirlock(d, g) {
+  const r = d.r, h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat();
+  const shellMat = RM('airlock_shell', d.c || '#eef1f5', .28, .42, paintTexture(d.c || '#eef1f5', 'fine'), { bumpMap: tkBump(), bumpScale: .010 });
+  const BR = r * .92, ringH = .10;
+  addCylinder(g, BR, BR, h - ringH * 2.4, shellMat, 0, 0, 0, 96, false);
+  // 两端对接环
+  for (const sy of [-1, 1]) {
+    const y0 = sy * h / 2, y1 = sy * (h / 2 - ringH);
+    const prof = [[BR * .60, y0], [r, y0], [r, y1], [BR * .80, y1], [BR * .80, y0], [BR * .60, y0]];
+    const ring = lathe(g, prof, bright, 0, 0, 0, 112, 'airlock-docking-ring');
+    ring.material.side = T.DoubleSide;
+    addCylinder(g, sy > 0 ? r * .80 : BR, sy > 0 ? BR : r * .80, .08, shellMat, 0, sy * (h / 2 - ringH - .04), 0, 96, true);
+    const bs = .020;
+    addBoltCircle(g, 0, y0 - sy * bs * .21, 0, r * .90, 48, bs, bright, 0, sy, 0);
+    addBoltRing(g, r - .012, y1 + sy * ringH * .35, 40, .011, dark);
+    addRing(g, r - .014, .013, sy * (h / 2 - ringH * .5), dark, 96);
+    addRing(g, BR * .80 + .018, .012, sy * (h / 2 - ringH - .02), dark, 96);
+  }
+  // 主筒加强环、纵缝与面板框
+  addRing(g, BR + .012, .022, -h * .28, dark, 96);
+  addRing(g, BR + .012, .022, h * .28, dark, 96);
+  addRing(g, BR + .010, .015, -h * .06, steel, 96);
+  addRing(g, BR + .010, .015, h * .06, steel, 96);
+  addLongSeams(g, BR * .999, h * .78, 12, dark, .006);
+  for (let i = 0; i < 8; i++) {
+    const a = i * PI / 4 + PI / 8;
+    addBox(g, .018, h * .72, .05, steel, Math.cos(a) * (BR + .002), 0, Math.sin(a) * (BR + .002)).rotation.y = -a;
+  }
+  // 大型侧向出舱口（+X 侧）
+  {
+    const hatch = radialGroup(g, 0, 0, h * .16);
+    const hx = BR;
+    const frame = addCylinder(hatch, .43, .45, .045, bright, hx + .020, 0, 0, 40); frame.rotation.z = -PI / 2;
+    addRingAxis(hatch, .45, .028, hx + .048, 0, 0, bright, 'x', 56);
+    const door = addCylinder(hatch, .41, .41, .045, shellMat, hx + .065, 0, 0, 40); door.rotation.z = -PI / 2;
+    addBoltCircle(hatch, hx + .088, 0, 0, .385, 24, .012, bright, 1, 0, 0);
+    addRingAxis(hatch, .41, .014, hx + .090, 0, 0, dark, 'x', 56);
+    // 观察窗
+    addCylinder(hatch, .16, .17, .025, dark, hx + .090, .03, 0, 32).rotation.z = -PI / 2;
+    addRingAxis(hatch, .165, .015, hx + .102, .03, 0, bright, 'x', 40);
+    addCylinder(hatch, .13, .13, .015, R.glass(), hx + .098, .03, 0, 32).rotation.z = -PI / 2;
+    addRingAxis(hatch, .085, .008, hx + .107, .03, 0, dark, 'x', 32);
+    addSphere(hatch, .015, .045, .020, RM('glass_glint', '#b6dcf4', .25, .16, null, { emissive: '#467da8', emissiveIntensity: .22 }), hx + .108, .07, .04, 12, 8);
+    // 锁紧手轮
+    addRingAxis(hatch, .075, .014, hx + .10, -.20, 0, gold, 'x', 28);
+    for (let k = 0; k < 3; k++) addBox(hatch, .012, .145, .016, bright, hx + .098, -.20, 0).rotation.x = k * PI / 3;
+    addSphere(hatch, .024, .024, .024, bright, hx + .10, -.20, 0, 12, 8);
+    // 铰链（竖直销轴）
+    for (const yy of [-.24, .24]) addBox(hatch, .065, .11, .05, bright, hx + .04, yy, .42);
+    addCylinder(hatch, .022, .022, .62, bright, hx + .04, 0, .45, 12);
+    // 门锁卡爪
+    for (let k = 0; k < 6; k++) {
+      const b = k * PI / 3 + .22;
+      addBox(hatch, .05, .055, .06, dark, hx + .052, Math.cos(b) * .43, Math.sin(b) * .43);
+    }
+    addBox(hatch, .012, .06, .18, bright, hx + .094, .30, 0);
+    addBox(hatch, .014, .016, .14, dark, hx + .096, .30, 0);
+  }
+  // 外扶手
+  const grabBar = (a, y, span) => {
+    const grp = radialGroup(g, a, 0, y);
+    addStrut(grp, [BR, span / 2, 0], [BR + .11, span / 2, 0], .018, steel);
+    addStrut(grp, [BR, -span / 2, 0], [BR + .11, -span / 2, 0], .018, steel);
+    addStrut(grp, [BR + .11, -span / 2, 0], [BR + .11, span / 2, 0], .018, steel);
+  };
+  grabBar(.95, .35, .48); grabBar(-.95, .35, .48); grabBar(.95, 1.05, .48); grabBar(-.95, 1.05, .48);
+  grabBar(1.05, -.65, .48); grabBar(-1.05, -.65, .48); grabBar(4.2, .8, .48); grabBar(4.75, .8, .48);
+  grabBar(1.25, 1.35, .45); grabBar(-1.25, 1.35, .45);
+  // 舱口下方登乘梯
+  {
+    const ladder = radialGroup(g, .22, 0, 0);
+    for (const z of [-.20, .20]) {
+      addStrut(ladder, [BR + .10, -h * .34, z], [BR + .10, h * .20, z], .016, steel);
+      for (const y of [-h * .30, h * .16]) addStrut(ladder, [BR - .01, y, z], [BR + .10, y, z], .012, dark);
+    }
+    for (let y = -h * .30; y <= h * .18; y += .17) addStrut(ladder, [BR + .11, y, -.20], [BR + .11, y, .20], .012, steel);
+  }
+  // 两台高压气瓶
+  [2.0, 2.7].forEach((a, idx) => {
+    const grp = radialGroup(g, a, BR + .21, -.05);
+    const tankMat = RM('airlock_tank_mat', '#e4e9ef', .56, .34, paintTexture('#e4e9ef'));
+    addCylinder(grp, .19, .19, 1.25, tankMat, 0, 0, 0, 36);
+    addSphere(grp, .19, .085, .19, tankMat, 0, .625, 0, 24, 12);
+    addSphere(grp, .19, .085, .19, tankMat, 0, -.625, 0, 24, 12);
+    addRing(grp, .198, .020, .34, bright, 40);
+    addRing(grp, .198, .020, -.34, bright, 40);
+    addCylinder(grp, .195, .195, .10, gold, 0, -.15, 0, 36, true);
+    addCylinder(grp, .05, .06, .10, bright, 0, .72, 0, 16);
+    addRing(grp, .07, .012, .78, dark, 24);
+    addTube(grp, [[0, .78, 0], [0, .86, 0], [-.06, .88, .02], [-.19, .70, .02], [-.20, .40, .02]], .012, dark, 22, 6);
+    for (const yy of [-.42, .40]) addBox(grp, .12, .10, .34, dark, -.135, yy, 0);
+    addBox(grp, .18, .07, .025, bright, -.135, 0, .11);
+    addBox(grp, .18, .07, .025, bright, -.135, 0, -.11);
+    addBox(grp, .10, .05, .012, bright, .12, .42, 0);
+    addBox(grp, .03, .24, .012, idx ? dark : bright, .185, 0, 0);
+  });
+  // 照明灯
+  [[.4, 1.0], [-.55, -.85], [3.9, .55]].forEach(p => {
+    const grp = radialGroup(g, p[0], BR + .005, p[1]);
+    addBox(grp, .06, .09, .11, dark, .02, 0, 0);
+    addSphere(grp, .028, .028, .028, R.emissive(), .06, 0, 0, 12, 8);
+    addStrut(grp, [.05, .055, .05], [.085, .055, .05], .006, bright);
+    addStrut(grp, [.085, .055, .05], [.085, -.055, .05], .006, bright);
+    addStrut(grp, [.05, -.055, .05], [.085, -.055, .05], .006, bright);
+  });
+  // 脐带面板
+  {
+    const grp = radialGroup(g, 1.75, 0, -.75);
+    addBox(grp, .05, .32, .22, dark, BR + .03, 0, 0);
+    addBox(grp, .025, .26, .16, steel, BR + .06, 0, 0);
+    [[.07, .05, R.blue()], [-.07, .05, bright], [.07, -.05, gold], [-.07, -.05, steel]].forEach(c => {
+      const con = addCylinder(grp, .022, .022, .05, c[2], BR + .085, c[0], c[1], 14); con.rotation.z = -PI / 2;
+    });
+    addTube(grp, [[BR + .03, -.16, .07], [BR + .03, -.30, .09], [BR + .02, -.60, .12]], .010, dark, 22, 6);
+    addBox(grp, .012, .05, .14, bright, BR + .075, .11, 0);
+  }
+  // 散热毯与金箔补丁
+  {
+    const grp = radialGroup(g, 3.25, 0, .3);
+    addBox(grp, .022, h * .42, .62, RM('airlock_blanket', '#dfe4ea', .32, .55, paintTexture('#dfe4ea', 'fine'), { bumpMap: tkBump(), bumpScale: .02 }), BR + .015, 0, 0);
+    for (let k = 0; k < 6; k++) addBox(grp, .026, .018, .64, k % 2 ? dark : bright, BR + .030, -h * .18 + k * h * .072, 0);
+    addBox(grp, .026, h * .16, .18, gold, BR + .028, -h * .12, .15);
+    for (const z of [-.29, .29]) addBox(grp, .026, h * .44, .022, dark, BR + .025, 0, z);
+    for (const y of [-h * .2, h * .2]) {
+      addStrut(grp, [BR, y, -.25], [BR + .03, y, -.25], .012, steel);
+      addStrut(grp, [BR, y, .25], [BR + .03, y, .25], .012, steel);
+    }
+  }
+  // 小型天线与检修口
+  [.8, -2.45].forEach(a => {
+    const grp = radialGroup(g, a, 0, h * .30);
+    addBox(grp, .06, .10, .10, dark, BR + .03, 0, 0);
+    addStrut(grp, [BR + .05, 0, 0], [BR + .26, .14, 0], .012, steel);
+    addSphere(grp, .04, .025, .04, bright, BR + .27, .16, 0, 14, 8);
+    addTube(grp, [[BR + .04, 0, 0], [BR + .04, -.12, 0], [BR + .02, -.28, 0]], .008, dark, 14, 5);
+  });
+  {
+    const grp = radialGroup(g, -1.35, 0, h * .02);
+    addBox(grp, .014, .22, .40, steel, BR + .012, 0, 0);
+    addBox(grp, .016, .05, .34, dark, BR + .016, .05, 0);
+    addBox(grp, .016, .03, .30, dark, BR + .016, -.035, 0);
+    addBox(grp, .012, .12, .14, gold, BR + .014, .09, -.21);
+    addBoltCircle(grp, BR + .026, 0, 0, .16, 8, .009, bright, 1, 0, 0);
+  }
+  // 顶部小型对接附件与金箔
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4;
+    addBox(g, .08, .05, .12, dark, Math.cos(a) * r * .78, h / 2 - .035, Math.sin(a) * r * .78).rotation.y = -a;
+  }
+  addBoltCircle(g, 0, h / 2 - .035, 0, r * .69, 12, .014, bright, 0, 1, 0);
+}
+function makeBeamHab(d, g) {
+  const r = d.r, h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat();
+  const fabric = clothMat('beam_hab', d.c || '#e8e6dc', '#d7d2c2', '#f5f1e6', .86, .03);
+  const strapMat = clothMat('beam_strap', '#b7b09f', '#a49d8b', null, .84, .04);
+  const threadMat = clothMat('beam_thread', '#d9d1bd', '#c9c0a9', null, .88, .02);
+  const sh = [
+    [.94, -h / 2 + .05], [1.02, -h / 2 + .15], [1.10, -h / 2 + .38], [1.16, -h / 2 + .74], [1.20, -h / 2 + 1.12],
+    [1.215, -h / 2 + 1.40], [1.215, h / 2 - 1.40], [1.20, h / 2 - 1.12], [1.16, h / 2 - .74], [1.10, h / 2 - .38],
+    [1.02, h / 2 - .15], [.94, h / 2 - .05]
+  ];
+  const shellR = y => {
+    if (y <= sh[0][1]) return sh[0][0];
+    for (let i = 0; i < sh.length - 1; i++) {
+      if (y <= sh[i + 1][1]) {
+        const t = (y - sh[i][1]) / (sh[i + 1][1] - sh[i][1]);
+        return sh[i][0] + (sh[i + 1][0] - sh[i][0]) * t;
+      }
+    }
+    return sh[sh.length - 1][0];
+  };
+  const shell = lathe(g, sh, fabric, 0, 0, 0, 128, 'beam-inflatable-hab-shell');
+  shell.material.side = T.DoubleSide;
+  // 两端硬质对接环
+  for (const sy of [-1, 1]) {
+    const y0 = sy * h / 2, y1 = sy * (h / 2 - .12);
+    const prof = [[.86, y0], [r, y0], [r, y1], [.90, y1], [.90, y0], [.86, y0]];
+    const ring = lathe(g, prof, RM('beam_end_ring', '#bcc4ce', .66, .32, BM), 0, 0, 0, 112, 'beam-hard-end-ring');
+    ring.material.side = T.DoubleSide;
+    const bs = .018;
+    addBoltCircle(g, 0, y0 - sy * bs * .21, 0, r * .91, 44, bs, bright, 0, sy, 0);
+    addBoltRing(g, r - .010, y1 + sy * .05, 40, .011, dark);
+    addRing(g, r - .012, .012, sy * (h / 2 - .025), dark, 96);
+    addBoltRing(g, r - .014, y1 + sy * .04, 36, .010, bright);
+    addCylinder(g, 1.00, 1.04, .12, RM('beam_clamp', '#7a828c', .60, .38, BM), 0, sy * (h / 2 - .17), 0, 96, true);
+    addBoltRing(g, 1.005, sy * (h / 2 - .17), 36, .012, bright);
+    addRing(g, .985, .026, sy * (h / 2 - .075), strapMat, 96);
+  }
+  // 五道环形加强带
+  const bandYs = [-h * .30, -h * .15, 0, h * .15, h * .30];
+  bandYs.forEach((y, bi) => {
+    const rr = shellR(y) + .004;
+    addRing(g, rr, .022, y, strapMat, 128);
+    for (let k = 0; k < 6; k++) {
+      const a = k * PI / 3 + (bi % 2 ? .35 : 0);
+      const grp = radialGroup(g, a, rr + .010, y);
+      addBox(grp, .032, .050, .070, bright, 0, 0, 0);
+      addBox(grp, .018, .030, .045, dark, .020, 0, 0);
+    }
+  });
+  // 纵向束缚带
+  for (let i = 0; i < 8; i++) {
+    const a = i * PI / 4 + PI / 8;
+    for (let k = 0; k < sh.length - 1; k++) {
+      const y0 = sh[k][1] + .03, y1 = sh[k + 1][1] - .03;
+      if (y1 - y0 < .05) continue;
+      addConeRib(g, a, y0, y1, shellR(y0) + .004, shellR(y1) + .004, .052, .012, strapMat);
+    }
+  }
+  // 缝线
+  [-h * .225, -h * .075, h * .075, h * .225].forEach(y => {
+    addRing(g, shellR(y) + .007, .004, y, threadMat, 128);
+  });
+  // 侧面舱门
+  {
+    const doorY = -.15, Rs = shellR(doorY);
+    const grp = radialGroup(g, 0, 0, doorY);
+    addBox(grp, .05, .92, .70, RM('beam_door', '#dfe1dc', .28, .42, paintTexture('#dfe1dc')), Rs + .050, 0, 0);
+    addBox(grp, .08, .82, .60, dark, Rs - .005, 0, 0);
+    addBox(grp, .03, .06, .80, dark, Rs + .070, .48, 0);
+    addBox(grp, .03, .06, .80, dark, Rs + .070, -.48, 0);
+    addBox(grp, .03, .98, .06, dark, Rs + .070, 0, .36);
+    addBox(grp, .03, .98, .06, dark, Rs + .070, 0, -.36);
+    addBoltCircle(grp, Rs + .080, 0, 0, .30, 12, .009, bright, 1, 0, 0);
+    // 观察窗
+    addCylinder(grp, .13, .13, .04, dark, Rs + .075, .15, 0, 28).rotation.z = -PI / 2;
+    addRingAxis(grp, .135, .014, Rs + .095, .15, 0, bright, 'x', 32);
+    addCylinder(grp, .105, .105, .03, R.glass(), Rs + .090, .15, 0, 28).rotation.z = -PI / 2;
+    addSphere(grp, .012, .035, .015, RM('glass_glint', '#b6dcf4', .25, .16, null, { emissive: '#467da8', emissiveIntensity: .22 }), Rs + .108, .19, .03, 12, 8);
+    // 铰链与把手
+    for (const yy of [-.25, .25]) addBox(grp, .06, .12, .05, bright, Rs + .035, yy, .41);
+    addCylinder(grp, .020, .020, .72, bright, Rs + .035, 0, .43, 12);
+    addStrut(grp, [Rs + .10, -.05, -.30], [Rs + .10, -.05, -.20], .015, steel);
+    addStrut(grp, [Rs + .10, -.05, -.20], [Rs + .10, .05, -.20], .015, steel);
+    addBox(grp, .010, .10, .18, bright, Rs + .082, -.30, 0);
+    addBox(grp, .012, .022, .13, dark, Rs + .084, -.30, 0);
+  }
+  // 外扶手
+  const grab = (a, y, span) => {
+    const grp = radialGroup(g, a, 0, y), rr = shellR(y) + .02;
+    addStrut(grp, [rr, span / 2, 0], [rr + .10, span / 2, 0], .016, steel);
+    addStrut(grp, [rr, -span / 2, 0], [rr + .10, -span / 2, 0], .016, steel);
+    addStrut(grp, [rr + .10, -span / 2, 0], [rr + .10, span / 2, 0], .016, steel);
+  };
+  grab(.95, .35, .5); grab(-.95, .35, .5); grab(1.05, -.85, .5); grab(-1.05, -.85, .5);
+  grab(2.6, .55, .5); grab(-2.6, .55, .5); grab(3.6, .55, .5); grab(3.14, -.5, .5);
+  // 小散热器
+  {
+    const y = .35, Rs = shellR(y), grp = radialGroup(g, PI, 0, y);
+    addBox(grp, .04, 1.0, .50, RM('beam_radiator', '#e7ecf1', .45, .30, BM), Rs + .05, 0, 0);
+    for (let k = 0; k < 6; k++) addBox(grp, .022, .92, .022, k % 2 ? bright : dark, Rs + .072, 0, -.20 + k * .08);
+    for (const sy of [-1, 1]) addBox(grp, .03, .04, .52, bright, Rs + .072, sy * .50, 0);
+    for (const y2 of [-.35, .35]) {
+      addStrut(grp, [Rs, y2, .2], [Rs + .05, y2, .2], .012, steel);
+      addStrut(grp, [Rs, y2, -.2], [Rs + .05, y2, -.2], .012, steel);
+    }
+    addBox(grp, .012, .16, .42, gold, Rs + .012, .35, 0);
+  }
+  // MLI 金箔补丁
+  [[-2.25, .55], [2.35, -.35], [-1.7, -.95]].forEach(p => {
+    const y = p[1], Rs = shellR(y), grp = radialGroup(g, p[0], 0, y);
+    addBox(grp, .012, .36, .30, gold, Rs + .012, 0, 0);
+    for (const sy of [-1, 1]) addBox(grp, .014, .018, .32, dark, Rs + .015, sy * .17, 0);
+  });
+  // 端部接口阀组
+  for (const sy of [-1, 1]) {
+    const grp = radialGroup(g, sy > 0 ? 1.5 : 4.7, 0, sy * (h / 2 - .30));
+    const Rs = shellR(sy * (h / 2 - .30));
+    addBox(grp, .10, .16, .14, dark, Rs + .05, 0, 0);
+    addBox(grp, .06, .09, .09, bright, Rs + .115, 0, 0);
+    const con = addCylinder(grp, .03, .03, .06, gold, Rs + .16, .02, 0, 14); con.rotation.z = -PI / 2;
+    addTube(grp, [[Rs + .06, -sy * .08, .06], [Rs + .04, -sy * .22, .10], [Rs + .01, -sy * .45, .13]], .010, dark, 20, 6);
+  }
+  // 铭牌
+  {
+    const y = .8, Rs = shellR(y), grp = radialGroup(g, 2.0, 0, y);
+    addBox(grp, .012, .12, .36, bright, Rs + .012, 0, 0);
+    addBox(grp, .014, .03, .30, dark, Rs + .014, .02, 0);
+    addBox(grp, .014, .02, .24, dark, Rs + .014, -.025, 0);
+  }
+}
+/* ---------- 回收：着陆缓冲气囊 / 充气式减速罩 ---------- */
+function makeAirbag(d, g) {
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat();
+  const orange = clothMat('airbag_orange', '#e8a13a', '#d4862a', '#f2e4c4', .62, .06);
+  const pale = clothMat('airbag_white', '#eae4d5', '#d7cfbb', '#ffffff', .66, .05);
+  const strap = clothMat('airbag_strap', '#4d4a44', '#3d3a35', null, .80, .05);
+  const b = .011;
+  // 安装座
+  addCylinder(g, .21, .21, .045, steel, .0225, 0, 0, 36).rotation.z = -PI / 2;
+  addBoltCircle(g, .045, 0, 0, .16, 8, b, bright, 1, 0, 0);
+  addRingAxis(g, .21, .012, .046, 0, 0, dark, 'x', 40);
+  // 吊臂与角撑
+  addBox(g, .26, .075, .11, carbonMat(), .17, 0, 0);
+  for (const sy of [-1, 1]) addStrut(g, [.055, sy * .09, 0], [.22, sy * .038, 0], .012, steel);
+  for (const sz of [-1, 1]) addStrut(g, [.055, 0, sz * .09], [.22, 0, sz * .045], .012, steel);
+  addCylinder(g, .075, .085, .06, bright, .31, 0, 0, 24).rotation.z = -PI / 2;
+  addBoltRingX(g, .33, .085, 12, .010, bright);
+  // 气瓶 ×2（沿 +X 布置）
+  for (const sy of [-1, 1]) {
+    const tankMat = RM('airbag_tank', '#d8dee6', .60, .32, BM);
+    addCylinder(g, .055, .055, .30, tankMat, .19, sy * .14, 0, 20).rotation.z = -PI / 2;
+    addSphere(g, .03, .055, .055, tankMat, .34, sy * .14, 0, 16, 10);
+    addSphere(g, .03, .055, .055, tankMat, .04, sy * .14, 0, 16, 10);
+    addCylinder(g, .028, .028, .055, bright, .385, sy * .14, 0, 14).rotation.z = -PI / 2;
+    addRing(g, .043, .009, 0, gold, 20).position.set(.30, sy * .14, 0);
+    addBox(g, .025, .12, .03, dark, .16, sy * .14, 0);
+    addTube(g, [[.39, sy * .14, 0], [.42, sy * .12, 0], [.48, sy * .07, .02], [.55, sy * .04, .03]], .010, dark, 20, 6);
+    addBox(g, .10, .03, .012, bright, .20, sy * .075, 0);
+  }
+  // 气囊组：中央鼓胀囊 + 六瓣外围囊
+  const bagX = .68;
+  const centerBag = addSphere(g, .27, .27, .27, orange, bagX + .01, 0, 0, 28, 18);
+  addRingAxis(g, .272, .012, bagX + .01, 0, 0, strap, 'x', 40);
+  addRingAxis(g, .268, .008, bagX + .01, 0, 0, pale, 'z', 32); // 经线带
+  const lobes = [[orange, .27, .21], [pale, .27, .21], [orange, .27, .21], [pale, .27, .21], [orange, .27, .21], [pale, .27, .21]];
+  for (let i = 0; i < 6; i++) {
+    const a = i * PI / 3 + PI / 6, ly = Math.cos(a) * lobes[i][1], lz = Math.sin(a) * lobes[i][1];
+    addSphere(g, lobes[i][2], lobes[i][2], lobes[i][2], lobes[i][0], bagX, ly, lz, 22, 14);
+    addRingAxis(g, lobes[i][2] * 1.005, .011, bagX, ly, lz, strap, 'x', 26);
+    addRingAxis(g, lobes[i][2] * 1.005, .008, bagX, ly, lz, lobes[i][0] === orange ? pale : strap, 'y', 22);
+  }
+  // 外围约束带与纵向拉索
+  [bagX - .07, bagX + .07].forEach(x => addRingAxis(g, .487, .013, x, 0, 0, strap, 'x', 48));
+  for (const a of [PI / 6, PI / 2, 5 * PI / 6, 7 * PI / 6, 3 * PI / 2, 11 * PI / 6]) {
+    const y0 = Math.cos(a) * .50, z0 = Math.sin(a) * .50;
+    addStrut(g, [bagX - .14, y0 * .92, z0 * .92], [bagX + .14, y0 * .92, z0 * .92], .006, strap);
+  }
+  // 拉索
+  for (const ay of [-1, 1]) for (const az of [-1, 1]) {
+    addStrut(g, [.31, ay * .08, az * .08], [.52, ay * .23, az * .23], .006, steel);
+    addRing(g, .020, .006, 0, bright, 12).position.set(.31, ay * .08, az * .08);
+    addRing(g, .024, .006, 0, bright, 12).position.set(.52, ay * .23, az * .23);
+  }
+  // 充气汇流接头与标签
+  addBox(g, .06, .07, .07, dark, .36, 0, 0);
+  addCylinder(g, .026, .030, .05, bright, .40, 0, 0, 14).rotation.z = -PI / 2;
+  addBox(g, .12, .05, .012, bright, .17, .0, .058);
+  addBox(g, .09, .014, .014, dark, .17, .005, .062);
+  addBox(g, .07, .012, .014, dark, .17, -.015, .062);
+  addBox(g, .02, .06, .08, gold, .12, .04, -.06);
+  // 囊体上的金箔补丁
+  addRingAxis(g, .264, .007, bagX - .06, 0, 0, gold, 'x', 36);
+}
+function makeInflatableDecel(d, g) {
+  const h = d.h, r = d.r, h2 = h / 2;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat();
+  const tps = clothMat('loftid_tps', '#b5552b', '#9b4522', '#d8a26a', .78, .03);
+  const tpsDark = clothMat('loftid_tps_dark', '#2f2925', '#211d1b', '#4a3f36', .84, .03);
+  const strapMat = clothMat('loftid_strap', '#d9ceb8', '#c8bda6', null, .84, .03);
+  const ringMat = clothMat('loftid_ring', '#c26231', '#aa4f26', '#e1b07c', .76, .03);
+  // 顶部硬安装环
+  const ringR = RM('loftid_mount_ring', '#aeb6c1', .66, .32, BM);
+  const rp = [[.80, h2], [r, h2], [r, h2 - .075], [1.14, h2 - .13], [.88, h2 - .13], [.84, h2 - .075], [.80, h2]];
+  const ring = lathe(g, rp, ringR, 0, 0, 0, 112, 'loftid-hard-mount-ring');
+  ring.material.side = T.DoubleSide;
+  const bs = .018;
+  addBoltCircle(g, 0, h2 - bs * .21, 0, r * .89, 44, bs, bright, 0, 1, 0);
+  addBoltRing(g, r - .012, h2 - .045, 40, .011, dark);
+  addRing(g, r - .014, .012, h2 - .020, dark, 96);
+  addRing(g, .84, .014, h2 - .075, dark, 72);
+  for (let i = 0; i < 12; i++) {
+    const a = i * PI / 6 + PI / 12;
+    addBox(g, .03, .11, .05, bright, Math.cos(a) * 1.08, h2 - .10, Math.sin(a) * 1.08).rotation.y = -a;
+  }
+  [[.4, .18], [2.3, -.16], [4.4, .1]].forEach(p => {
+    const grp = radialGroup(g, p[0], r - .012, h2 - .04);
+    addBox(grp, .012, .085, .22, gold, 0, 0, 0);
+  });
+  // 柔性 TPS 锥面（展开至约 6 m）
+  const prof = [[1.06, h2 - .10], [1.28, h2 - .22], [1.56, h2 - .36], [1.88, h2 - .50], [2.22, h2 - .64],
+    [2.54, h2 - .77], [2.82, h2 - .90], [2.98, h2 - 1.02], [3.00, -h2]];
+  const cone = lathe(g, prof, tps, 0, 0, 0, 144, 'loftid-inflatable-tps-cone');
+  cone.material.side = T.DoubleSide;
+  // 炭黑边缘与烧蚀加强环
+  addRing(g, 2.97, .035, -h2 + .05, tpsDark, 128);
+  addRing(g, 2.955, .018, -h2 + .14, tpsDark, 128);
+  addRing(g, 1.085, .020, h2 - .12, tpsDark, 128);
+  // 锥面半径插值
+  const coneR = y => {
+    if (y >= prof[0][1]) return prof[0][0];
+    for (let i = 0; i < prof.length - 1; i++) {
+      if (y >= prof[i + 1][1]) {
+        const t = (prof[i][1] - y) / (prof[i][1] - prof[i + 1][1]);
+        return prof[i][0] + (prof[i + 1][0] - prof[i][0]) * t;
+      }
+    }
+    return prof[prof.length - 1][0];
+  };
+  // 五道充气环形肋
+  [.80, .60, .40, .20, .0].forEach(t => {
+    const y = h2 - .06 - (h2 + h2 - .08) * t;
+    const rr = coneR(y) + .012;
+    addRing(g, rr, .052 - .008 * t, y, ringMat, 128);
+    addRing(g, rr + .028, .006, y + .055, strapMat, 128);
+  });
+  // 径向绑带（12 条）
+  for (let i = 0; i < 12; i++) {
+    const a = i * PI / 6 + PI / 12;
+    for (let k = 0; k < prof.length - 1; k++) {
+      const y0 = prof[k][1] - .02, y1 = prof[k + 1][1] + .02;
+      if (y0 - y1 < .03) continue;
+      addConeRib(g, a, y1, y0, prof[k + 1][0] + .008, prof[k][0] + .008, .045, .012, strapMat);
+    }
+  }
+  // 缝线
+  [.32, .12, -.10, -.32].forEach(y => addRing(g, coneR(y) + .008, .005, y, strapMat, 128));
+  // 中心气瓶与阀组
+  const tankMat = RM('loftid_center_tank', '#c8ced6', .62, .32, BM);
+  addCylinder(g, .21, .21, .46, tankMat, 0, .02, 0, 36);
+  addSphere(g, .20, .08, .20, tankMat, 0, .25, 0, 24, 12);
+  addSphere(g, .20, .08, .20, tankMat, 0, -.21, 0, 24, 12);
+  addRing(g, .218, .018, .13, bright, 36);
+  addRing(g, .218, .018, -.09, bright, 36);
+  addCylinder(g, .215, .215, .08, gold, 0, .02, 0, 36, true);
+  addBox(g, .16, .12, .14, dark, 0, .36, .06);
+  addRingAxis(g, .065, .014, 0, .43, .06, bright, 'y', 24);
+  for (let k = 0; k < 3; k++) addBox(g, .012, .10, .014, bright, 0, .43, .06).rotation.y = k * PI / 3;
+  addCylinder(g, .06, .07, .10, bright, 0, .38, -.10, 20);
+  // 中心支撑杆与管路
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4;
+    addStrut(g, [Math.cos(a) * .22, .25, Math.sin(a) * .22], [Math.cos(a) * .83, h2 - .13, Math.sin(a) * .83], .018, steel);
+  }
+  [0, PI / 2, PI, 3 * PI / 2].forEach(a => {
+    addTube(g, [[Math.cos(a) * .06, .30, Math.sin(a) * .06], [Math.cos(a) * .30, .38, Math.sin(a) * .30], [Math.cos(a) * .55, h2 - .16, Math.sin(a) * .55]], .014, dark, 24, 6);
+  });
+  addTube(g, [[0, .44, .06], [0, .52, .12], [0, h2 - .08, .16], [0, h2 - .06, .30]], .012, bright, 20, 6);
+}
+/* ---------- 分离 / 沉底 / 冷气推进组件（rc 分类） ---------- */
+function makeSepMotor(d, g) {
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), copper = R.copper();
+  const caseMat = RM('sep_motor_case', '#d6742a', .38, .46, paintTexture('#d6742a'));
+  const b = .011;
+  // 安装座
+  addCylinder(g, .12, .12, .035, steel, .0175, 0, 0, 32).rotation.z = -PI / 2;
+  addBoltCircle(g, .035, 0, 0, .095, 6, b, bright, 1, 0, 0);
+  addRingAxis(g, .12, .010, .036, 0, 0, dark, 'x', 36);
+  // 基座支架与悬臂
+  addBox(g, .075, .17, .15, dark, .065, 0, 0);
+  addBox(g, .14, .07, .10, steel, .15, 0, 0);
+  // 倾斜短筒装药壳体（喷口朝外下方，点火器朝安装座）
+  const delta = .20;
+  const mot = new T.Group(); mot.position.set(.32, -.02, 0); mot.rotation.z = -(PI / 2 + delta); g.add(mot);
+  addCylinder(mot, .078, .078, .26, caseMat, 0, 0, 0, 32);
+  addCylinder(mot, .078, .055, .05, caseMat, 0, -.155, 0, 32);
+  addSphere(mot, .042, .025, .042, caseMat, 0, -.185, 0, 16, 10);
+  addRing(mot, .079, .010, .08, bright, 32);
+  addRing(mot, .079, .010, -.08, bright, 32);
+  addCylinder(mot, .0795, .0795, .032, R.white(), 0, .035, 0, 32, true);
+  addCylinder(mot, .0795, .0795, .020, gold, 0, -.025, 0, 32, true);
+  // 后封头点火器与电缆
+  addCylinder(mot, .026, .030, .07, bright, 0, -.225, 0, 16);
+  addRing(mot, .031, .007, -.258, dark, 20);
+  addBox(mot, .05, .035, .04, dark, 0, -.275, 0);
+  // 喷管（+Y 端 → 世界朝外下方）
+  const nz = lathe(mot, [[.032, .13], [.036, .145], [.050, .17], [.065, .205], [.078, .24], [.073, .24], [.056, .20], [.043, .17], [.032, .14]], dark, 0, 0, 0, 28, 'sep-motor-nozzle');
+  nz.material.side = T.DoubleSide;
+  addRing(mot, .076, .010, .24, bright, 28);
+  addRing(mot, .034, .008, .135, copper, 20);
+  // 卡箍锁紧块与支架
+  for (const yy of [-.08, .08]) {
+    addBox(mot, .05, .05, .04, bright, 0, yy, .078);
+    const bolt = addCylinder(mot, .011, .011, .05, dark, 0, yy, .10, 8); bolt.rotation.x = PI / 2;
+  }
+  // 支架到壳体的连接叉
+  for (const sz of [-1, 1]) {
+    addStrut(g, [.10, .065, sz * .055], [.398, -.036, sz * .078], .014, steel);
+    addStrut(g, [.10, -.06, sz * .055], [.242, -.004, sz * .078], .014, steel);
+    addBox(g, .03, .06, .03, dark, .242, -.004, sz * .078);
+    addBox(g, .03, .06, .03, dark, .398, -.036, sz * .078);
+  }
+  // 点火电缆
+  addTube(g, [[.075, .035, .025], [.10, .065, .05], [.10, .09, .06], [.065, .075, .055]], .008, dark, 20, 6);
+  addBox(g, .05, .05, .05, dark, .085, .085, .06);
+  addBox(g, .10, .03, .012, bright, .07, .045, .086);
+  addBox(g, .07, .012, .014, dark, .07, .045, .090);
+}
+function makeUllageMotor(d, g) {
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), copper = R.copper();
+  const caseMat = RM('ullage_motor_case', '#6f7782', .55, .38, paintTexture('#6f7782', 'fine'));
+  const bandMat = orangeMat('ullage_band', '#d06a2a');
+  const b = .010;
+  // 安装座与支架
+  addCylinder(g, .095, .095, .03, steel, .015, 0, 0, 28).rotation.z = -PI / 2;
+  addBoltCircle(g, .03, 0, 0, .072, 6, b, bright, 1, 0, 0);
+  addBox(g, .06, .16, .12, dark, .06, 0, 0);
+  // 细长装药筒（轴 +X）
+  const mot = new T.Group(); mot.position.set(.30, 0, 0); mot.rotation.z = -PI / 2; g.add(mot);
+  addCylinder(mot, .058, .058, .30, caseMat, 0, 0, 0, 28);
+  addCylinder(mot, .040, .058, .04, caseMat, 0, .17, 0, 28);
+  addSphere(mot, .032, .020, .032, caseMat, 0, .190, 0, 14, 8);
+  addRing(mot, .059, .009, .08, bright, 28);
+  addRing(mot, .059, .009, -.08, bright, 28);
+  addCylinder(mot, .0595, .0595, .035, bandMat, 0, .03, 0, 28, true);
+  addCylinder(mot, .0595, .0595, .018, R.white(), 0, -.03, 0, 28, true);
+  addCylinder(mot, .0595, .0595, .010, dark, 0, -.06, 0, 28, true);
+  // 小喷管（+Y 端 → 世界 +X）
+  const nz = lathe(mot, [[.026, .16], [.028, .175], [.038, .195], [.05, .225], [.060, .25], [.056, .25], [.043, .22], [.032, .195], [.024, .175]], dark, 0, 0, 0, 24, 'ullage-motor-nozzle');
+  nz.material.side = T.DoubleSide;
+  addRing(mot, .058, .009, .25, bright, 24);
+  addRing(mot, .027, .007, .163, copper, 18);
+  // 点火器（-Y 端）
+  addCylinder(mot, .018, .022, .06, bright, 0, -.20, 0, 14);
+  addRing(mot, .022, .006, -.228, dark, 16);
+  addBox(mot, .04, .03, .035, dark, 0, -.245, 0);
+  // 双卡箍与支架
+  for (const yy of [-.09, .09]) {
+    addBox(mot, .04, .04, .035, bright, 0, yy, .058);
+    const bolt = addCylinder(mot, .009, .009, .04, dark, 0, yy, .078, 8); bolt.rotation.x = PI / 2;
+  }
+  for (const sy of [-1, 1]) {
+    addStrut(g, [.075, sy * .065, .0], [.205, sy * .058, .0], .012, steel);
+    addStrut(g, [.075, sy * .065, .0], [.395, sy * .058, .0], .012, steel);
+    addBox(g, .03, .04, .03, dark, .21, sy * .058, .0);
+    addBox(g, .03, .04, .03, dark, .39, sy * .058, .0);
+  }
+  // 线束
+  addTube(g, [[.125, .02, .03], [.10, .08, .06], [.07, .10, .06]], .007, dark, 18, 5);
+  addBox(g, .09, .028, .012, bright, .065, .045, .062);
+  addBox(g, .06, .012, .014, dark, .065, .045, .066);
+}
+function makeColdGas(d, g) {
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), copper = R.copper();
+  const tankMat = RM('coldgas_tank', '#c6ccd4', .72, .28, BM);
+  const b = .010;
+  // 安装法兰与支架
+  addCylinder(g, .105, .105, .035, steel, .0175, 0, 0, 32).rotation.z = -PI / 2;
+  addBoltCircle(g, .035, 0, 0, .080, 6, b, bright, 1, 0, 0);
+  addCylinder(g, .06, .075, .06, dark, .065, 0, 0, 24).rotation.z = -PI / 2;
+  addBox(g, .15, .05, .08, steel, .13, 0, 0);
+  // 高压气瓶（球形/柱形，缠绕带）
+  const tank = new T.Group(); tank.position.set(.31, 0, 0); tank.rotation.z = -PI / 2; g.add(tank);
+  lathe(tank, [[.01, -.14], [.06, -.13], [.105, -.10], [.125, -.06], [.13, 0], [.125, .06], [.105, .10], [.06, .13], [.01, .14]], tankMat, 0, 0, 0, 40, 'cold-gas-pressure-vessel');
+  for (const y of [-.075, 0, .075]) addRing(tank, .131, .010, y, dark, 40);
+  for (const y of [-.038, .038]) addRing(tank, .1315, .007, y, bright, 40);
+  addCylinder(tank, .1315, .1315, .05, gold, 0, .105, 0, 40, true);
+  // 气瓶托架
+  for (const x of [.25, .37]) for (let k = 0; k < 4; k++) {
+    const a = k * PI / 2 + PI / 4;
+    addBox(g, .04, .04, .06, bright, x, Math.cos(a) * .14, Math.sin(a) * .14).rotation.x = a;
+  }
+  for (const sy of [-1, 1]) addStrut(g, [.075, sy * .065, 0], [.25, sy * .15, 0], .012, steel);
+  for (const sy of [-1, 1]) addStrut(g, [.075, sy * .065, 0], [.37, sy * .15, 0], .012, steel);
+  // 减压阀、汇流排与压力表
+  addBox(g, .10, .12, .12, bright, .48, 0, 0);
+  addBox(g, .06, .08, .08, dark, .48, .10, 0);
+  addRingAxis(g, .04, .010, .48, .155, 0, gold, 'y', 20);
+  for (let k = 0; k < 3; k++) addBox(g, .010, .012, .075, bright, .48, .155, 0).rotation.y = k * PI / 3;
+  addCylinder(g, .035, .035, .02, bright, .48, .10, .065, 20).rotation.x = PI / 2;
+  addCylinder(g, .027, .027, .006, R.white(), .48, .10, .078, 20).rotation.x = PI / 2;
+  addBox(g, .005, .028, .005, dark, .48, .10, .082);
+  addCylinder(g, .02, .02, .025, bright, .44, .0, .07, 12).rotation.x = PI / 2;
+  addCylinder(g, .02, .02, .025, bright, .50, .0, -.07, 12).rotation.x = PI / 2;
+  // 四个微小喷嘴（±X / ±Z 侧向）
+  const microNozzle = (x, y, z, mode) => {
+    const grp = new T.Group(); grp.position.set(x, y, z);
+    if (mode === 'x+') grp.rotation.z = -PI / 2;
+    else if (mode === 'x-') grp.rotation.z = PI / 2;
+    else if (mode === 'z+') grp.rotation.x = PI / 2;
+    else if (mode === 'z-') grp.rotation.x = -PI / 2;
+    g.add(grp);
+    const bell = lathe(grp, [[.011, -.040], [.014, -.020], [.020, .010], [.030, .040], [.026, .040], [.016, .010], [.011, -.018]], dark, 0, 0, 0, 16, 'cold-gas-micro-nozzle');
+    bell.material.side = T.DoubleSide;
+    addRing(grp, .030, .005, .040, bright, 16);
+    addRing(grp, .014, .004, -.020, copper, 14);
+  };
+  microNozzle(.585, 0, 0, 'x+');
+  microNozzle(.425, .16, 0, 'x-');
+  microNozzle(.50, 0, .10, 'z+');
+  microNozzle(.50, 0, -.10, 'z-');
+  // 供气管路
+  addTube(g, [[.02, 0, .0], [.45, 0, .0]], .016, steel, 10, 8);
+  addTube(g, [[.545, 0, 0], [.565, 0, 0]], .012, dark, 6, 8);
+  addTube(g, [[.50, .08, 0], [.49, .13, 0], [.465, .16, 0]], .012, dark, 12, 8);
+  addTube(g, [[.50, 0, .06], [.50, 0, .085]], .012, dark, 6, 8);
+  addTube(g, [[.50, 0, -.06], [.50, 0, -.085]], .012, dark, 6, 8);
+  // 管路接头与标签
+  for (const p of [[.455, 0, 0], [.50, 0, .0], [.50, .06, .0], [.50, 0, .06]]) {
+    const nut = addCylinder(g, .021, .021, .02, bright, p[0], p[1], p[2], 12);
+    nut.rotation.z = -PI / 2;
+  }
+  addBox(g, .10, .06, .012, bright, .31, .14, .055);
+  addBox(g, .07, .016, .014, dark, .31, .14, .059);
+  addBox(g, .06, .012, .014, dark, .31, .115, .059);
+  addBox(g, .03, .06, .06, gold, .20, .0, .0);
+}
+/* ---------- 固体末级：STAR 48 ---------- */
+function makeStar48(d, g) {
+  const r = d.r, h = d.h;
+  const steel = R.aluminum(), bright = R.steel(), dark = R.dark(), gold = goldFoilMat(), white = R.white(), copper = R.copper();
+  const caseMat = RM('star48_case', d.c || '#8d949e', .42, .44, paintTexture(d.c || '#8d949e', 'fine'), { bumpMap: tkBump(), bumpScale: .015 });
+  const ringMat = RM('star48_endring', '#a7afb9', .62, .32, BM);
+  const nzMat = RM('star48_nozzle', '#4a4e56', .88, .28, nozzleMetalTex('#4a4e56'), { bumpMap: nozzleBumpTex(), bumpScale: .03, side: T.DoubleSide });
+  const bodyR = r * .94;
+  // 长筒装药壳体与上下封头
+  lathe(g, [[.01, -h * .43], [bodyR * .55, -h * .43], [bodyR * .92, -h * .415], [bodyR, -h * .39], [bodyR, h * .39], [bodyR * .92, h * .415], [bodyR * .55, h * .43], [.01, h * .43]], caseMat, 0, 0, 0, 128, 'star48-solid-motor-case');
+  // 分段接缝与抱箍
+  [-h * .20, h * .02, h * .24].forEach((y, idx) => {
+    addRing(g, bodyR * 1.012, .016, y, dark, 96);
+    addBoltRing(g, bodyR * 1.008, y, 44, .012, bright);
+    addRing(g, bodyR * 1.002, .020, y + .028, idx % 2 ? steel : bright, 96);
+  });
+  // 白漆 / 金箔 / 黑带标记
+  addCylinder(g, bodyR * 1.004, bodyR * 1.004, h * .10, white, 0, h * .18, 0, 96, true);
+  addCylinder(g, bodyR * 1.004, bodyR * 1.004, h * .055, gold, 0, -h * .06, 0, 96, true);
+  addCylinder(g, bodyR * 1.004, bodyR * 1.004, h * .022, dark, 0, -h * .13, 0, 96, true);
+  addLongSeams(g, bodyR * 1.002, h * .74, 8, dark, .008);
+  // 线束槽
+  [.6, PI + .4].forEach(a => {
+    const grp = radialGroup(g, a, bodyR + .012, 0);
+    addBox(grp, .028, h * .68, .055, dark, 0, 0, 0);
+    for (const y of [-h * .28, -h * .10, h * .10, h * .26]) addBox(grp, .042, .04, .085, bright, 0, y, 0);
+  });
+  // 上下端接口环（外径 r，贴 y=±h/2）
+  let prof = [[.26, h / 2], [r, h / 2], [r, h / 2 - .055], [r * .90, h / 2 - .10], [bodyR * .90, h / 2 - .13], [.26, h / 2 - .13], [.26, h / 2]];
+  const topRing = lathe(g, prof, ringMat, 0, 0, 0, 112, 'star48-forward-separation-ring'); topRing.material.side = T.DoubleSide;
+  prof = [[.36, -h / 2], [r, -h / 2], [r, -h / 2 + .055], [r * .90, -h / 2 + .10], [bodyR * .90, -h / 2 + .13], [.36, -h / 2 + .13], [.36, -h / 2]];
+  const botRing = lathe(g, prof, ringMat, 0, 0, 0, 112, 'star48-aft-thrust-ring'); botRing.material.side = T.DoubleSide;
+  const bs = .018;
+  addBoltCircle(g, 0, h / 2 - bs * .21, 0, r * .88, 36, bs, bright, 0, 1, 0);
+  addBoltCircle(g, 0, -h / 2 + bs * .21, 0, r * .90, 40, bs, bright, 0, -1, 0);
+  addBoltRing(g, r - .006, h / 2 - .045, 36, .011, dark);
+  addBoltRing(g, r - .006, -h / 2 + .045, 36, .011, dark);
+  addRing(g, r - .012, .012, h / 2 - .02, dark, 96);
+  addRing(g, r - .012, .012, -h / 2 + .02, dark, 96);
+  // 顶部点火器与分离机构
+  addCylinder(g, .14, .18, .08, steel, 0, h / 2 - .06, 0, 32);
+  addCylinder(g, .10, .13, .12, bright, 0, h / 2 + .01, 0, 28);
+  addSphere(g, .06, .06, .06, bright, 0, h / 2 + .09, 0, 20, 12);
+  addRing(g, .12, .016, h / 2 + .02, gold, 28);
+  addCylinder(g, .03, .035, .07, copper, 0, h / 2 + .12, 0, 16);
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4;
+    addBox(g, .06, .07, .06, dark, Math.cos(a) * .21, h / 2 - .03, Math.sin(a) * .21).rotation.y = -a;
+  }
+  addBox(g, .14, .05, .12, bright, .34, h / 2 - .035, 0);
+  // 上部自旋稳定小火箭 ×4（切向喷口）
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4;
+    const grp = radialGroup(g, a, bodyR + .012, h * .34);
+    addBox(grp, .06, .08, .10, dark, 0, 0, 0);
+    const nozzle = addCylinder(grp, .020, .032, .10, dark, .032, 0, 0, 14); nozzle.rotation.x = PI / 2;
+    addRingAxis(grp, .031, .007, .032, 0, .052, bright, 'z', 18);
+    addBox(grp, .035, .045, .035, bright, .0, .05, 0);
+    addTube(grp, [[-.015, .015, 0], [.01, .03, .0], [.03, .03, .015]], .007, gold, 12, 5);
+  }
+  // 底部大型钟形喷管（深色钢/铌）
+  const nzProf = [[.15, -h * .36], [.17, -h * .40], [.22, -h * .46], [.30, -h * .56], [.40, -h * .68], [.50, -h * .79], [.55, -h * .86],
+    [.51, -h * .86], [.42, -h * .75], [.31, -h * .62], [.21, -h * .50], [.14, -h * .42], [.13, -h * .36]];
+  const bell = lathe(g, nzProf, nzMat, 0, 0, 0, 96, 'star48-extendable-nozzle');
+  bell.material.side = T.DoubleSide;
+  addRing(g, .552, .030, -h * .86, steel, 96);
+  addRing(g, .50, .018, -h * .79, steel, 96);
+  addRing(g, .40, .016, -h * .68, dark, 96);
+  addRing(g, .22, .055, -h * .46, steel, 72);
+  addRing(g, .17, .030, -h * .38, copper, 64);
+  // 喷管支撑/作动器与底部推力座
+  for (let i = 0; i < 4; i++) {
+    const a = i * PI / 2 + PI / 4;
+    addStrut(g, [Math.cos(a) * .30, -h * .40, Math.sin(a) * .30], [Math.cos(a) * .39, -h * .62, Math.sin(a) * .39], .020, bright);
+    addStrut(g, [Math.cos(a) * .10, -h * .36, Math.sin(a) * .10], [Math.cos(a) * .26, -h * .42, Math.sin(a) * .26], .020, steel);
+    addBox(g, .05, .05, .05, dark, Math.cos(a) * .29, -h * .40, Math.sin(a) * .29).rotation.y = -a;
+  }
+  addRing(g, bodyR * .72, .05, -h * .385, steel, 96);
+  addBoltRing(g, bodyR * .74, -h * .375, 36, .014, bright);
+  // 线缆与卡箍
+  addTube(g, [[.26, h / 2 - .06, .10], [.40, h * .36, .13], [.44, h * .18, .12], [.42, -h * .10, .10], [.30, -h * .36, .08]], .012, dark, 44, 8);
+  for (const yy of [h * .30, h * .10, -h * .10]) addBox(g, .05, .04, .05, dark, .42, yy, .12);
+  // 铭牌
+  addBox(g, .16, .07, .012, bright, 0, h * .26, bodyR + .006);
+  addBox(g, .11, .022, .014, dark, 0, h * .26, bodyR + .010);
+  addBox(g, .09, .014, .014, dark, 0, h * .245, bodyR + .010);
+  // 尾焰与地面效应（供飞行循环驱动）
+  const plume = makePlume(g, -h * .86, r * 1.25, plumeProfile(d));
+  plume.name = 'engine-plume-star48';
+  const groundEffect = makeGroundEffect(g, Math.max(r * 2.2, .55));
+  groundEffect.position.set(0, -h * .5, 0);
+  g.userData.plumes = [plume];
+  g.userData.groundEffects = [groundEffect];
+  g.userData.nz = [nzMat];
+}
 function makeMisc(d, g) {
   if (d.k === 'rd') {
     addBox(g, d.r * 2.2, d.h * .78, d.r * 2.0, R.gold());
@@ -1213,7 +3001,7 @@ function canConnect(parentId, parentPort, childId, childPort, tolerance) {
   const eps = tolerance == null ? Math.max(0.01, Math.min(pa, pb) * 0.015) : tolerance;
   const delta = Math.abs(pa - pb);
   if (delta > eps) return { ok: false, reason: 'diameter-mismatch', parentDiameter: pa, childDiameter: pb, difference: delta };
-  const axialKinds = new Set(['tk','sb','dc','en','pod','nos','hs']);
+  const axialKinds = new Set(['tk','sb','dc','en','pod','nos','hs','st','pw','sci']);
   if (!axialKinds.has(a.k) || !axialKinds.has(b.k)) return { ok: false, reason: 'unsupported-interface' };
   return { ok: true, diameter: (pa + pb) * 0.5, difference: delta, parentRadius: ra, childRadius: rb };
 }
@@ -1231,6 +3019,9 @@ function mk(d) {
   else if (d.k === 'dc') makeInterstage(d, g);
   else if (d.k === 'en') makeEngine(d, g);
   else if (d.k === 'sb') makeSolidBooster(d, g);
+  else if (d.k === 'st') makeStructure(d, g);
+  else if (d.k === 'pw') makePower(d, g);
+  else if (d.k === 'sci') makeScience(d, g);
   else makeMisc(d, g);
   g.userData.partId = d.id;
   g.userData.modelQuality = 'modular-engineering-v3';

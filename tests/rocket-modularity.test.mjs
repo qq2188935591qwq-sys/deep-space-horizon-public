@@ -36,14 +36,14 @@ test('legacy tuple saves remain valid and subtree traversal/remapping are stable
  assert.equal(kept.length,2);assert.equal(kept[1].par,0);
 });
 
-test('live v3 rocket catalog contains 140 unique, dimensioned component definitions',()=>{
+test('live v3 rocket catalog contains 164 unique, dimensioned component definitions',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const start=html.indexOf('const D=['),end=html.indexOf('function brushed()',start);
  assert.ok(start>=0&&end>start,'Rocket catalog and interface map must exist');
  const catalogSource=html.slice(start,end)+'\nthis.catalog=DM;';
  const ctx={PI:Math.PI};vm.runInNewContext(catalogSource,ctx);
  const parts=Object.values(ctx.catalog);
- assert.equal(parts.length,140,'Catalog count must match the documented 140 parts');
+ assert.equal(parts.length,164,'Catalog count must match the documented 164 parts');
  const ids=parts.map(p=>p.id);
  assert.equal(new Set(ids).size,ids.length,'Part IDs must be unique');
  for(const p of parts){
@@ -53,7 +53,7 @@ test('live v3 rocket catalog contains 140 unique, dimensioned component definiti
   assert.ok(Number.isFinite(p.m)&&p.m>=0,'Every part needs a valid dry mass: '+p.id);
  }
  const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
- for(const k of ['tk','pod','nos','hs','dc','en','sb'])assert.ok(model.includes("d.k === '"+k+"'"),'Missing dedicated model builder for category '+k);
+ for(const k of ['tk','pod','nos','hs','dc','en','sb','st','pw','sci'])assert.ok(model.includes("d.k === '"+k+"'"),'Missing dedicated model builder for category '+k);
  assert.ok(model.includes('function makeMisc('),'Unclassified component families need a complete fallback builder');
  for(const api of ['function addP(','function load(','function stats2(','function cands(','function commit('])assert.ok(html.includes(api),'Legacy VAB API must remain: '+api);
  assert.ok(model.includes('function portRadius(d, port)'),'Model needs port-specific radius lookup');
@@ -247,4 +247,55 @@ test('fairing jettison separates both longitudinal shell halves from the payload
  assert.ok(html.includes("mesh.position.x+=side*p.d.r*.14;mesh.rotation.z+=side*.10;"),'The two fairing halves must visibly move apart on jettison');
  const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
  assert.ok(model.includes("panel.userData.separableShell = true"),'Fairing geometry must expose its two shell panels');
+});
+test('diameter adapters, PAF payload rings and new KSP-style modules fit through proper stack and radial nodes',()=>{
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const start=html.indexOf('const D=['),end=html.indexOf('function brushed()',start);
+ const ctx={PI:Math.PI};vm.runInNewContext(html.slice(start,end)+'\nthis.catalog=DM;',ctx);
+ const c=ctx.catalog;
+ assert.equal(c.adS.topR,.7);assert.equal(c.adS.bottomR,.9);
+ assert.equal(RCS.canAxialAttach(c.tS,c.adS),true,'0.7 m tank must mate above the S adapter');
+ assert.equal(RCS.canAxialAttach(c.adS,c.eM),true,'S adapter must mate to a 0.9 m engine mount below');
+ assert.equal(RCS.canAxialAttach(c.tM,c.adM),true,'M tank bottom 0.9 must mate above the M adapter');
+ assert.equal(RCS.canAxialAttach(c.adM,c.tL),true,'M adapter must mate to a 1.25 m tank top below');
+ assert.equal(RCS.canAxialAttach(c.tS,c.tM),false,'Direct 0.7 to 1.2 axial mating must stay rejected without an adapter');
+ assert.equal(RCS.canAxialAttach(c.pafS,c.tS),true,'PAF S must mate to a 0.7 m tank top');
+ assert.equal(RCS.canAxialAttach(c.probe,c.pafS),true,'PAF S must accept a probe-class payload above');
+ assert.equal(RCS.canAxialAttach(c.pafL,c.tX),true,'PAF L must mate to a 1.9 m tank top');
+ assert.equal(RCS.canPayloadFairingAttach(c.fL,c.specCam),true,'A science payload must be enclosable by a fairing');
+ assert.equal(RCS.canRadialAttach(c.magBoom,c.truss),true);
+ assert.equal(RCS.canRadialAttach(c.rtg,c.truss),true);
+ assert.equal(RCS.canRadialAttach(c.magBoom,c.espa),true);
+});
+test('all 24 new parts are wired through catalog metadata, VAB tabs, descriptions and the preview gallery',()=>{
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const gallery=fs.readFileSync(new URL('../preview/parts.html',import.meta.url),'utf8');
+ const start=html.indexOf('const D=['),end=html.indexOf('function brushed()',start);
+ const ctx={PI:Math.PI};vm.runInNewContext(html.slice(start,end)+'\nthis.catalog=DM;',ctx);
+ const c=ctx.catalog;
+ const catsM=html.match(/const CATS=(\[[\s\S]*?\]),catOf=(.*?);/);
+ assert.ok(catsM,'CATS and catOf must exist');
+ const uiCtx={exports:null};vm.runInNewContext(`const CATS=${catsM[1]};const catOf=${catsM[2]};this.out={CATS,catOf};`,uiCtx);
+ const {CATS,catOf}=uiCtx.out;
+ const visible=new Set(CATS.map(x=>x[1]));
+ const di=html.indexOf('const DESC={');let dd=0,de=-1,instr=null,esc=false;
+ for(let i=di;i<html.length;i++){const ch=html[i];if(instr){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch===instr)instr=null;continue}if(ch==="'"||ch==='"'||ch==='`'){instr=ch;continue}if(ch==='{')dd++;else if(ch==='}'){dd--;if(dd===0){de=i+1;break}}}
+ assert.ok(de>di,'DESC object must exist');
+ const descCtx={exports:null};vm.runInNewContext(html.slice(di,de)+';this.out=DESC;',descCtx);
+ const DESC=descCtx.out;
+ const newIds=['adS','adM','adL','adXL','espa','truss','dockActive','dockPassive','pafS','pafM','pafL','rtg','battery','magBoom','specCam','drillArm','airlock','beamHab','airbag','inflatableDecel','sepMotor','ullageMotor','coldGas','star48'];
+ assert.equal(newIds.length,24);
+ for(const id of newIds){
+  const d=c[id];
+  assert.ok(d,'Missing catalog entry for '+id);
+  assert.equal(d.hid,undefined,'New part must be visible in VAB: '+id);
+  assert.ok(visible.has(catOf(d)),'No visible VAB tab for '+id+' ('+catOf(d)+')');
+  assert.ok(DESC[d.k],'Missing DESC for '+id+' kind '+d.k);
+  assert.ok(model.includes("id:'"+id+"'"),'Missing vendor model catalog entry for '+id);
+  assert.ok(gallery.includes("'"+id+"'"),'Missing preview gallery entry for '+id);
+ }
+ for(const side of ['sepMotor','ullageMotor','coldGas','star48']){
+  assert.ok(html.includes(side),'Flight logic must reference '+side);
+ }
 });

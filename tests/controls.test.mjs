@@ -628,25 +628,80 @@ test('trajectory prediction skips grounded vessel, handles child SOI proximity, 
   assert.ok(html.includes('z>1.5') && html.includes('so=Math.max(22,(S.top+S.bot)*1.35+S.rmax*2)'), 'flTraj clips near plane cleanly and starts outside rocket standoff radius');
 });
 
-test('resolveMusicTrack rotates across bundled orchestral tracks without breaking resolveNewWorldMovement', () => {
+test('resolveMusicTrack switches only on menu, takeoff and planet events', () => {
   const { defs } = loadNamedFromMain(['resolveMusicTrack']);
   const ctx = { exports: null };
   vm.runInNewContext(`${defs}\nthis.exports = resolveMusicTrack;`, ctx);
-  const resolveMusicTrack = ctx.exports;
+  const resolve = ctx.exports;
 
-  assert.equal(resolveMusicTrack({ mode: 'vab', cycle: 0 }), 'm2');
-  assert.equal(resolveMusicTrack({ mode: 'vab', cycle: 1 }), 'c2');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: true, cycle: 0 }), 'm4');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: true, cycle: 1 }), 'c2');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: false, cycle: 0 }), 'm1');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: false, cycle: 1 }), 'c4');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 2, inAtm: false, cycle: 1 }), 'c2');
-  assert.equal(resolveMusicTrack({ mode: 'fl', reentry: true, cycle: 0 }), 'c2');
-  assert.equal(resolveMusicTrack({ mode: 'fl', manualMov: 'c4', cycle: 0 }), 'c4');
+  // No event: never rotate, even in atmosphere/reentry or after a long time.
+  assert.equal(resolve({ mode: 'fl', current: 'm4', inAtm: true, cycle: 5 }), 'm4');
+  assert.equal(resolve({ mode: 'fl', current: 'm1', inAtm: false, cycle: 9 }), 'm1');
+  assert.equal(resolve({ mode: 'fl', reentry: true, current: 'm4', cycle: 0 }), 'm4');
+  assert.equal(resolve({ mode: 'vab', current: 'm2', cycle: 2 }), 'm2');
+  assert.equal(resolve({ mode: 'vab', cycle: 0 }), 'm2');
+
+  // Main-menu changes pick from the menu pool and never return the same track.
+  assert.equal(resolve({ event: 'menu', current: 'm2', cycle: 0 }), 'c2');
+  assert.equal(resolve({ event: 'menu', current: 'm1', cycle: 1 }), 'c2');
+  // Takeoff picks from the ascent pool.
+  assert.equal(resolve({ event: 'takeoff', current: 'm2', cycle: 1 }), 'm1');
+  assert.equal(resolve({ event: 'takeoff', current: 'm1', cycle: 0 }), 'm4');
+  // Entering a planet's vicinity picks Earth's cruise pool or another world's pool.
+  assert.equal(resolve({ event: 'planet', bodyIdx: 2, current: 'm4', cycle: 0 }), 'm3');
+  assert.equal(resolve({ event: 'planet', bodyIdx: 2, current: 'm3', cycle: 0 }), 'c2');
+  assert.equal(resolve({ event: 'planet', bodyIdx: 1, current: 'm3', cycle: 0 }), 'm1');
+  assert.equal(resolve({ event: 'planet', bodyIdx: 2, current: 'm4', cycle: 1 }), 'c2');
+  // Manual override always wins.
+  assert.equal(resolve({ event: 'takeoff', manualMov: 'c4', current: 'm2', cycle: 1 }), 'c4');
+
+  assert.ok(html.includes("XBGM.notify('takeoff',1)"), 'launch() must fire the takeoff music event');
+  assert.ok(html.includes("if(ctx.hasIntro)evt='menu'") && html.includes("evt='planet';body=ctx.pvIdx"), 'Menu and planet-vicinity events must be detected');
+  assert.ok(html.includes("prevFlightBody!==null&&ctx.bodyIdx!==prevFlightBody"), 'SOI changes must trigger a planet-vicinity switch');
+  assert.ok(!html.includes('minHoldMs') && !html.includes('cycT'), 'The old timed rotation/hold logic must be gone');
 
   for (const id of ['c2:', 'c3:', 'c4:', 'c5:', 'c6:', 'id="bgm"', 'id="vbgm"', 'nextTrack()']) {
     assert.ok(html.includes(id), `Expanded music system missing: ${id}`);
   }
+});
+
+test('flight music envelope: quiet launch, rises out of atmosphere, holds on landing, fades after touchdown', () => {
+  const { defs } = loadNamedFromMain(['advanceMusicEnvelope']);
+  const ctx = { exports: null };
+  vm.runInNewContext(`${defs}\nthis.exports = advanceMusicEnvelope;`, ctx);
+  const step = ctx.exports;
+  const cfg = { low: .4, quiet: .5, holdMs: 10000, fadeMs: 20000 };
+  const st = { mode: 'launch', hold: 1, landedAt: 0, airborne: false, gain: .4, tau: 1.8 };
+  const envCtx = (o) => Object.assign({ flight: true, gnd: false, alt: 0, hasAtm: true, atmTop: 70000 }, o);
+
+  step(st, envCtx({ gnd: true, alt: 10 }), 0, cfg);
+  assert.ok(Math.abs(st.gain - .4) < 1e-9, 'Music starts small on the launch pad');
+  step(st, envCtx({ alt: 35000 }), 1000, cfg);
+  assert.ok(st.gain > .5 && st.gain < .9, 'Music rises gradually while climbing out of the atmosphere');
+  step(st, envCtx({ alt: 69000 }), 2000, cfg);
+  assert.equal(st.mode, 'cruise');
+  assert.equal(st.gain, 1, 'Leaving the atmosphere reaches full music volume');
+
+  const cruiseGain = st.gain;
+  step(st, envCtx({ alt: 20000 }), 3000, cfg);
+  assert.equal(st.mode, 'cruise');
+  assert.equal(st.gain, cruiseGain, 'Descent / landing approach must not change the music level');
+
+  step(st, envCtx({ gnd: true, alt: 0 }), 4000, cfg);
+  assert.equal(st.mode, 'landed');
+  assert.equal(st.gain, 1, 'Touchdown holds the current volume');
+  step(st, envCtx({ gnd: true, alt: 0 }), 9000, cfg);
+  assert.equal(st.gain, 1, 'Volume stays unchanged while fully landed for a while');
+  step(st, envCtx({ gnd: true, alt: 0 }), 18000, cfg);
+  assert.ok(st.gain < 1 && st.gain > .5, 'Music slowly fades down after the landing hold expires');
+  step(st, envCtx({ gnd: true, alt: 0 }), 40000, cfg);
+  assert.ok(Math.abs(st.gain - .5) < 1e-9, 'Music settles at the quiet landed level');
+
+  step(st, envCtx({ flight: false }), 50000, cfg);
+  assert.equal(st.mode, 'idle');
+  assert.equal(st.gain, 1);
+  assert.ok(html.includes('advanceMusicEnvelope(bgmEnv,{flight:ctx.mode===\'fl\''), 'XBGM must drive the flight music envelope');
+  assert.ok(html.includes('setTargetAtTime(master,AC.currentTime,bgmEnv.tau||2)'), 'Master gain must apply the envelope smoothly');
 });
 
 test('3D planetary occlusion XoccInit/Xocc hides objects behind foreground spheres without self-occluding', () => {
@@ -801,11 +856,10 @@ test('classical music suite keeps From the New World primary and bundles real PD
   vm.runInNewContext(`${defs}\nthis.exports = resolveMusicTrack;`, ctx);
   const resolveMusicTrack = ctx.exports;
 
-  // Primary cycles return From the New World movements across game phases
-  assert.equal(resolveMusicTrack({ mode: 'vab', cycle: 2 }), 'm2');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: true, cycle: 2 }), 'm4');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 1, inAtm: false, cycle: 2 }), 'm1');
-  assert.equal(resolveMusicTrack({ mode: 'fl', bodyIdx: 2, inAtm: false, cycle: 2 }), 'm3');
+  // From the New World remains the primary suite for the event-driven cues.
+  assert.equal(resolveMusicTrack({ event: 'takeoff', current: 'm2', cycle: 0 }), 'm4');
+  assert.equal(resolveMusicTrack({ event: 'planet', bodyIdx: 2, current: 'm4', cycle: 0 }), 'm3');
+  assert.equal(resolveMusicTrack({ event: 'planet', bodyIdx: 1, current: 'm3', cycle: 0 }), 'm1');
 
   const clFiles = ['cl_mars.mp3', 'cl_venus.mp3', 'cl_jupiter.mp3', 'cl_ode.mp3', 'cl_egmont.mp3'];
   for (const f of ['cl_air.mp3', 'cl_clair.mp3', 'cl_danube.mp3', 'cl_morning.mp3', 'cl_swan.mp3']) {
@@ -1053,6 +1107,38 @@ test('terrainLocalY, clampFlPan, and stepMapFreeCam behave accurately and stay f
   // Map free cam moves proportional to zoom distance along camera Right/Up axes
   const np = stepMapFreeCam([1000, 2000, 3000], 100, -50, [0, 0, -1], [1, 0, 0], [0, 1, 0], 1e5);
   assert.ok(np[0] < 1000 && np[1] < 2000 && Math.abs(np[2] - 3000) < 1e-6);
+});
+
+test('collision samples the displayed terrain grid and compensates spherical curvature', () => {
+  const { defs } = loadNamedFromMain(['terrainGridY', 'surfaceContactRadius']);
+  const ctx = { Math, exports: null };
+  vm.runInNewContext(`${defs}\nthis.exports = { terrainGridY, surfaceContactRadius };`, ctx);
+  const { terrainGridY, surfaceContactRadius } = ctx.exports;
+  const na = 4, radii = [0, 1, 2], heights = new Float32Array(radii.length * na);
+  for (let i = 0; i < radii.length; i++) for (let j = 0; j < na; j++) heights[i * na + j] = i * 10;
+  const grid = { nr: 2, na, r: Float32Array.from(radii), y: heights };
+  assert.ok(Math.abs(terrainGridY(0, 0, grid)) < 1e-6, 'Center vertex must sample at zero');
+  assert.ok(Math.abs(terrainGridY(0.5, 0, grid) - 5) < 1e-4 && Math.abs(terrainGridY(0, 0.5, grid) - 5) < 1e-4, 'Polar interpolation must follow the rendered triangle split');
+  assert.ok(Math.abs(terrainGridY(1, 0, grid) - 10) < 1e-5, 'Grid vertices must return their exact displayed height');
+  assert.equal(terrainGridY(3, 0, grid), null, 'Outside the rendered mesh the sampler must fall back to analytic heights');
+  assert.equal(surfaceContactRadius({ R: 100 }, 2, 1, 0, 0), 103);
+  assert.ok(Math.abs(surfaceContactRadius({ R: 100 }, 2, 1, 3, 4) - Math.hypot(103, 3, 4)) < 1e-9);
+  assert.ok(html.includes('SF.gGrid={nr:NR,na:NA,r:gridR,y:gridY}'), 'Terrain builder must expose its exact grid');
+  assert.ok(html.includes('terrainDisplayY(lx,lz,b,SF.hf.h,false)') && html.includes('surfaceContactRadius(b,S.bot,surfOff,lx,lz)'), 'Rocket contact must use the displayed mesh height and curvature-corrected radius');
+  assert.ok(html.includes('window.PAD_GGRID={nr:NR,na:NA,r:gridR,y:gridY}'), 'Launch-pad mesh must expose its grid for pad collision/camera sampling');
+  assert.ok(html.includes('padDisplayY(x,z,bd,Xeh)') && html.includes('padDisplayY(px,pz,bd,Xeh)'), 'Pad rover contact and camera clamp must sample the displayed pad terrain');
+  assert.ok(html.includes('pa.setY(i,terrainDisplayY(px,pz,b,hf?hf.h:null,false)+.05)'), 'Ground decals must hug the displayed terrain grid');
+  assert.ok(html.includes('const hAt=(x,z)=>terrainDisplayY(x,z,b,SF.hf?SF.hf.h:()=>0,false)'), 'Preview surface scan must sample the displayed terrain');
+});
+
+test('Kimi graphics patch wires mipmaps, crater textures, lens flare and atmospheric exposure', () => {
+  assert.ok(html.includes('t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,RD.capabilities.getMaxAnisotropy()||1);'), 'Procedural planet textures must enable mipmaps and anisotropic filtering');
+  assert.ok(html.includes('hiG=(!X_MOB&&!XSOFT)?2048:512'), 'Desktop procedural texture resolution must be raised to 2048');
+  assert.ok(html.includes('aniso=Math.min(16,RD.capabilities.getMaxAnisotropy()||1)'), 'NASA texture anisotropy must be raised to 16');
+  assert.ok(html.includes('const mic=F3(px*24+sd_,sn*24,pz*24-sd_,2)') && html.includes('crk-='), 'Rock-type planets must use analytic impact craters plus micro mottling');
+  assert.ok(html.includes('function drawFlare()') && html.includes('flTraj();drawFlare();'), 'Flight render pass must draw the sun lens flare overlay');
+  assert.ok(html.includes('window.__expMul||1') && html.includes('expAdapt(dt);render()'), 'Atmospheric exposure adaptation must feed the post-process exposure uniform');
+  assert.ok(html.includes('if(XSOFT&&!(window.XQU>=3))return;'), 'Lens flare must stay disabled for low-quality software rendering');
 });
 
 test('rover, free cameras, terrain spires, and main-menu preview UI symbols are wired', () => {
@@ -1334,6 +1420,25 @@ test('evaluateGroundImpact distinguishes safe touchdown, partial crushable landi
   assert.equal(podOnlyHard.outcome, 'crash');
 });
 
+test('airbag landing gear raises survivable touchdown limits while non-airbag gear stays unchanged', () => {
+  const { defs } = loadNamedFromMain(['evaluateGroundImpact']);
+  const ctx = { cl: (x, a, b) => Math.min(b, Math.max(a, x)), Math, exports: null };
+  vm.runInNewContext(`${defs}\nthis.exports = evaluateGroundImpact;`, ctx);
+  const evaluateGroundImpact = ctx.exports;
+  const mkParts = (gearId) => ([
+    { alive: 1, y: 12, d: { k: 'pod' } },
+    { alive: 1, y: 1.5, d: { k: 'lg', id: gearId } },
+  ]);
+  const noBag = evaluateGroundImpact({ vVert: 17, vHoriz: 5, parts: mkParts('lg'), lgOn: true, isLiquid: false });
+  const bag = evaluateGroundImpact({ vVert: 17, vHoriz: 5, parts: mkParts('airbag'), lgOn: true, isLiquid: false });
+  assert.equal(noBag.outcome, 'partial', '17 m/s vertical exceeds regular gear safe limit');
+  assert.equal(bag.outcome, 'safe', 'Airbag gear must raise the safe touchdown limit by 35%');
+  const noBagCrash = evaluateGroundImpact({ vVert: 50, vHoriz: 5, parts: mkParts('lg'), lgOn: true, isLiquid: false });
+  const bagSurvive = evaluateGroundImpact({ vVert: 50, vHoriz: 5, parts: mkParts('airbag'), lgOn: true, isLiquid: false });
+  assert.equal(noBagCrash.outcome, 'crash', '50 m/s vertical is fatal without an airbag');
+  assert.equal(bagSurvive.outcome, 'partial', 'Airbag gear must raise the fatal limit by 30% and preserve the pod');
+});
+
 test('validateFlightSnapshot validates quicksave payloads and getQualityConfig scales render tiers', () => {
   const { defs } = loadNamedFromMain(['validateFlightSnapshot', 'getQualityConfig']);
   const ctx = {
@@ -1594,7 +1699,7 @@ test('modular rover wheel parts and 月火巡视登陆车（载车） preset int
   vm.runInNewContext(`const PI=Math.PI,G0=9.81;${mainScript.slice(dStart, dEnd)}\n${mainScript.slice(preStart, preEnd)}\nthis.exports={D,DM,PRE};`, ctx);
   const { D, DM, PRE } = ctx.exports;
 
-  assert.equal(D.length, 140, 'Part catalog should include 140 parts (137 baseline + 3 modular rover wheel modules)');
+  assert.equal(D.length, 164, 'Part catalog should include 164 parts (140 + 24 KSP/SFS-style additions)');
   for (const wid of ['rvWheel', 'rvBogie', 'rvWheelL']) {
     assert.ok(DM[wid], `Missing wheel part ${wid}`);
     assert.equal(DM[wid].k, 'whl');
@@ -1628,13 +1733,14 @@ test('extractCraftRoverMetrics identifies direct-drive rovers and decoupler-moun
     { alive: 1, par: 0, x: 0.9, y: 0.8, z: 0, f: 0, d: { id: 'rvBogie', k: 'whl', m: 115, r: 0.34, h: 0.74, wRad: 0.28, wDrop: 0.56 } },
     { alive: 1, par: 0, x: -0.9, y: 0.8, z: 0, f: 0, d: { id: 'rvBogie', k: 'whl', m: 115, r: 0.34, h: 0.74, wRad: 0.28, wDrop: 0.56 } },
     { alive: 1, par: 0, x: 0, y: 1.1, z: 0.8, f: 0, d: { id: 'spL', k: 'sp', m: 80, r: 0.5, h: 0.5 } },
+    { alive: 1, par: 0, x: 0.8, y: 1.2, z: 0.4, f: 0, d: { id: 'rtg', k: 'pw', m: 48, r: 0.32, h: 1.0 } },
   ];
   const r1 = extract(direct);
   assert.equal(r1.canDrive, true);
   assert.equal(r1.canDirectDrive, true);
   assert.equal(r1.canDeployStage, false);
   assert.equal(r1.wheelCount, 6);
-  assert.ok(r1.solarPower > 1.0 && r1.rtgPower > 0.2);
+  assert.ok(r1.solarPower > 1.0 && r1.rtgPower > 0.32, 'Rover pod + RTG part must raise RTG power above 0.32');
 
   // Carrier stack with decoupler separating descent stage from modular wheeled rover
   const stacked = [
@@ -1847,6 +1953,11 @@ test('computeSolarDragArea and computeCraftPower reflect deployed, stowed, and s
   const pOpen = computeCraftPower(openPanel, { atm: null }, sA, up);
   const pClosed = computeCraftPower(closedPanel, { atm: null }, sA, up);
   assert.ok(pOpen.solarKw > 0.9 && pClosed.solarKw === 0, 'Only intact open solar panels generate solar power');
+
+  const decel = [{ alive: 1, d: { id: 'inflatableDecel', k: 'hs' } }];
+  assert.ok(Math.abs(computeSolarDragArea(decel) - 15.2) < 1e-9, 'Inflatable decelerator must add 15.2 m² drag area');
+  const rtg = computeCraftPower([{ alive: 1, d: { id: 'rtg', k: 'pw' } }], { atm: null }, sA, up);
+  assert.ok(Math.abs(rtg.rtgKw - 0.11) < 1e-9, 'RTG part must add 0.11 kW of continuous power');
 });
 
 test('stepDebrisBody integrates orbital gravity, atmospheric drag, and ground impact explosions', () => {

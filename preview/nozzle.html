@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<title>钟形喷管 · 在线预览</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:#04060b;color:#e4edf9;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+  body{background:radial-gradient(1100px 700px at 50% 32%,#0d1728 0%,#070b13 42%,#03050a 100%)}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+  #leaders{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+  #tags{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .tag{position:absolute;left:0;top:0;font-size:11px;color:#cbdaf0;background:rgba(6,11,19,.74);border:1px solid rgba(140,175,220,.22);padding:3px 8px;border-radius:999px;white-space:nowrap;transform:translate(-50%,-50%);will-change:transform;letter-spacing:.03em}
+  .ui{position:fixed;inset:0;pointer-events:none;z-index:2}
+  header{position:absolute;top:0;left:0;padding:calc(env(safe-area-inset-top,0px) + 20px) 22px 0}
+  .back{display:inline-flex;align-items:center;gap:5px;color:#8da5c2;text-decoration:none;font-size:11px;letter-spacing:.06em;pointer-events:auto;margin-bottom:14px}
+  .back:hover{color:#cfe2ff}
+  .kicker{font-size:10px;letter-spacing:.22em;color:#7c94b4;margin-bottom:8px}
+  h1{font-size:clamp(23px,4.6vw,34px);letter-spacing:.16em;margin:0;font-weight:600;line-height:1.1}
+  .sub{font-size:12px;color:#8ea4bf;margin:9px 0 12px;letter-spacing:.02em}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;max-width:min(74vw,460px)}
+  .chip{font-size:10px;color:#a7bdd8;border:1px solid rgba(140,175,220,.18);background:rgba(20,32,50,.42);padding:3px 9px;border-radius:999px;white-space:nowrap;backdrop-filter:blur(6px)}
+  .hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);text-align:center;font-size:10.5px;letter-spacing:.06em;color:#7389a6;padding:0 16px}
+  .bar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(8,13,22,.66);border:1px solid rgba(125,155,195,.18);backdrop-filter:blur(14px);pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .bar button{appearance:none;border:0;background:transparent;color:#9db0c8;font:inherit;font-size:12px;padding:8px 13px;border-radius:999px;cursor:pointer;touch-action:manipulation;white-space:nowrap;transition:background .15s,color .15s}
+  .bar button.on{background:rgba(80,140,255,.18);color:#e8f1ff;box-shadow:inset 0 0 0 1px rgba(125,175,255,.26)}
+  .bar button:active{transform:scale(.96)}
+  .hud{position:absolute;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);font-size:10px;color:#5d7b9f;text-align:right;letter-spacing:.04em;line-height:1.6}
+  .fatal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5;color:#cfe0f5;background:#05080e;font-size:14px;line-height:1.7}
+  @media (max-width:560px){
+    header{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 0}
+    .back{margin-bottom:8px}
+    .sub{font-size:11px;margin:7px 0 9px}
+    .chip{font-size:9.5px;padding:2px 8px}
+    .bar button{font-size:11.5px;padding:8px 11px}
+    .hint{font-size:9.5px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px)}
+    .hud{display:none}
+    .tag{font-size:10px;padding:2px 6px}
+  }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="钟形喷管三维模型"></canvas>
+<svg id="leaders" aria-hidden="true"></svg>
+<div id="tags" aria-hidden="true"></div>
+<div class="ui">
+  <header>
+    <a class="back" href="../index.html">← 游戏</a>
+    <div class="kicker">DEEP SPACE: HORIZON · 结构预览</div>
+    <h1>钟形喷管</h1>
+    <div class="sub">程序化建模 · 再生冷却扩张段 / 喉部 / 燃烧室 / 喷注器</div>
+    <div class="chips">
+      <span class="chip">扩张比 ≈ 15.4 : 1</span>
+      <span class="chip">冷却通道 44 条</span>
+      <span class="chip">喷注孔 37 个</span>
+    </div>
+  </header>
+  <div class="hint">拖动旋转 · 滚轮 / 双指缩放</div>
+  <div class="hud">程序化 Three.js 建模 · WebGL<br>单位：建模单位</div>
+  <nav class="bar" aria-label="视图控制">
+    <button id="btnAuto" class="on">自动</button>
+    <button id="btnClip">半剖</button>
+    <button id="btnWire">线框</button>
+    <button id="btnLabels" class="on">标注</button>
+    <button id="btnReset">重置</button>
+  </nav>
+</div>
+<script src="../three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const T = window.THREE;
+const canvas = document.getElementById('c');
+function fatal(msg){
+  const d = document.createElement('div');
+  d.className = 'fatal';
+  d.textContent = msg;
+  document.body.appendChild(d);
+}
+if (!T) { fatal('three.js 没有加载出来，喷管预览打不开。'); return; }
+
+const q = new URLSearchParams(location.search);
+let W = window.innerWidth, H = window.innerHeight;
+let renderer;
+try {
+  renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (e) {
+  fatal('这个设备不支持 WebGL，喷管预览打不开。');
+  return;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(W, H, false);
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+renderer.localClippingEnabled = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(34, W / H, 0.1, 80);
+
+/* ---------- 环境反射（程序化 equirect 贴图 → PMREM） ---------- */
+function makeEnvTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  const lg = g.createLinearGradient(0, 0, 0, 512);
+  lg.addColorStop(0, '#1a2840');
+  lg.addColorStop(0.45, '#080d17');
+  lg.addColorStop(0.56, '#04070d');
+  lg.addColorStop(1, '#010203');
+  g.fillStyle = lg; g.fillRect(0, 0, 1024, 512);
+  function blob(cx, cy, r, rgb, a) {
+    const rg = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+    rg.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
+    rg.addColorStop(0.55, 'rgba(' + rgb + ',' + (a * 0.3) + ')');
+    rg.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = rg;
+    g.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  blob(240, 120, 290, '190,215,255', 0.95);
+  blob(720, 130, 240, '255,180,110', 0.55);
+  blob(520, 10, 320, '255,255,255', 0.5);
+  blob(90, 300, 230, '60,120,255', 0.22);
+  blob(950, 340, 210, '110,150,220', 0.18);
+  const tex = new T.CanvasTexture(c);
+  tex.mapping = T.EquirectangularReflectionMapping;
+  tex.encoding = T.sRGBEncoding;
+  return tex;
+}
+const pmrem = new T.PMREMGenerator(renderer);
+const envTex = makeEnvTexture();
+const envRT = pmrem.fromEquirectangular(envTex);
+scene.environment = envRT.texture;
+envTex.dispose();
+pmrem.dispose();
+
+/* ---------- 灯光 ---------- */
+scene.add(new T.HemisphereLight(0x9fc4ff, 0x0a0c12, 0.38));
+const keyLight = new T.DirectionalLight(0xfff0dd, 2.4);
+keyLight.position.set(4.5, 6, 4.2);
+keyLight.target.position.set(0, -0.5, 0);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 22;
+keyLight.shadow.camera.left = -3.4;
+keyLight.shadow.camera.right = 3.4;
+keyLight.shadow.camera.top = 3.8;
+keyLight.shadow.camera.bottom = -3.8;
+keyLight.shadow.bias = -0.0006;
+keyLight.shadow.radius = 3;
+scene.add(keyLight);
+scene.add(keyLight.target);
+const rimLight = new T.DirectionalLight(0x7fb2ff, 1.5);
+rimLight.position.set(-5, 2.2, -4);
+scene.add(rimLight);
+const fillLight = new T.DirectionalLight(0xa9c6ff, 0.75);
+fillLight.position.set(-3.5, 1.5, 4.5);
+scene.add(fillLight);
+const warmLight = new T.PointLight(0xff7b3a, 0.9, 9, 2);
+warmLight.position.set(0.2, -2.9, 0.6);
+scene.add(warmLight);
+
+/* ---------- 裁剪平面 & 材质 ---------- */
+const clipPlane = new T.Plane(new T.Vector3(0, 0, 1), 0);
+const clipMats = [];
+function M(opts) {
+  const mat = new T.MeshStandardMaterial(Object.assign({
+    metalness: 0.9, roughness: 0.35, side: T.DoubleSide, envMapIntensity: 1.05
+  }, opts));
+  clipMats.push(mat);
+  return mat;
+}
+const matBell   = M({ color: 0x868d97, metalness: 0.92, roughness: 0.34 });
+const matLiner  = M({ color: 0x4b352c, metalness: 0.72, roughness: 0.52, emissive: 0x2a0c02, emissiveIntensity: 0.55 });
+const matCopper = M({ color: 0xbc6c3c, metalness: 0.96, roughness: 0.28, envMapIntensity: 1.1 });
+const matSteel  = M({ color: 0xb9c3cf, metalness: 0.96, roughness: 0.2 });
+const matDark   = M({ color: 0x3c4653, metalness: 0.85, roughness: 0.4 });
+const matDome   = M({ color: 0x747c86, metalness: 0.9, roughness: 0.32 });
+const matFace   = M({ color: 0x946943, metalness: 0.85, roughness: 0.36 });
+const matBolt   = M({ color: 0xd2d9e2, metalness: 0.96, roughness: 0.18 });
+
+/* ---------- 模型 ---------- */
+const model = new T.Group();
+scene.add(model);
+function addMesh(geo, mat) {
+  const m = new T.Mesh(geo, mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  model.add(m);
+  return m;
+}
+function addTorus(radius, tube, y, mat, tubular) {
+  const m = addMesh(new T.TorusGeometry(radius, tube, 14, tubular || 144), mat);
+  m.rotation.x = Math.PI / 2;
+  m.position.y = y;
+  return m;
+}
+
+/* 参数：喉部半径 rt、出口半径 re、壁厚 wall，y 轴向上为喷注器一侧 */
+const P = { rt: 0.275, re: 1.08, wall: 0.056, yExit: -2.55, yThroat: 0.32, yConv: 1.0, yTop: 1.28, rCh: 0.44 };
+function innerR(y) {
+  if (y <= P.yThroat) {
+    const s = Math.max(0, Math.min(1, (P.yThroat - y) / (P.yThroat - P.yExit)));
+    return P.rt + (P.re - P.rt) * Math.pow(s, 0.62);
+  }
+  if (y < P.yConv) {
+    const t = Math.max(0, Math.min(1, (y - P.yThroat) / (P.yConv - P.yThroat)));
+    const sm = t * t * (3 - 2 * t);
+    return P.rt + (P.rCh - P.rt) * sm;
+  }
+  return P.rCh;
+}
+function outerR(y) { return innerR(y) + P.wall; }
+
+/* 双层壁钟形喷管：外壁 + 内壁，一次 Lathe 出闭合截面 */
+(function buildBell() {
+  const NB = 56, NC = 28;
+  const prof = [];
+  prof.push(new T.Vector2(outerR(P.yExit), P.yExit));
+  for (let i = 1; i <= NB; i++) {
+    const y = P.yExit + (P.yThroat - P.yExit) * i / NB;
+    prof.push(new T.Vector2(outerR(y), y));
+  }
+  for (let i = 1; i <= NC; i++) {
+    const y = P.yThroat + (P.yTop - P.yThroat) * i / NC;
+    prof.push(new T.Vector2(outerR(y), y));
+  }
+  prof.push(new T.Vector2(P.rCh, P.yTop));
+  for (let i = NC - 1; i >= 0; i--) {
+    const y = P.yThroat + (P.yTop - P.yThroat) * i / NC;
+    prof.push(new T.Vector2(innerR(y), y));
+  }
+  for (let i = NB - 1; i >= 0; i--) {
+    const y = P.yExit + (P.yThroat - P.yExit) * i / NB;
+    prof.push(new T.Vector2(innerR(y), y));
+  }
+  prof.push(new T.Vector2(P.re + P.wall * 0.5, P.yExit - 0.014));
+  prof.push(prof[0].clone());
+  const bell = addMesh(new T.LatheGeometry(prof, 144), matBell);
+  bell.name = 'bell-nozzle';
+
+  /* 内壁耐热衬层（比内壁略小一圈） */
+  const lp = [];
+  for (let i = 0; i <= NC; i++) {
+    const y = P.yTop + (P.yThroat - P.yTop) * i / NC;
+    lp.push(new T.Vector2(innerR(y) - 0.008, y));
+  }
+  for (let i = 1; i <= NB; i++) {
+    const y = P.yThroat + (P.yExit - P.yThroat) * i / NB;
+    lp.push(new T.Vector2(innerR(y) - 0.008, y));
+  }
+  const liner = addMesh(new T.LatheGeometry(lp, 120), matLiner);
+  liner.name = 'nozzle-liner';
+})();
+
+/* 喷注盘 + 37 个喷注孔 */
+const face = addMesh(new T.CylinderGeometry(P.rCh - 0.006, P.rCh - 0.006, 0.03, 80), matFace);
+face.position.y = P.yTop - 0.035;
+const injector = new T.InstancedMesh(new T.CylinderGeometry(0.012, 0.014, 0.055, 10), matCopper, 37);
+injector.castShadow = true;
+injector.receiveShadow = true;
+{
+  const dummy = new T.Object3D();
+  let idx = 0;
+  function put(x, z, big) {
+    dummy.position.set(x, P.yTop - 0.08 - (big ? 0.01 : 0), z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(big ? 2.1 : 1, 1, big ? 2.1 : 1);
+    dummy.updateMatrix();
+    injector.setMatrixAt(idx++, dummy.matrix);
+  }
+  put(0, 0, true);
+  for (const ring of [[6, 0.14], [12, 0.26], [18, 0.37]]) {
+    for (let k = 0; k < ring[0]; k++) {
+      const a = k / ring[0] * Math.PI * 2;
+      put(Math.cos(a) * ring[1], Math.sin(a) * ring[1], false);
+    }
+  }
+  injector.instanceMatrix.needsUpdate = true;
+  model.add(injector);
+}
+injector.name = 'injector-elements';
+
+/* 燃烧室法兰、喷注器穹顶、万向节 */
+const flange = addMesh(new T.CylinderGeometry(0.68, 0.64, 0.10, 96), matSteel);
+flange.position.y = 1.33;
+{
+  const dp = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24 * Math.PI / 2;
+    dp.push(new T.Vector2(0.56 * Math.cos(t), 1.38 + 0.28 * Math.sin(t)));
+  }
+  const dome = addMesh(new T.LatheGeometry(dp, 80), matDome);
+  dome.name = 'injector-dome';
+}
+const boss = addMesh(new T.CylinderGeometry(0.14, 0.19, 0.18, 48), matSteel);
+boss.position.y = 1.72;
+const gimbal = addTorus(0.12, 0.032, 1.86, matDark, 64);
+const gimbalPin = addMesh(new T.CylinderGeometry(0.026, 0.026, 0.38, 16), matSteel);
+gimbalPin.rotation.z = Math.PI / 2;
+gimbalPin.position.y = 1.86;
+
+/* 法兰螺栓（二十颗） */
+const bolts = new T.InstancedMesh(new T.CylinderGeometry(0.032, 0.032, 0.07, 6), matBolt, 20);
+bolts.castShadow = true;
+bolts.receiveShadow = true;
+{
+  const dummy = new T.Object3D();
+  for (let i = 0; i < 20; i++) {
+    const a = i / 20 * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * 0.63, 1.41, Math.sin(a) * 0.63);
+    dummy.rotation.set(0, a, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    bolts.setMatrixAt(i, dummy.matrix);
+  }
+  bolts.instanceMatrix.needsUpdate = true;
+  model.add(bolts);
+}
+bolts.name = 'flange-bolts';
+
+/* 再生冷却通道 44 根 + 上下集液环 */
+const COOL_CHANNELS = 44;
+for (let k = 0; k < COOL_CHANNELS; k++) {
+  const a = k / COOL_CHANNELS * Math.PI * 2;
+  const pts = [];
+  const yStart = 0.94, yEnd = -2.34, NS = 13;
+  for (let j = 0; j < NS; j++) {
+    const t = j / (NS - 1);
+    const y = yStart + (yEnd - yStart) * t;
+    const r = outerR(y) + 0.014;
+    pts.push(new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+  }
+  const tube = addMesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 44, 0.014, 6, false), matCopper);
+  tube.name = 'cooling-channel-' + k;
+}
+addTorus(outerR(0.965) + 0.03, 0.05, 0.965, matCopper, 160);   // 上部集液环
+addTorus(outerR(-2.36) + 0.028, 0.048, -2.36, matCopper, 160);  // 下部集液环
+addTorus(outerR(P.yThroat) + 0.03, 0.035, P.yThroat, matSteel); // 喉部加强箍
+addTorus(outerR(-0.72) + 0.028, 0.02, -0.72, matDark);          // 扩张段加强环
+addTorus(outerR(-1.55) + 0.028, 0.02, -1.55, matDark);
+addTorus(P.re + P.wall * 0.5, 0.03, P.yExit, matSteel);         // 出口唇环
+
+/* 两条再生冷却进液管 */
+for (const sign of [-1, 1]) {
+  const a = 0.9 * sign;
+  const pts = [
+    new T.Vector3(Math.cos(a) * 0.53, 0.99, Math.sin(a) * 0.53),
+    new T.Vector3(Math.cos(a) * 0.56, 1.10, Math.sin(a) * 0.56),
+    new T.Vector3(Math.cos(a) * 0.60, 1.22, Math.sin(a) * 0.60),
+    new T.Vector3(Math.cos(a) * 0.62, 1.33, Math.sin(a) * 0.62),
+    new T.Vector3(Math.cos(a) * 0.58, 1.44, Math.sin(a) * 0.58)
+  ];
+  const pipe = addMesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 30, 0.032, 10, false), matCopper);
+  pipe.name = 'feed-pipe-' + (sign < 0 ? 'l' : 'r');
+  const fit = addMesh(new T.CylinderGeometry(0.055, 0.065, 0.09, 24), matSteel);
+  fit.position.set(Math.cos(a) * 0.58, 1.46, Math.sin(a) * 0.58);
+}
+
+/* 地台 */
+const floorMat = new T.MeshBasicMaterial({ color: new T.Color(0x0a111c).convertSRGBToLinear() });
+const floor = new T.Mesh(new T.CylinderGeometry(2.32, 2.42, 0.08, 96), floorMat);
+floor.position.y = -2.8;
+floor.receiveShadow = true;
+scene.add(floor);
+function ringLine(radius, y, color, opacity) {
+  const pts = [];
+  const N = 128;
+  for (let i = 0; i < N; i++) {
+    const a = i / N * Math.PI * 2;
+    pts.push(new T.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+  }
+  const l = new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),
+    new T.LineBasicMaterial({ color, transparent: true, opacity }));
+  l.position.y = y;
+  scene.add(l);
+}
+ringLine(2.30, -2.755, 0x3d5a7e, 0.5);
+ringLine(1.55, -2.755, 0x2e4664, 0.35);
+
+/* ---------- 相机与交互 ---------- */
+const target = new T.Vector3(0, -0.42, 0);
+const view = { theta: 0.72, phi: 1.32, radius: 8.9 };
+const LIMIT = { min: 3.8, max: 16, phiMin: 0.35, phiMax: 1.72 };
+function resetView() {
+  const portrait = W / H < 0.8;
+  view.theta = 0.72;
+  view.phi = portrait ? 1.35 : 1.30;
+  view.radius = portrait ? 12.2 : 8.9;
+  updateCamera();
+  camera.updateMatrixWorld();
+}
+function updateCamera() {
+  const sp = Math.sin(view.phi);
+  camera.position.set(
+    target.x + view.radius * sp * Math.sin(view.theta),
+    target.y + view.radius * Math.cos(view.phi),
+    target.z + view.radius * sp * Math.cos(view.theta)
+  );
+  camera.lookAt(target);
+}
+camera.updateProjectionMatrix();
+
+const activePointers = new Map();
+let lastPinch = 0;
+let interacted = false;
+function pinchDistance() {
+  const pts = Array.from(activePointers.values());
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+canvas.addEventListener('pointerdown', function (e) {
+  interacted = true;
+  if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePointers.size === 2) lastPinch = pinchDistance();
+});
+canvas.addEventListener('pointermove', function (e) {
+  const p = activePointers.get(e.pointerId);
+  if (!p) return;
+  const px = p.x, py = p.y;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (activePointers.size === 1) {
+    view.theta -= (e.clientX - px) * 0.0055;
+    view.phi -= (e.clientY - py) * 0.0055;
+    view.phi = Math.max(LIMIT.phiMin, Math.min(LIMIT.phiMax, view.phi));
+  } else if (activePointers.size === 2) {
+    const d = pinchDistance();
+    if (lastPinch > 0 && d > 0) {
+      view.radius *= lastPinch / d;
+      view.radius = Math.max(LIMIT.min, Math.min(LIMIT.max, view.radius));
+    }
+    lastPinch = d;
+  }
+});
+function endPointer(e) {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) lastPinch = 0;
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  interacted = true;
+  view.radius *= Math.exp(e.deltaY * 0.0012);
+  view.radius = Math.max(LIMIT.min, Math.min(LIMIT.max, view.radius));
+}, { passive: false });
+
+/* ---------- 视图按钮 ---------- */
+let autoOn = q.get('auto') !== '0';
+let clipOn = q.get('clip') === '1';
+let wireOn = q.get('wire') === '1';
+let labelsOn = q.get('labels') !== '0';
+
+const btnAuto = document.getElementById('btnAuto');
+const btnClip = document.getElementById('btnClip');
+const btnWire = document.getElementById('btnWire');
+const btnLabels = document.getElementById('btnLabels');
+const btnReset = document.getElementById('btnReset');
+btnAuto.classList.toggle('on', autoOn);
+btnClip.classList.toggle('on', clipOn);
+btnWire.classList.toggle('on', wireOn);
+btnLabels.classList.toggle('on', labelsOn);
+
+function setClip(on) {
+  clipMats.forEach(function (m) {
+    m.clippingPlanes = on ? [clipPlane] : [];
+    m.clipShadows = on;
+    m.needsUpdate = true;
+  });
+}
+function setWire(on) {
+  clipMats.forEach(function (m) {
+    m.wireframe = on;
+    m.needsUpdate = true;
+  });
+}
+btnAuto.addEventListener('click', function () {
+  autoOn = !autoOn;
+  btnAuto.classList.toggle('on', autoOn);
+});
+btnClip.addEventListener('click', function () {
+  clipOn = !clipOn;
+  btnClip.classList.toggle('on', clipOn);
+  setClip(clipOn);
+});
+btnWire.addEventListener('click', function () {
+  wireOn = !wireOn;
+  btnWire.classList.toggle('on', wireOn);
+  setWire(wireOn);
+});
+btnLabels.addEventListener('click', function () {
+  labelsOn = !labelsOn;
+  btnLabels.classList.toggle('on', labelsOn);
+  document.getElementById('tags').style.display = labelsOn ? '' : 'none';
+  document.getElementById('leaders').style.display = labelsOn ? '' : 'none';
+});
+btnReset.addEventListener('click', function () {
+  interacted = false;
+  resetView();
+});
+
+/* ---------- 标注 ---------- */
+const labelDefs = [
+  { text: '喷注器头', p: new T.Vector3(0, 1.55, 0), dx: 78, dy: 0 },
+  { text: '燃烧室', p: new T.Vector3(P.rCh + 0.04, 1.12, 0), dx: 78, dy: 2 },
+  { text: '喉部', p: new T.Vector3(-(outerR(P.yThroat) + 0.02), P.yThroat, 0), dx: -78, dy: 8 },
+  { text: '再生冷却通道', p: new T.Vector3(outerR(-1.05) + 0.02, -1.05, 0), dx: 88, dy: 8 },
+  { text: '出口加强环', p: new T.Vector3(P.re + P.wall * 0.5, P.yExit, 0), dx: 76, dy: 26 }
+];
+const tagsEl = document.getElementById('tags');
+const svgEl = document.getElementById('leaders');
+const SVG_NS = 'http://www.w3.org/2000/svg';
+labelDefs.forEach(function (l) {
+  const el = document.createElement('span');
+  el.className = 'tag';
+  el.textContent = l.text;
+  tagsEl.appendChild(el);
+  const line = document.createElementNS(SVG_NS, 'line');
+  line.setAttribute('stroke', 'rgba(150,185,235,0.38)');
+  line.setAttribute('stroke-width', '1');
+  svgEl.appendChild(line);
+  const dot = document.createElementNS(SVG_NS, 'circle');
+  dot.setAttribute('r', '2.2');
+  dot.setAttribute('fill', '#a8c8ff');
+  svgEl.appendChild(dot);
+  l.el = el; l.line = line; l.dot = dot;
+});
+function hideLabel(l, hidden) {
+  const v = hidden ? 'none' : '';
+  l.el.style.display = v; l.line.style.display = v; l.dot.style.display = v;
+}
+function updateLabels() {
+  if (!labelsOn) return;
+  const small = W < 620;
+  const k = small ? 0.62 : 1;
+  const top = small ? 140 : 96;
+  const bottom = 104;
+  for (let i = 0; i < labelDefs.length; i++) {
+    const l = labelDefs[i];
+    const v = l.p.clone().project(camera);
+    if (v.z > 1 || v.z < -1) { hideLabel(l, true); continue; }
+    hideLabel(l, false);
+    const x = (v.x * 0.5 + 0.5) * W;
+    const y = (-v.y * 0.5 + 0.5) * H;
+    let lx = x + l.dx * k;
+    let ly = y + l.dy * k;
+    lx = Math.max(60, Math.min(W - 60, lx));
+    ly = Math.max(top, Math.min(H - bottom, ly));
+    l.el.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px) translate(-50%,-50%)';
+    l.line.setAttribute('x1', x.toFixed(1));
+    l.line.setAttribute('y1', y.toFixed(1));
+    l.line.setAttribute('x2', lx.toFixed(1));
+    l.line.setAttribute('y2', ly.toFixed(1));
+    l.dot.setAttribute('cx', x.toFixed(1));
+    l.dot.setAttribute('cy', y.toFixed(1));
+  }
+}
+
+/* ---------- 裁剪：竖着剖开靠近镜头的一半 ---------- */
+function updateClipPlane() {
+  if (!clipOn) return;
+  const dx = camera.position.x - target.x;
+  const dz = camera.position.z - target.z;
+  const len = Math.hypot(dx, dz) || 1;
+  clipPlane.normal.set(-dx / len, 0, -dz / len);
+  clipPlane.constant = -clipPlane.normal.dot(target);
+}
+
+/* ---------- 尺寸 ---------- */
+function onResize() {
+  W = window.innerWidth; H = window.innerHeight;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H;
+  camera.updateProjectionMatrix();
+  if (!interacted) resetView();
+}
+window.addEventListener('resize', onResize);
+
+/* ---------- 启动 ---------- */
+setClip(clipOn);
+setWire(wireOn);
+if (!labelsOn) {
+  tagsEl.style.display = 'none';
+  svgEl.style.display = 'none';
+}
+resetView();
+camera.updateMatrixWorld();
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  if (autoOn && activePointers.size === 0) view.theta += dt * 0.16;
+  updateCamera();
+  camera.updateMatrixWorld();
+  updateClipPlane();
+  updateLabels();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.addEventListener('error', function (e) {
+  if (e && e.message) fatal('渲染出错：' + e.message);
+});
+})();
+</script>
+</body>
+</html>

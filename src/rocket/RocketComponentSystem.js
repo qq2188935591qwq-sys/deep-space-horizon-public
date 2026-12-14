@@ -9,11 +9,19 @@
     if(pk==='sb'||(pk==='tk'&&part.n==='r'))return hk==='tk'||hk==='rd'||hk==='dc';
     if(pk==='rd')return hk==='tk';
     if(pk==='whl')return hk==='pod';
-    if(pk==='lg')return hk==='pod'||hk==='tk';
+    if(pk==='lg')return hk==='pod'||hk==='tk'||hk==='st';
     if(pk==='pc')return hk==='pod'||hk==='tk'||hk==='dc';
-    if(pk==='sp')return hk==='pod'||hk==='tk'||hk==='dc'||hk==='rw'||hk==='en';
-    if(pk==='rc')return hk==='pod'||hk==='tk'||hk==='dc'||hk==='hs'||hk==='en';
+    if(pk==='sp')return hk==='pod'||hk==='tk'||hk==='dc'||hk==='rw'||hk==='en'||hk==='st';
+    if(pk==='rc')return hk==='pod'||hk==='tk'||hk==='dc'||hk==='hs'||hk==='en'||hk==='st';
+    if(pk==='sci'||pk==='pw')return hk==='pod'||hk==='tk'||hk==='dc'||hk==='rw'||hk==='en'||hk==='st';
     return hk==='pod'||hk==='tk';
+  }
+  function canPayloadFairingAttach(fairing,payload){
+    if(!fairing||!payload)return false;
+    const isFair=['fM','fL','fX','czF'].includes(fairing.id);
+    if(!isFair||(payload.k!=='pod'&&payload.k!=='sci'))return false;
+    const fr=radius(fairing),pr=radius(payload);
+    return fr>=pr*1.08&&fairing.h>=payload.h+1.0;
   }
   function canAxialAttach(upper,lower){
     if(!upper||!lower)return false;
@@ -36,7 +44,7 @@
     if(par===index)return {ok:false,reason:'cycle',index};
     const rel=q.rel==null?'':q.rel;
     if(par===-1&&rel!==''&&rel!=='root')return {ok:false,reason:'root-relation'};
-    if(par!==-1&&!['u','d','r'].includes(rel))return {ok:false,reason:'relation'};
+    if(par!==-1&&!['u','d','r','p'].includes(rel))return {ok:false,reason:'relation'};
     return {ok:true,id,par,rel};
   }
   function validateAssembly(nodes,catalog){
@@ -54,7 +62,7 @@
     for(let i=0;i<parsed.length;i++){
       const n=parsed[i];if(n.par<0)continue;
       const child=catalog[n.id],parent=catalog[parsed[n.par].id];
-      const compatible=n.rel==='r'?canRadialAttach(child,parent):n.rel==='u'?canAxialAttach(child,parent):canAxialAttach(parent,child);
+      const compatible=n.rel==='r'?canRadialAttach(child,parent):n.rel==='p'?canPayloadFairingAttach(child,parent):n.rel==='u'?canAxialAttach(child,parent):canAxialAttach(parent,child);
       if(!compatible)return {ok:false,reason:'incompatible-interface',index:i,parent:n.par,relation:n.rel};
     }
     const state=new Uint8Array(parsed.length);
@@ -76,5 +84,5 @@
     for(const p of kept)if(p.par>=0)p.par=map.has(p.par)?map.get(p.par):-1;
     return kept;
   }
-  root.RocketComponentSystem={canRadialAttach,canAxialAttach,validateAssembly,collectSubtree,remapParents};
+  root.RocketComponentSystem={canRadialAttach,canAxialAttach,canPayloadFairingAttach,validateAssembly,collectSubtree,remapParents};
 })(globalThis);
