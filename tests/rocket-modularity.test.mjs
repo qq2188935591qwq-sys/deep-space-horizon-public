@@ -168,7 +168,7 @@ test('each physical engine nozzle owns an aligned plume while ground particles s
  const start=model.indexOf('function makeEngine('),end=model.indexOf('function makeSolidBooster',start);
  const engine=model.slice(start,end);
  assert.ok(engine.includes('const nozzles = [], gimbals = [], plumes = [];'),'Engine must collect individual nozzle plumes');
- assert.ok(engine.includes('makePlume(pivot, -len * .62, rr * .76, plumeProfile(d))'),'Every nozzle plume must originate at its own nozzle exit');
+ assert.ok(engine.includes('makePlume(pivot, -len * .62, rr * 1.42, plumeProfile(d))'),'Every nozzle plume must originate at its own nozzle exit');
  assert.ok(engine.includes('g.userData.plumes = plumes'),'All nozzle plumes must be exposed to the runtime updater');
  assert.ok(engine.includes('const groundEffect = makeGroundEffect(g'),'Ground dust should use one cluster-level particle system');
  assert.ok(!engine.includes('makePlume(g, -h * .5'),'Legacy single central exhaust column must not return');
@@ -180,9 +180,11 @@ test('all stage couplers receive a closed aerodynamic interstage skin',()=>{
  assert.ok(mk.includes("else if (d.k === 'dc') makeInterstage(d, g)"),'Every decoupler size must use the interstage fairing model');
  const start=model.indexOf('function makeInterstage('),end=model.indexOf('function enginePositions',start);
  const interstage=model.slice(start,end);
- assert.ok(interstage.includes('CylinderGeometry(r * .985, r * 1.015, openH, 128, 4, false)'),'Interstage skin must be closed rather than an exposed open truss');
- assert.ok(interstage.includes("sh.name = 'enclosed-interstage-aeroshell'"),'Interstage shell needs a stable identifiable mesh');
+ assert.ok(interstage.includes('const lowerR = r * 1.075, upperR = r * .995'),'Interstage skirt must have a visible aerodynamic taper');
+ assert.ok(interstage.includes("'tapered-interstage-aeroshell'"),'Interstage needs a closed tapered aerodynamic shell');
+ assert.ok(interstage.includes("'tapered-interstage-aeroshell'"),'Interstage shell needs a stable identifiable mesh');
  assert.ok(interstage.includes('Internal axial load posts'),'Structural load paths must remain represented inside the shell');
+ assert.ok(interstage.includes('g.userData.interstage'),'Interstage mating geometry must expose its interface dimensions');
 });
 test('exhaust shader includes turbulent edges and altitude-aware intensity',()=>{
  const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
@@ -190,5 +192,59 @@ test('exhaust shader includes turbulent edges and altitude-aware intensity',()=>
  const shader=model.slice(start,end);
  assert.ok(shader.includes('float wave='),'Plume edge should have non-uniform turbulent motion');
  assert.ok(shader.includes('atmosphericFade'),'Exhaust brightness should respond to atmospheric density');
- assert.ok(shader.includes('float tail=pow(1.0-y,.48)'),'Plume should taper into a soft exhaust tail');
+ assert.ok(shader.includes('float tail=pow(1.0-y,.34)'),'Plume should taper into a soft exhaust tail');
+});
+
+test('payload fairings are built as two aerodynamic longitudinal shell halves',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function makeNoseOrFairing('),end=model.indexOf('function makeHeatShield',start);
+ const fairing=model.slice(start,end);
+ assert.ok(fairing.includes('new T.LatheGeometry(points, 96, half * PI, PI)'),'Payload fairing must have two longitudinal shell halves');
+ assert.ok(fairing.includes('payload-fairing-left-shell-half')&&fairing.includes('payload-fairing-right-shell-half'),'Both shell halves need stable names');
+ assert.ok(fairing.includes('separableShell = true'),'Shell halves must be independently identifiable for future jettison animation');
+ for(const id of ['fM','fL','fX'])assert.ok(model.includes("id:'"+id+"'"),'Missing fairing size '+id);
+});
+test('fuel tank heads use compact profiles and retain flush axial mating planes',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function tankProfile('),end=model.indexOf('function addTankDetails',start);
+ const profile=model.slice(start,end);
+ assert.ok(profile.includes('domeRatio = .085'),'Default tank head must be compact rather than deeply rounded');
+ assert.ok(profile.includes('radius * .62, -height / 2'),'Bottom interface land must reach the declared end plane');
+ assert.ok(profile.includes('height / 2], [.006, height / 2]'),'Top interface land must reach the declared end plane');
+ assert.ok(profile.includes('height / 2 - cap - land'),'Top barrel must have a short cylindrical land');
+});
+test('liquid engine plumes have a wider multi-layer high-energy envelope',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function makePlume('),end=model.indexOf('function makeGroundEffect',start);
+ const plume=model.slice(start,end);
+ assert.ok(plume.includes('type===2?18.0:17.0'),'Chemical exhaust length should be increased');
+ assert.ok(plume.includes("'plume-outer',type===3?.48:1.85"),'Outer exhaust envelope must be substantially wider');
+ assert.ok(plume.includes("'plume-mid',type===3?.30:1.18"),'Mid flame layer must remain visible');
+ assert.ok(plume.includes('scale*4.2'),'Nozzle glow should have a wider luminous envelope');
+ const engineStart=model.indexOf('function makeEngine('),engineEnd=model.indexOf('function makeSolidBooster',engineStart);
+ assert.ok(model.slice(engineStart,engineEnd).includes('rr * 1.42'),'Each nozzle plume must be wider than its nozzle exit');
+});
+test('KSP-style payload fairings attach around payloads and separate independently',()=>{
+ const fair={id:'fM',k:'nos',n:'b',r:.9,h:3.2},payload={id:'probe',k:'pod',n:'tb',r:.45,h:.55};
+ assert.equal(RCS.canPayloadFairingAttach(fair,payload),true);
+ const tankSmall={id:'tankSmall',k:'tk',n:'tb',r:.45,h:4,m:200};
+ const nodes=[{id:'tankSmall',x:0,y:2,z:0,th:0,par:-1,rel:''},{id:'probe',x:0,y:4,z:0,th:0,par:0,rel:'u'},{id:'fM',x:0,y:5.3,z:0,th:0,par:1,rel:'p'}];
+ const cat={...catalog,tankSmall,probe:payload,fM:fair};
+ assert.equal(RCS.validateAssembly(nodes,cat).ok,true);
+ assert.deepEqual(Array.from(RCS.collectSubtree(nodes,2)),[2],'Jettisoning the fairing must not remove its payload parent');
+ assert.equal(RCS.validateAssembly([{...nodes[0]},{...nodes[1]},{...nodes[2],id:'fL'}],cat).reason,'unknown-part');
+ assert.equal(RCS.canPayloadFairingAttach({id:'fM',k:'nos',r:.9,h:3.2},{id:'wide',k:'pod',r:1.0,h:1.2}),false);
+});
+test('VAB auto-attach places fairing around a payload pod instead of stacking it above',()=>{
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.ok(html.includes("RCS.canPayloadFairingAttach(d,a.d)"),'Fairing snap candidate must validate a payload enclosure');
+ assert.ok(html.includes("rel:'p'"),'Fairing must use the dedicated payload-enclosure relation');
+ assert.ok(html.includes("if(['fM','fL','fX','czF'].includes(d.id))"),'Tap-to-add must prefer wrapping the upper payload');
+});
+test('fairing jettison separates both longitudinal shell halves from the payload',()=>{
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.ok(html.includes("if(Xfair(p)){const halves=[];p.g.traverse(o=>{if(o.userData&&o.userData.separableShell)halves.push(o)});"),'Fairing ejection must locate the two separable shell panels');
+ assert.ok(html.includes("mesh.position.x+=side*p.d.r*.14;mesh.rotation.z+=side*.10;"),'The two fairing halves must visibly move apart on jettison');
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ assert.ok(model.includes("panel.userData.separableShell = true"),'Fairing geometry must expose its two shell panels');
 });

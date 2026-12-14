@@ -147,18 +147,18 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(
 void main(){
  float y=clamp(vUv.y,0.0,1.0);
  float n=noise(vec2(vUv.x*17.0+uTm*2.8,vUv.y*10.0-uTm*5.2));
- float wave=sin(vUv.y*34.0-uTm*13.0)*.025+(n-.5)*.11;
+ float wave=sin(vUv.y*34.0-uTm*13.0)*.055+(n-.5)*.22;
  float edgeCoord=abs(vUv.x-.5)*2.0;
  float edge=pow(max(0.0,1.0-edgeCoord+wave),1.35);
- float taper=mix(1.0,.035,y);
- float turbulence=.58+.42*n;
- float flicker=.86+.14*sin(uTm*24.0+vUv.y*47.0+uLayer*1.7);
+ float taper=mix(1.0,.012,y);
+ float turbulence=.42+.58*n;
+ float flicker=.76+.24*sin(uTm*31.0+vUv.y*61.0+uLayer*1.7);
  float core=pow(edge,uLayer<.5?1.0:2.4);
- float tail=pow(1.0-y,.48);
+ float tail=pow(1.0-y,.34);
  float atmosphericFade=mix(1.0,.72,clamp(uSl,0.0,1.0));
  float alpha=edge*taper*tail*turbulence*flicker*uOpacity*uThr*atmosphericFade;
- vec3 hot=vec3(1.0,.96,.78); vec3 orange=vec3(1.0,.43,.10);
- vec3 color=mix(orange,hot,clamp(core*1.8,0.0,1.0));
+ vec3 hot=vec3(1.0,1.0,.94); vec3 orange=vec3(1.0,.30,.035);
+ vec3 color=mix(orange,hot,clamp(core*2.6,0.0,1.0));
  if(uKind>2.5) color=mix(vec3(.16,.42,.92),vec3(.50,.83,1.0),core);
  if(uKind>3.5) color=mix(vec3(.38,.60,1.0),vec3(.88,.96,1.0),core);
  if(uKind<1.5 && uVac>.5) color=mix(color,vec3(1.0,.72,.34),.22);
@@ -433,19 +433,16 @@ function lathe(parent, profile, material, x = 0, y = 0, z = 0, segments = 96, na
   const geo = new T.LatheGeometry(profile.map(p => new T.Vector2(p[0], p[1])), segments);
   const m = makePartMesh(parent, geo, material, x, y, z); if (name) m.name = name; return m;
 }
-function tankProfile(radius, height, domeRatio = .16) {
-  const dome = Math.min(radius * .70, height * domeRatio);
-  const p = [[.006, -height / 2]];
-  for (let i = 1; i <= 12; i++) {
-    const t = i / 12, rr = radius * Math.sqrt(Math.max(.0001, 1 - (1 - t) * (1 - t)));
-    p.push([rr, -height / 2 + dome * t]);
-  }
-  p.push([radius, -height / 2 + dome + .012], [radius, height / 2 - dome - .012], [radius, height / 2 - dome]);
-  for (let i = 1; i <= 12; i++) {
-    const t = i / 12, rr = radius * Math.sqrt(Math.max(.0001, 1 - t * t));
-    p.push([rr, height / 2 - dome + dome * t]);
-  }
-  p.push([.006, height / 2]); return p;
+function tankProfile(radius, height, domeRatio = .085) {
+  const cap = Math.min(radius * .48, height * domeRatio);
+  const land = Math.min(.035, cap * .22);
+  const p = [[.006, -height / 2], [radius * .62, -height / 2], [radius * .84, -height / 2 + cap * .10],
+    [radius * .96, -height / 2 + cap * .34], [radius, -height / 2 + cap],
+    [radius, height / 2 - cap], [radius * .96, height / 2 - cap * .34],
+    [radius * .84, height / 2 - cap * .10], [radius * .62, height / 2], [.006, height / 2]];
+  // Keep a distinct short cylindrical barrel; the compact ellipsoidal heads no longer consume the tank length.
+  p.splice(5, 0, [radius, height / 2 - cap - land]);
+  return p;
 }
 function addTankDetails(g, d, material, radius, height) {
   const dark = R.dark(), steel = R.aluminum(), bright = R.white();
@@ -513,17 +510,17 @@ function makePlume(parent, y, scale, profile) {
   const type = profile === 'ion' ? 3 : profile === 'nuc' ? 4 : profile === 'solid' ? 2 : profile === 'liq-vac' ? 1 : 0;
   const shared = { uTm:{value:0}, uThr:{value:0}, uSl:{value:1}, uVac:{value:0}, uKind:{value:type} };
   const plume = new T.Group(); plume.name = 'pl'; plume.userData.effectType = 'engine-plume';
-  const length = scale * (type===3?7.4:type===4?11.5:type===1?17.0:type===2?11.5:9.5);
+  const length = scale * (type===3?8.5:type===4?14.0:type===1?22.0:type===2?18.0:17.0);
   const cone=PLUME_GEO.clone(); cone.rotateX(Math.PI);
   const addLayer=(name,radius,len,opacity,layerIndex)=>{
     const mat=new T.ShaderMaterial({uniforms:{uTm:shared.uTm,uThr:shared.uThr,uSl:shared.uSl,uVac:shared.uVac,uKind:shared.uKind,uRad:{value:radius},uOpacity:{value:opacity},uLayer:{value:layerIndex}},vertexShader:PLUME_VS,fragmentShader:PLUME_FS,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
     const mesh=new T.Mesh(cone,mat); mesh.name=name; mesh.scale.set(scale*radius,len,scale*radius); mesh.position.y=-len*.5; mesh.frustumCulled=false; plume.add(mesh); return mesh;
   };
-  addLayer('plume-outer',type===3?.32:1.18,length,type===3?.36:.30,0);
-  addLayer('plume-mid',type===3?.20:.78,length*.88,.58,1);
-  addLayer('plume-core',type===3?.09:.40,length*.62,.92,2);
+  addLayer('plume-outer',type===3?.48:1.85,length,type===3?.48:.52,0);
+  addLayer('plume-mid',type===3?.30:1.18,length*.90,.72,1);
+  addLayer('plume-core',type===3?.15:.62,length*.68,1.0,2);
   const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex(),color:type===3?0x64bfff:0xffa04a,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}));
-  glow.name='plume-nozzle-glow'; glow.scale.set(scale*2.4,scale*2.4,1); glow.position.y=-scale*.25; plume.add(glow);
+  glow.name='plume-nozzle-glow'; glow.scale.set(scale*4.2,scale*4.2,1); glow.position.y=-scale*.25; plume.add(glow);
   plume.position.y=y; plume.visible=true; plume.userData={L:length,u:shared,prof:profile||'liq-sl',baseK:scale,glow}; parent.add(plume); return plume;
 }
 function makeGroundEffect(parent, scale) {
@@ -561,7 +558,7 @@ function makeTank(d, g) {
     addRing(g, bottomPort * .99, .022, -h * .5, R.dark(), 64);
     return;
   }
-  lathe(g, tankProfile(r, h, isSteel ? .17 : .15), main, 0, 0, 0, 128, 'pressure-vessel-shell');
+  lathe(g, tankProfile(r, h, isSteel ? .085 : .075), main, 0, 0, 0, 128, 'pressure-vessel-shell');
   // Tapered structural necks blend the barrel into non-standard mating diameters.
   const portBlend = Math.min(.22, Math.max(.07, h * .055));
   const topPort = portRadius(d, 'top'), bottomPort = portRadius(d, 'bottom');
@@ -766,22 +763,41 @@ function makeNoseOrFairing(d, g) {
     addRing(g, r * .56, .035, -h * .28, R.aluminum());
     return;
   }
-  const mat = d.id === 'nos' ? RM('nose_red', d.c || '#c84539', .28, .36, paintTexture(d.c || '#c84539')) : R.white();
-  const profile = [[.006, -h / 2], [r * .98, -h / 2], [r, -h * .43], [r * .995, -h * .23], [r * .94, -h * .05], [r * .82, h * .15], [r * .62, h * .32], [r * .36, h * .45], [.006, h / 2]];
-  lathe(g, profile, mat, 0, 0, 0, 128, isFairing ? 'payload-fairing-ogive' : 'aerodynamic-ogive');
-  addRing(g, r * 1.005, .035, -h * .46, R.aluminum());
-  addRing(g, r * .99, .018, -h * .38, R.dark());
+  const mat = d.id === 'nos' ? RM('nose_red', d.c || '#c84539', .28, .36, paintTexture(d.c || '#c84539')) : RM('fairing_shell_' + d.id, d.c || '#f2f4f7', .30, .42, paintTexture(d.c || '#f2f4f7'));
+  const profile = [[.006, -h / 2], [r * .94, -h / 2], [r, -h * .46], [r, -h * .25],
+    [r * .985, -h * .08], [r * .91, h * .10], [r * .76, h * .27],
+    [r * .54, h * .40], [r * .28, h * .48], [.006, h * .5]];
   if (isFairing) {
-    // Fairing longitudinal split line, separation fittings and acoustic panels.
-    for (let i = 0; i < 2; i++) {
-      const a = i * PI + PI / 2;
-      addTube(g, [[Math.cos(a) * r * 1.002, -h * .40, Math.sin(a) * r * 1.002], [Math.cos(a) * r * .90, -h * .05, Math.sin(a) * r * .90], [Math.cos(a) * r * .55, h * .30, Math.sin(a) * r * .55], [0, h * .49, 0]], .012, R.aluminum(), 60, 6);
+    // Two longitudinal shell halves with a real split seam; the fairing remains a single modular part in the editor.
+    const points = profile.map(p => new T.Vector2(p[0], p[1]));
+    for (let half = 0; half < 2; half++) {
+      const geo = new T.LatheGeometry(points, 96, half * PI, PI);
+      const panel = makePartMesh(g, geo, mat, 0, 0, 0);
+      panel.name = half === 0 ? 'payload-fairing-left-shell-half' : 'payload-fairing-right-shell-half';
+      panel.material.side = T.DoubleSide;
+      panel.userData.separableShell = true;
     }
-    for (let i = 0; i < 16; i++) {
-      const a = i * PI / 8;
-      addCylinder(g, .025, .025, .07, R.dark(), Math.cos(a) * r * .985, -h * .43, Math.sin(a) * r * .985, 8);
+    // Longitudinal seam rails, clamp shoes and a reinforced payload adapter ring.
+    for (const angle of [0, PI]) {
+      const pts = profile.filter(p => p[1] >= -h * .47).map(p => [Math.cos(angle) * p[0] * 1.003, p[1], Math.sin(angle) * p[0] * 1.003]);
+      addTube(g, pts, Math.max(.012, r * .012), R.aluminum(), 64, 8);
+      for (let k = 0; k < 5; k++) {
+        const y = -h * .40 + k * h * .17, rr = y < 0 ? r : r * (1 - (y / h) * .7);
+        addBox(g, Math.max(.035, r * .045), Math.max(.045, h * .018), Math.max(.025, r * .025), R.dark(), Math.cos(angle) * rr, y, Math.sin(angle) * rr);
+      }
     }
-    addRing(g, r * .90, .025, -h * .08, R.grey());
+    addRing(g, r * .955, Math.max(.025, r * .025), -h * .47, R.aluminum());
+    addRing(g, r * .90, Math.max(.018, r * .014), -h * .42, R.dark());
+    addRing(g, r * .28, Math.max(.012, r * .009), h * .475, R.aluminum());
+    // Internal circumferential stiffeners and acoustic liner ribs.
+    for (const y of [-h * .30, -h * .05, h * .18]) {
+      const rr = y < 0 ? r : r * (1 - Math.max(0, y / h) * .65);
+      addRing(g, rr * .965, Math.max(.012, r * .012), y, R.grey());
+    }
+  } else {
+    lathe(g, profile, mat, 0, 0, 0, 128, 'aerodynamic-ogive');
+    addRing(g, r * 1.005, .035, -h * .46, R.aluminum());
+    addRing(g, r * .99, .018, -h * .38, R.dark());
   }
 }
 function makeHeatShield(d, g) {
@@ -803,25 +819,30 @@ function makeHeatShield(d, g) {
   addBoltRing(g, r * .99, h * .35, d.id === 'hsX2' ? 96 : 72, .012 * r, R.aluminum());
 }
 function makeInterstage(d, g) {
-  const r = d.r, h = d.h, openH = h, shell = RM('interstage_' + d.id, d.c || '#aeb6c1', .48, .46, BM);
-  // Closed aerodynamic interstage skin: hides the exposed coupler hardware while retaining the declared mating planes.
-  const sh = makePartMesh(g, new T.CylinderGeometry(r * .985, r * 1.015, openH, 128, 4, false), shell, 0, 0, 0);
-  sh.name = 'enclosed-interstage-aeroshell'; sh.material.side = T.DoubleSide;
-  addRing(g, r * 1.018, .035, -openH * .46, R.dark());
-  addRing(g, r * .995, .028, openH * .46, R.aluminum());
-  addBoltRing(g, r * 1.012, -openH * .42, 48, .014, R.aluminum());
-  addBoltRing(g, r * .99, openH * .42, 48, .014, R.aluminum());
+  const r = d.r, h = d.h, shell = RM('interstage_' + d.id, d.c || '#aeb6c1', .38, .50, BM);
+  // Aerodynamic stage skirt: wider lower shoulder, tapered closed shell, and flush upper adapter.
+  const lowerR = r * 1.075, upperR = r * .995;
+  const profile = [[r * .94, -h * .5], [lowerR, -h * .44], [lowerR, -h * .16],
+    [r * 1.035, h * .28], [upperR, h * .46], [r * .94, h * .5]];
+  const sh = lathe(g, profile, shell, 0, 0, 0, 128, 'tapered-interstage-aeroshell');
+  sh.material.side = T.DoubleSide;
+  addRing(g, lowerR * 1.008, .042, -h * .43, R.dark());
+  addRing(g, upperR * 1.008, .032, h * .43, R.aluminum());
+  addBoltRing(g, lowerR * 1.006, -h * .40, 48, .014, R.aluminum());
+  addBoltRing(g, upperR * 1.004, h * .40, 48, .014, R.aluminum());
   const n = d.id === 'dcXL2' ? 16 : d.id === 'dcQuad' ? 12 : 8;
   for (let i = 0; i < n; i++) {
     const a = i * PI * 2 / n, x = Math.cos(a), z = Math.sin(a);
-    // Internal axial load posts and diagonal braces remain inside the closed shell.
-    addStrut(g, [x * r * .90, -openH * .34, z * r * .90], [x * r * .90, openH * .34, z * r * .90], .018 * Math.max(.8, r), R.aluminum());
+    // Internal axial load posts and diagonal braces remain behind the aerodynamic skin.
+    addStrut(g, [x * r * .88, -h * .34, z * r * .88], [x * r * .88, h * .34, z * r * .88], .018 * Math.max(.8, r), R.aluminum());
     if (d.id === 'dcQuad' || d.id === 'dcXL2') {
       const b = a + PI * 2 / n;
-      addStrut(g, [x * r * .90, -openH * .34, z * r * .90], [Math.cos(b) * r * .90, openH * .34, Math.sin(b) * r * .90], .014 * Math.max(.8, r), R.gold());
+      addStrut(g, [x * r * .88, -h * .30, z * r * .88], [Math.cos(b) * r * .88, h * .30, Math.sin(b) * r * .88], .014 * Math.max(.8, r), R.gold());
     }
   }
-  addRing(g, r * .88, .035, -openH * .10, R.dark());
+  // Separation plane and clamp-band details are visible only at the two mating edges.
+  addRing(g, r * .90, .035, -h * .08, R.dark());
+  g.userData.interstage = { lowerRadius: lowerR, upperRadius: upperR, height: h, tapered: true };
 }
 function enginePositions(d) {
   const n = d.id === 'rap33' ? 33 : (d.nb || 1), r = d.r;
@@ -932,7 +953,7 @@ function makeEngine(d, g) {
       }
     }
     // Every physical nozzle gets its own exhaust column, aligned to the bell exit and gimbal pivot.
-    const plume = makePlume(pivot, -len * .62, rr * .76, plumeProfile(d));
+    const plume = makePlume(pivot, -len * .62, rr * 1.42, plumeProfile(d));
     plume.name = 'engine-plume-' + idx;
     plumes.push(plume);
   });
