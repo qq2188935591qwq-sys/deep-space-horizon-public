@@ -2609,3 +2609,35 @@ test('rocket damage 2.0 wires part integrity, charring, persistent fire, shockwa
   assert.ok(html.includes('sev}}') && html.includes("outcome:'partial',breakIds:crushable.slice(0,need).map(q=>q.i),survive:true,damageCount:need,sev"), 'Hard landing severity must drive survivor damage');
   assert.ok(html.includes('Xboom') && html.includes('XSEC.push({t:.32,pos:gp,power:1.15}'), 'Crash must queue secondary explosions');
 });
+
+test('compact UI: one More sheet, simple/expert modes, music auto default and pinch fix', () => {
+  for (const sym of [
+    'id="moreSheet"', 'id="moreCard"', 'id="moreBody"', 'id="vmore"', 'id="imore"', 'id="immExit"',
+    'function moreOpen', 'function moreBuild', 'function setExpertUI', "localStorage.getItem('dsh.ui')",
+    'body:not(.ui-expert) #vt>button:not(#un):not(#vmore)', 'body:not(.ui-expert) #st',
+    'body:not(.ui-expert) #tr>button:not(#mp):not(#bk):not(#uib)',
+    'body:not(.ui-expert) #tr>button:not(#mp):not(#bk):not(#uib):not(#rvb)',
+    'id="intro" #iach'.replace('id="intro"','#intro'), '#intro #iach,#intro #iexit,#intro #iq',
+    '☰ 更多', 'function moreMusicAuto', 'XBGM.setMovement(null)', 'function moreMusicNext', 'function moreMusicStateText',
+    '🎵 音乐：自动', '手动', 'isManual()', 'function moreExpert', 'function moreImmersion',
+    'mode===\'fl\'&&isFlightFreeZoom(czm)'
+  ]) assert.ok(html.includes(sym), 'Missing compact-UI symbol: ' + sym);
+  assert.ok(html.includes("b.textContent='☰ 更多'") && html.includes("pn.style.display='none'"), 'Flight 🎛 must become the single More button and hide the old panel');
+  assert.ok(html.includes("XBGM.setMovement(null)}catch(_){};if(PV.on)"), 'Returning to the main menu must reset music to auto');
+  assert.ok(html.includes('近地点 ${el.pe>0?fm(el.pe):\'—（亚轨道）\'}'), 'Suborbital periapsis must not show as a negative altitude');
+  assert.ok(html.includes('#intro #iach,#intro #iexit,#intro #iq{display:none!important}'), 'Main menu secondary buttons must fold into More');
+});
+
+test('visual quality: 4K-first local PBR, denser ground detail, god rays and deeper SSR', () => {
+  for (const sym of [
+    "urls=[spec.base+'_'+c+'.webp',spec.base+'_'+c+'.jpg',cdnU].filter(Boolean)",
+    'normalScale:new T.Vector2(1.38,1.38)',
+    'const NR=XSOFT?56:(X_MOB?84:112),NA=XSOFT?72:(X_MOB?110:144)',
+    'const N=XSOFT?260:(X_MOB?560:980)',
+    'const N2=XSOFT?40:(X_MOB?96:200)',
+    'function godRayArgs', 'uSunPos', 'uGodCol', 'uGod', 'for(int i=0;i<12;i++)',
+    'ssrSteps:6', 'for(int i=1;i<=6;i++)', 'const god=enabled&&q>=2&&tier<2',
+    "mode==='fl'?godRayArgs(cam,'fl'):null"
+  ]) assert.ok(html.includes(sym), 'Missing visual-quality symbol: ' + sym);
+  assert.ok(html.includes('/2k/') && html.includes('_2k.'), 'Online CDN fallback should request 2K maps');
+});

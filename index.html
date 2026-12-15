@@ -173,6 +173,32 @@ body.rvon #mn{display:none!important}body.rvon #camrst{top:calc(var(--t) + 88px)
 #pvBar i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 #pvPad{position:fixed;left:var(--l);bottom:calc(var(--b) + 64px);display:none;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px;pointer-events:auto;z-index:5}#pvPad button{min-height:40px;width:40px;padding:0;font-size:16px;border-radius:10px;background:rgba(8,14,24,.78);border:1px solid rgba(130,200,255,.42)}#pvPad button.on{background:rgba(48,148,240,.8)}
 @media(max-width:720px){#pvCard{width:calc(100vw - 20px);max-height:calc(100vh - 206px);padding:9px 11px}#pvCard h2{font-size:17px}#pvTop{top:auto;bottom:calc(var(--b) + 60px);left:var(--l);right:var(--r);max-width:none;justify-content:flex-end}#pvPad{bottom:calc(var(--b) + 146px)}#pvHint{display:none}}
+
+/* ===== 更多面板 / 简洁·专家界面 / 沉浸 ===== */
+#moreSheet{position:fixed;inset:0;z-index:100000;display:none;background:rgba(2,6,12,.64);backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;touch-action:none}
+#moreSheet.open{display:flex}
+#moreCard{width:min(540px,100%);max-height:84vh;background:rgba(10,17,27,.985);border:1px solid rgba(130,180,230,.34);border-radius:18px 18px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.62);display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+#moreHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;flex:0 0 auto}
+#moreHead b{font-size:15px;letter-spacing:.06em}#moreClose{width:34px;height:34px;border-radius:50%;padding:0;font-size:15px;color:#dbe9f8;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+#moreBody{overflow-y:auto;padding:6px 14px 16px;display:flex;flex-direction:column;gap:2px;touch-action:pan-y}
+.mgT{font-size:11px;color:#8fb6dc;letter-spacing:.09em;margin:10px 2px 5px}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.mbtn{min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,.065);border:1px solid rgba(160,195,230,.22);color:#eaf3ff;font:600 12.5px system-ui;text-align:left;line-height:1.25}
+.mbtn small{font:400 10.5px system-ui;color:#9ab4ce;margin-top:1px}
+.mbtn:active{background:rgba(100,170,255,.24)}
+.mbtn.on{background:rgba(64,150,255,.24);border-color:rgba(120,200,255,.62)}
+.mbtn.danger{color:#ffb9ad;border-color:rgba(255,120,100,.38)}
+.mstate{font-size:11px;color:#b9d2e8;padding:3px 2px 0;line-height:1.45}
+#vmore{font-weight:700;color:#d8efff;border-color:rgba(130,200,255,.55)}
+#uib{width:auto!important;padding:0 10px!important;font-size:11.5px!important;font-weight:700;color:#d8efff!important}
+#imore{padding:9px 22px;font:500 13px system-ui;letter-spacing:.06em;color:#d6ecff;background:rgba(255,255,255,.07);border:1px solid rgba(160,200,240,.34);border-radius:22px}
+#immExit{display:none;position:fixed;right:calc(var(--r) + 10px);top:calc(var(--t) + 10px);z-index:9998;min-height:36px;padding:6px 12px;border-radius:18px;font:600 12px system-ui;color:#fff;background:rgba(10,16,26,.72);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(5px)}
+body.imm #fl>*:not(#immExit){display:none!important}
+body.imm #immExit{display:flex}
+body:not(.ui-expert) #vt>button:not(#un):not(#vmore){display:none!important}
+body:not(.ui-expert) #st{display:none!important}
+body:not(.ui-expert) #tr>button:not(#mp):not(#bk):not(#uib):not(#rvb):not(#lgb):not(#pcb):not(#fc):not(#tg):not(#wn){display:none!important}
+#intro #iach,#intro #iexit,#intro #iq{display:none!important}
 </style></head><body>
 <canvas id="c"></canvas><canvas id="o"></canvas><div id="vg"></div><div id="htb"><div class="hr"><span id="htl">🔥 气动生热</span><span id="htv">300 K</span></div><div class="hb"><div class="hf" id="htf"></div></div></div>
 <div id="ld" class="f g" style="left:50%;transform:translateX(-50%);bottom:calc(var(--b) + 14px);top:auto;width:min(86vw,340px);padding:8px 14px;text-align:center;font-size:12px;z-index:100002;pointer-events:none">正在生成行星纹理…</div>
@@ -180,7 +206,7 @@ body.rvon #mn{display:none!important}body.rvon #camrst{top:calc(var(--t) + 88px)
 <div id="vab">
 <div id="tabs" class="f"></div><div id="bar" class="f g"></div>
 <button id="go" class="f big">🚀 发射</button><button id="st" class="f g">📍 发射地区</button>
-<div id="vt" class="f g"><button id="zi">＋ 放大</button><button id="zo">－ 缩小</button><button id="ps">📋 预设</button><button id="un">↶ 撤销</button><button id="sy">对称×1</button><button id="btnCoM">CoM</button><button id="btnCoT">CoT</button><button id="btnCoL">CoL</button><button id="vbgm" title="切换背景音乐">🎵 换曲</button><button id="vach" title="查看航天探索成就">🏆 成就</button><button id="vtut" title="重开新手引导教程">🎓 教程</button><button id="cl">清空</button><button id="vmenu" title="返回主菜单">🏠 主菜单</button></div>
+<div id="vt" class="f g"><button id="zi">＋ 放大</button><button id="zo">－ 缩小</button><button id="ps">📋 预设</button><button id="un">↶ 撤销</button><button id="vmore" title="更多工具与设置">☰ 更多</button><button id="sy">对称×1</button><button id="btnCoM">CoM</button><button id="btnCoT">CoT</button><button id="btnCoL">CoL</button><button id="vbgm" title="切换背景音乐">🎵 换曲</button><button id="vach" title="查看航天探索成就">🏆 成就</button><button id="vtut" title="重开新手引导教程">🎓 教程</button><button id="cl">清空</button><button id="vmenu" title="返回主菜单">🏠 主菜单</button></div>
 <div id="vabActionBar" style="display:none;position:fixed;bottom:calc(var(--b) + 142px);left:50%;transform:translateX(-50%);max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;background:rgba(12,18,28,0.96);border:1px solid rgba(130,200,255,0.55);border-radius:12px;padding:7px 10px;z-index:100;gap:6px;align-items:center;color:#fff;font-size:11.5px;box-shadow:0 8px 24px rgba(0,0,0,.45)">
   <span id="vabSelName">已选组件</span>
   <button id="vabMoveBtn" onclick="toggleVabMove()" style="padding:4px 8px">✋ 自由移动</button>
@@ -235,6 +261,9 @@ body.rvon #mn{display:none!important}body.rvon #camrst{top:calc(var(--t) + 88px)
   <div id="pvHint">左键/单指拖拽旋转 · 滚轮/双指缩放 · 右键拖拽/WASD平移</div>
   <div id="pvBar"></div>
 </div>
+
+<div id="immExit" role="button" aria-label="退出沉浸模式">退出沉浸</div>
+<div id="moreSheet" role="dialog" aria-label="更多工具与设置"><div id="moreCard"><div id="moreHead"><b>☰ 更多</b><button id="moreClose" aria-label="关闭">✕</button></div><div id="moreBody"></div></div></div>
 <script src="./three.min.js"></script>
 <script src="./assets/vendor/rocket-model-v3.js"></script>
 <script>if(typeof THREE==='undefined')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
@@ -531,8 +560,8 @@ function envSpace(){const c=document.createElement('canvas');c.width=512;c.heigh
 let ENV=env(),ENV_SPACE=envSpace();ENV.userData=ENV_SPACE.userData={_keep:1};sV.environment=ENV;sF.environment=ENV;
 const XASSET_CATALOG={
   hdri:{
-    sky_coastal:{local:'./assets/hdri/sky_coastal.hdr',cdn:'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_puresky_1k.hdr'},
-    space_stars:{local:'./assets/hdri/space_stars.hdr',cdn:'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/rogland_clear_night_1k.hdr'}
+    sky_coastal:{local:'./assets/hdri/sky_coastal.hdr',cdn:'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_48d_partly_cloudy_puresky_2k.hdr'},
+    space_stars:{local:'./assets/hdri/space_stars.hdr',cdn:'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/rogland_clear_night_2k.hdr'}
   },
   waterNormal:'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/waternormals.jpg',
   sprites:{
@@ -540,14 +569,14 @@ const XASSET_CATALOG={
     smoke:{local:'./assets/textures/fx_smoke.png',cdn:'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/lava/cloud.png'}
   },
   textures:{
-    beach_sand:{base:'./assets/textures/beach_sand',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_diff_1k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_nor_gl_1k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_01/coast_sand_01_rough_1k.jpg'},tint:[194,174,134],varCol:[24,20,14],rough:[0.78,0.94],mode:'sand'},
-    coast_grass:{base:'./assets/textures/coast_grass',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_rough_1k.jpg'},tint:[56,94,38],varCol:[28,36,20],rough:[0.82,0.97],mode:'grass'},
-    rock_layered:{base:'./assets/textures/rock_layered',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_06/rock_06_diff_1k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_06/rock_06_nor_gl_1k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_06/rock_06_rough_1k.jpg'},tint:[118,112,102],varCol:[34,30,26],rough:[0.64,0.92],mode:'rock'},
-    lunar_regolith:{base:'./assets/textures/lunar_regolith',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete/gravel_concrete_diff_1k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete/gravel_concrete_nor_gl_1k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete/gravel_concrete_rough_1k.jpg'},tint:[138,138,142],varCol:[28,28,30],rough:[0.88,0.98],mode:'regolith'},
-    mars_dust:{base:'./assets/textures/mars_dust',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_diff_1k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_nor_gl_1k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_rough_1k.jpg'},tint:[174,94,58],varCol:[32,20,14],rough:[0.74,0.94],mode:'sand'},
-    basalt_volcanic:{base:'./assets/textures/basalt_volcanic',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_diff_1k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_nor_gl_1k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face/rock_face_rough_1k.jpg'},tint:[62,58,54],varCol:[24,22,20],rough:[0.58,0.88],mode:'rock'},
-    ice_fractured:{base:'./assets/textures/ice_fractured',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_diff_1k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_gl_1k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_rough_1k.jpg'},tint:[212,228,244],varCol:[22,20,16],rough:[0.22,0.56],mode:'ice'},
-    vab_concrete:{base:'./assets/textures/vab_concrete',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_diff_1k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_nor_gl_1k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_rough_1k.jpg'},tint:[136,140,148],varCol:[22,22,24],rough:[0.76,0.92],mode:'concrete'}
+    beach_sand:{base:'./assets/textures/beach_sand',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_01/coast_sand_01_diff_2k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_01/coast_sand_01_nor_gl_2k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_01/coast_sand_01_rough_2k.jpg'},tint:[194,174,134],varCol:[24,20,14],rough:[0.78,0.94],mode:'sand'},
+    coast_grass:{base:'./assets/textures/coast_grass',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_diff_2k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_nor_gl_2k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_rough_2k.jpg'},tint:[56,94,38],varCol:[28,36,20],rough:[0.82,0.97],mode:'grass'},
+    rock_layered:{base:'./assets/textures/rock_layered',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_06/rock_06_diff_2k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_06/rock_06_nor_gl_2k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_06/rock_06_rough_2k.jpg'},tint:[118,112,102],varCol:[34,30,26],rough:[0.64,0.92],mode:'rock'},
+    lunar_regolith:{base:'./assets/textures/lunar_regolith',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_concrete/gravel_concrete_diff_2k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_concrete/gravel_concrete_nor_gl_2k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_concrete/gravel_concrete_rough_2k.jpg'},tint:[138,138,142],varCol:[28,28,30],rough:[0.88,0.98],mode:'regolith'},
+    mars_dust:{base:'./assets/textures/mars_dust',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_laterite_soil_stones/red_laterite_soil_stones_diff_2k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_laterite_soil_stones/red_laterite_soil_stones_nor_gl_2k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_laterite_soil_stones/red_laterite_soil_stones_rough_2k.jpg'},tint:[174,94,58],varCol:[32,20,14],rough:[0.74,0.94],mode:'sand'},
+    basalt_volcanic:{base:'./assets/textures/basalt_volcanic',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face/rock_face_diff_2k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face/rock_face_nor_gl_2k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face/rock_face_rough_2k.jpg'},tint:[62,58,54],varCol:[24,22,20],rough:[0.58,0.88],mode:'rock'},
+    ice_fractured:{base:'./assets/textures/ice_fractured',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_diff_2k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_nor_gl_2k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_rough_2k.jpg'},tint:[212,228,244],varCol:[22,20,16],rough:[0.22,0.56],mode:'ice'},
+    vab_concrete:{base:'./assets/textures/vab_concrete',cdn:{diff:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_diff_2k.jpg',nor:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg',rough:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_rough_2k.jpg'},tint:[136,140,148],varCol:[22,22,24],rough:[0.76,0.92],mode:'concrete'}
   },
   models:{
     grass_clump:'./assets/models/grass_clump.glb',
@@ -602,11 +631,6 @@ const XASSETS=(()=>{
       if(!u)continue;
       const isExt=/^https?:/i.test(u);
       try{
-        if(!isExt){
-          const h=await fetch(u,{method:'HEAD'});if(!h.ok)continue;
-          const hct=String(h.headers.get('content-type')||'');
-          if(/text\/html/i.test(hct))continue;
-        }
         const r=await fetch(u,isExt?{mode:'cors'}:undefined);if(!r.ok)continue;
         const ct=String(r.headers.get('content-type')||'');
         if(/text\/html/i.test(ct))continue;
@@ -687,7 +711,7 @@ const XASSETS=(()=>{
       stats.surfaceBudget=lim;
       const ch=['diff','nor','rough'],resMeta={source:'procedural',budget:lim};
       await Promise.all(ch.map(async c=>{
-        const cdnU=spec.cdn&&spec.cdn[c],urls=cdnU?[cdnU,spec.base+'_'+c+'.webp',spec.base+'_'+c+'.jpg']:[spec.base+'_'+c+'.webp',spec.base+'_'+c+'.jpg'];
+        const cdnU=spec.cdn&&spec.cdn[c],urls=[spec.base+'_'+c+'.webp',spec.base+'_'+c+'.jpg',cdnU].filter(Boolean);
         const found=await probeAndFetch(urls);
         if(!found)return;
         try{const info=await applyBitmapToTex(set[c],found.ab,found.u,lim);if(info){resMeta[c]=info;resMeta.source='external';set.source='external'}}catch(_){}
@@ -2795,7 +2819,7 @@ let _sr=seed?(seed^0x9E3779B9)|0:0;
 const rnd=seed?()=>{_sr=(_sr+0x6D2B79F5)|0;let t=Math.imul(_sr^(_sr>>>15),1|_sr);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}:Math.random;
 const off=Math.floor((b.n.charCodeAt(0)*7.31+(site?site.id.length*11:b.n.length*3.7))%97)+3,hf=Xhf(ty,off,b.n,{site,dem,seed,inland});
 /* 多级细节(LOD)极坐标网格:近景0-120m密网格捕捉微地形与车辙,中远景平滑外扩至15000m */
-const NR=XSOFT?52:(X_MOB?72:96),NA=XSOFT?68:(X_MOB?96:120),gridR=new Float32Array(NR+1),gridY=new Float32Array((NR+1)*NA),pos=new Float32Array((NR+1)*NA*3),uv=new Float32Array((NR+1)*NA*2),vc=new Float32Array((NR+1)*NA*3),idx=[],sm=(a,e,v)=>{const t=cl((v-a)/(e-a),0,1);return t*t*(3-2*t)},us=isEarthCoast?1/24000:1/150,uo=isEarthCoast?.5:0;
+const NR=XSOFT?56:(X_MOB?84:112),NA=XSOFT?72:(X_MOB?110:144),gridR=new Float32Array(NR+1),gridY=new Float32Array((NR+1)*NA),pos=new Float32Array((NR+1)*NA*3),uv=new Float32Array((NR+1)*NA*2),vc=new Float32Array((NR+1)*NA*3),idx=[],sm=(a,e,v)=>{const t=cl((v-a)/(e-a),0,1);return t*t*(3-2*t)},us=isEarthCoast?1/24000:1/150,uo=isEarthCoast?.5:0;
 const nInner=Math.floor(NR*0.28),rInner=120,rOuter=40000;
 for(let i=0;i<=NR;i++){
   let r=0;
@@ -2815,7 +2839,7 @@ for(let i=0;i<=NR;i++){
 for(let i=0;i<NR;i++)for(let j=0;j<NA;j++){const a=i*NA+j,e=i*NA+(j+1)%NA,f=(i+1)*NA+j,g=(i+1)*NA+(j+1)%NA;idx.push(a,e,f,e,g,f)}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(vc,3));g.setIndex(idx);g.computeVertexNormals();
 const pBase=XASSETS.getPBR(bCfg.pbrBase);
-const sMat=new T.MeshStandardMaterial({map:pBase.diff,normalMap:pBase.nor,roughnessMap:pBase.rough,vertexColors:true,roughness:bCfg.roughness,metalness:bCfg.metalness});
+const sMat=new T.MeshStandardMaterial({map:pBase.diff,normalMap:pBase.nor,roughnessMap:pBase.rough,vertexColors:true,roughness:bCfg.roughness,metalness:bCfg.metalness,normalScale:new T.Vector2(1.38,1.38),envMapIntensity:.9});
 if(padG.userData.attachTD)padG.userData.attachTD(sMat,bCfg.tdMode,bCfg.rockRgb,{shoreX:bCfg.shoreX,texScale:bCfg.texScale,snowAlt:bCfg.snowAlt,tintMix:bCfg.tintMix,pbrShore:bCfg.pbrShore,pbrRock:bCfg.pbrRock});
 XASSETS.onPBR(bCfg.pbrBase,p=>{if(p&&p.diff&&sMat){sMat.map=p.diff;sMat.normalMap=p.nor;sMat.roughnessMap=p.rough;sMat.needsUpdate=true}});
 if(sMat.userData&&sMat.userData._td){const tdU=sMat.userData._td,shK=bCfg.pbrShore||(bCfg.tdMode===0?'beach_sand':'ice_fractured'),rkK=bCfg.pbrRock||'rock_layered';XASSETS.onPBR(shK,p=>{if(p&&p.diff&&tdU.uSandMap){tdU.uSandMap.value=p.diff;tdU.uSandNor.value=p.nor;tdU.uSandRough.value=p.rough}});XASSETS.onPBR(rkK,p=>{if(p&&p.diff&&tdU.uRockMap){tdU.uRockMap.value=p.diff;tdU.uRockNor.value=p.nor;tdU.uRockRough.value=p.rough}})}
@@ -2828,21 +2852,21 @@ if(liqMode!==null){const rIn=1,g2=new T.RingGeometry(rIn,24000,XSOFT?56:(X_MOB?7
 const gridView={nr:NR,na:NA,r:gridR,y:gridY};
 const surfY=(x,z)=>{const gy=terrainGridY(x,z,gridView);if(gy!=null)return gy;const d=Math.hypot(x,z);return -(d*d)/(2*b.R)+sm(50,280,d)*hf.h(x,z)};
 const dryAt=(dPow,dMin,dMax)=>{let px=0,pz=0,d=0,hh=0,ok=false;for(let t_=0;t_<5;t_++){const a=rnd()*6.283;d=dMin+Math.pow(rnd(),dPow)*dMax;px=Math.cos(a)*d;pz=Math.sin(a)*d;hh=sm(50,280,d)*hf.h(px,pz);if(liqMode===null||(hh>=liqWy+.35&&(!ea||px<earthCoastShoreX(pz)-8))){ok=true;break}}return{px,pz,d,hh,gy:ok?surfY(px,pz):0,ok}};
-const N=XSOFT?240:(X_MOB?420:720),rkGeo0=(XASSETS.models.rock_round&&XASSETS.models.rock_round.geo)||SURF_RK_GEO,isIceB=bCfg.spireType==='ice';
+const N=XSOFT?260:(X_MOB?560:980),rkGeo0=(XASSETS.models.rock_round&&XASSETS.models.rock_round.geo)||SURF_RK_GEO,isIceB=bCfg.spireType==='ice';
 const rkMat=applyLodScaleFadeMat(new T.MeshStandardMaterial({color:'#ffffff',roughness:isIceB?.48:.92,metalness:isIceB?.06:0}),{lodMin:0,lodMax:2200,fadeSpan:360,wind:0});
 const rk=new T.InstancedMesh(rkGeo0,rkMat,N),m4=new T.Matrix4(),q=new T.Quaternion(),s3=new T.Vector3(),p3=new T.Vector3(),cc=new T.Color();rk.castShadow=!XSOFT&&(window.XQU==null||window.XQU>=2);rk.frustumCulled=false;SF.lodMats.push(rkMat);
-const shN=XSOFT?240:(X_MOB?420:640),rkShMat=new T.MeshBasicMaterial({map:CONTACT_SHD_TEX,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,opacity:.78}),rkSh=new T.InstancedMesh(CONTACT_DISC_GEO,rkShMat,shN);rkSh.frustumCulled=false;rkSh.renderOrder=1;let shI=0;
+const shN=XSOFT?260:(X_MOB?560:820),rkShMat=new T.MeshBasicMaterial({map:CONTACT_SHD_TEX,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,opacity:.78}),rkSh=new T.InstancedMesh(CONTACT_DISC_GEO,rkShMat,shN);rkSh.frustumCulled=false;rkSh.renderOrder=1;let shI=0;
 for(let i=0;i<N;i++){const pt=dryAt(.7,24,2100),s=pt.ok?(.28+Math.pow(rnd(),3)*4.8):0,gy=pt.gy;p3.set(pt.px,s*.08+gy,pt.pz);q.setFromAxisAngle(_v0.set(rnd()-.5,rnd()-.5,rnd()-.5).normalize(),rnd()*6.283);s3.set(s,s*(.45+rnd()*.38),s*(.7+rnd()*.5));m4.compose(p3,q,s3);rk.setMatrixAt(i,m4);const cR=hf.rgb?hf.rgb(pt.px,pt.pz,pt.hh):[1,1,1];cc.setRGB(cR[0]*.72,cR[1]*.72,cR[2]*.72).multiplyScalar(.62+rnd()*.42);rk.setColorAt(i,cc);if(pt.ok&&shI<shN&&s>.38){q.identity();s3.set(s*1.2,1,s*1.1);p3.set(pt.px,gy+.04,pt.pz);m4.compose(p3,q,s3);rkSh.setMatrixAt(shI++,m4)}}
 rk.instanceMatrix.needsUpdate=true;rk.instanceColor.needsUpdate=true;surf.add(rk);
 XASSETS.onModel('rock_round',rec=>{if(rec&&rec.geo&&rk){rk.geometry=rec.geo}});
-const N2=XSOFT?36:(X_MOB?72:150),rk2Geo0=(XASSETS.models.rock_sharp&&XASSETS.models.rock_sharp.geo)||SURF_OUTCROP_GEO;
+const N2=XSOFT?40:(X_MOB?96:200),rk2Geo0=(XASSETS.models.rock_sharp&&XASSETS.models.rock_sharp.geo)||SURF_OUTCROP_GEO;
 const rk2Mat=applyLodScaleFadeMat(new T.MeshStandardMaterial({color:'#ffffff',roughness:isIceB?.42:.88,metalness:isIceB?.08:0}),{lodMin:0,lodMax:1950,fadeSpan:340,wind:0});
 const rk2=new T.InstancedMesh(rk2Geo0,rk2Mat,N2);rk2.castShadow=!XSOFT&&(window.XQU==null||window.XQU>=2);rk2.frustumCulled=false;SF.lodMats.push(rk2Mat);
 for(let i=0;i<N2;i++){const pt=dryAt(.65,45,1900),s=pt.ok?(.85+Math.pow(rnd(),2.2)*6.8):0,gy=pt.gy;p3.set(pt.px,s*.16+gy,pt.pz);q.setFromAxisAngle(Yv,rnd()*6.283);s3.set(s*(.8+rnd()*.5),s*(.75+rnd()*1.05),s*(.8+rnd()*.5));m4.compose(p3,q,s3);rk2.setMatrixAt(i,m4);const cR=hf.rgb?hf.rgb(pt.px,pt.pz,pt.hh):[1,1,1];cc.setRGB(cR[0]*.76,cR[1]*.76,cR[2]*.76).multiplyScalar(.66+rnd()*.4);rk2.setColorAt(i,cc);if(pt.ok&&shI<shN&&s>1.1){q.identity();s3.set(s*1.25,1,s*1.25);p3.set(pt.px,gy+.04,pt.pz);m4.compose(p3,q,s3);rkSh.setMatrixAt(shI++,m4)}}
 rk2.instanceMatrix.needsUpdate=true;rk2.instanceColor.needsUpdate=true;surf.add(rk2);
 XASSETS.onModel('rock_sharp',rec=>{if(rec&&rec.geo&&rk2){rk2.geometry=rec.geo}});
 if(isEarthCoast){
-  const nNear=XSOFT?420:(X_MOB?900:1600),nFar=XSOFT?560:(X_MOB?1150:2000),nShN=XSOFT?90:(X_MOB?190:320),nShF=XSOFT?140:(X_MOB?240:440);
+  const nNear=XSOFT?440:(X_MOB?1150:2100),nFar=XSOFT?580:(X_MOB?1400:2500),nShN=XSOFT?95:(X_MOB?240:400),nShF=XSOFT?145:(X_MOB?300:520);
   const gNearM=applyLodScaleFadeMat(new T.MeshStandardMaterial({color:'#ffffff',roughness:.9,metalness:0,side:T.DoubleSide}),{lodMin:0,lodMax:280,fadeSpan:80,wind:.16});
   const gFarM=applyLodScaleFadeMat(new T.MeshStandardMaterial({color:'#ffffff',roughness:.94,metalness:0,side:T.DoubleSide}),{lodMin:195,lodMax:1650,fadeSpan:280,wind:.06});
   const sNearM=applyLodScaleFadeMat(new T.MeshStandardMaterial({color:'#ffffff',roughness:.88,metalness:0,flatShading:true}),{lodMin:0,lodMax:360,fadeSpan:95,wind:.05});
@@ -2949,7 +2973,7 @@ const hb=document.createElement('button');hb.id='uiHlp';hb.style.cssText='min-he
 const ab=document.createElement('button');ab.id='uiAch';ab.style.cssText='min-height:34px;width:100%;text-align:left';ab.textContent='🏆 航天探索成就';ab.onclick=()=>{pn.style.display='none';if(typeof openAchModal==='function')openAchModal()};pn.appendChild(ab);
 const tbTut=document.createElement('button');tbTut.id='uiTut';tbTut.style.cssText='min-height:34px;width:100%;text-align:left';tbTut.textContent='🎓 重开新手教程';tbTut.onclick=()=>{pn.style.display='none';if(typeof startTutorial==='function')startTutorial(mode==='fl'?(S.gnd?3:5):0)};pn.appendChild(tbTut);
 const tbMenu=document.createElement('button');tbMenu.id='uiMenu';tbMenu.style.cssText='min-height:34px;width:100%;text-align:left';tbMenu.textContent='🏠 返回主菜单';tbMenu.onclick=()=>{pn.style.display='none';if(typeof returnToMainMenu==='function')returnToMainMenu()};pn.appendChild(tbMenu)}
-$('#fl').appendChild(pn);const tb=document.createElement('button');tb.id='uib';tb.textContent='🎛';tb.onclick=()=>{pn.style.display=pn.style.display==='flex'?'none':'flex';_nbRect=null};$('#tr').appendChild(tb);apply()}
+$('#fl').appendChild(pn);const tb=document.createElement('button');tb.id='uib';tb.textContent='☰ 更多';tb.title='更多工具与设置';tb.setAttribute('aria-label','更多');tb.onclick=()=>{if(typeof moreOpen==='function')moreOpen('fl')};$('#tr').appendChild(tb);pn.style.display='none';apply()}
 let XEM=null;
 function isEarthOceanAt(bd,r,t){if(!bd||bd.ty!=='earth')return false;if(S.b===1&&padG.visible){const u=upPad(t),dx=r[0]-u[0]*bd.R,dy=r[1]-u[1]*bd.R,dz=r[2]-u[2]*bd.R;if(dx*dx+dy*dy+dz*dz<13500*13500){_q0.setFromUnitVectors(Yv,_v2.set(u[0],u[1],u[2])).invert();const lp=_v3.set(dx,dy,dz).applyQuaternion(_q0);return lp.x>1680}}
 if(!XEM)XEM=earthLandMask(512,256);const a=bd.rot?2*PI/bd.rot*(-t):0,c=Math.cos(a),s=Math.sin(a),ru=nr(r),bfx=ru[0]*c+ru[2]*s,bfy=ru[1],bfz=-ru[0]*s+ru[2]*c,la=Math.asin(cl(bfy,-1,1)),lo=Math.atan2(-bfz,bfx),ix=cl(Math.floor((lo/(2*PI)+.5)*XEM.W),0,XEM.W-1),iy=cl(Math.floor((.5-la/PI)*XEM.H),0,XEM.H-1);return XEM.L[iy*XEM.W+ix]<128}
@@ -3938,7 +3962,7 @@ const b=BD[S.b],alt=Math.max(0,len(S.r)-b.R-S.bot),el=elem(b,S.r,S.v),al=FP.filt
 if(S.fm0&&S.fm0.liq>0)fpL.push(`液 ${(100*cl(s.liqF/S.fm0.liq,0,1)).toFixed(0)}%`);
 if(S.fm0&&S.fm0.sol>0)fpL.push(`固 ${(100*cl(s.solF/S.fm0.sol,0,1)).toFixed(0)}%`);
 if(mode==='mp'||WIN)WINF=window_();
-let telT=`高度 ${fm(alt)}\n轨速 ${len(S.v).toFixed(0)} m/s\n`+(S.blackout?`📡 等离子黑障中 (${Math.round((S.blackoutLvl||0)*100)}%)\n近地点 ${el.pe>0?fm(el.pe):'信号受扰'}`:`远地点 ${el.ap===null?'—':fm(el.ap)}\n近地点 ${fm(el.pe)}`)+`\n剩余 Δv ${s.dv|0} m/s${fpL.length?'\n'+fpL.join(' · '):''}`;
+let telT=`高度 ${fm(alt)}\n轨速 ${len(S.v).toFixed(0)} m/s\n`+(S.blackout?`📡 等离子黑障中 (${Math.round((S.blackoutLvl||0)*100)}%)\n近地点 ${el.pe>0?fm(el.pe):'信号受扰'}`:`远地点 ${el.ap===null?'—':fm(el.ap)}\n近地点 ${el.pe>0?fm(el.pe):'—（亚轨道）'}`)+`\n剩余 Δv ${s.dv|0} m/s${fpL.length?'\n'+fpL.join(' · '):''}`;
 if(typeof ND!=='undefined'&&ND&&ND.rem!==undefined)telT+='\n节点 Δv '+ND.rem.toFixed(0)+' m/s';
 if(hud._telT!==telT){hud._telT=telT;if(elMap.tel)elMap.tel.textContent=telT}
 {const htb=elMap.htb,vg=elMap.vg,hot=mode==='fl'&&!S.dead&&!S.gnd&&((S.hi||0)>.03||(S.mxT||0)>.05||!!S.blackout);if(htb){const hD=hot?'flex':'none';if(hud._htD!==hD){hud._htD=hD;htb.style.display=hD}if(hud._htBo!==!!S.blackout){hud._htBo=!!S.blackout;htb.classList.toggle('blackout',!!S.blackout)}if(hot){const lv=cl(Math.max((S.hi||0)*.62,S.mxT||0,S.blackout?(S.blackoutLvl||0):0),0,1),kelvin=Math.round(300+lv*2900),hl=S.blackout?(S.leadAbl>=0?`📡 黑障 · 烧蚀 ${(S.leadAbl*100).toFixed(0)}%`:'📡 等离子黑障中'):(S.leadAbl>=0?`🛡 隔热罩烧蚀 ${(S.leadAbl*100).toFixed(0)}%`:'🔥 气动摩擦生热'),hv=`${kelvin} K`,hw=`${(lv*100).toFixed(0)}%`,hbc=S.blackout?'rgba(255,78,78,.92)':(lv>.72?'rgba(255,82,48,.85)':'rgba(255,148,72,.45)');if(hud._htL!==hl){hud._htL=hl;if(elMap.htl)elMap.htl.textContent=hl}if(hud._htV!==hv){hud._htV=hv;if(elMap.htv)elMap.htv.textContent=hv}if(hud._htW!==hw){hud._htW=hw;if(elMap.htf)elMap.htf.style.width=hw}if(hud._htBc!==hbc){hud._htBc=hbc;htb.style.borderColor=hbc}}}if(vg){const hV=mode==='fl'&&!S.dead&&!S.gnd?cl(((S.hi||0)-.2)*.35,0,.38):0,vSh=hV>.01?`inset 0 0 85px rgba(255,95,28,${hV.toFixed(2)})`:S._inWater&&mode==='fl'?'inset 0 0 95px rgba(24,135,195,.28)':'';if(hud._vgSh!==vSh){hud._vgSh=vSh;vg.style.boxShadow=vSh}}}
@@ -4119,8 +4143,9 @@ function computePostConfig(opts){
   const ssao=enabled&&hasDepth&&q>=2&&tier<2;
   const bloom=enabled&&q>=1&&tier<3;
   const ssr=enabled&&hasDepth&&q>=3&&tier===0&&isW2;
+  const god=enabled&&q>=2&&tier<2;
   const fxaa=enabled;
-  return{enabled,hdr,ssao,bloom,ssr,fxaa,ssaoScale:q>=3?.42:.35,bloomThreshold:.92,bloomStrength:q>=3?.30:(q>=2?.25:.20),exposure:0.95};
+  return{enabled,hdr,ssao,bloom,ssr,god,fxaa,ssaoScale:q>=3?.42:.35,bloomThreshold:.92,bloomStrength:q>=3?.30:(q>=2?.25:.20),exposure:0.95};
 }
 const PERF_GOV={tier:0,lowTicks:0,okTicks:0,ewmaMs:16.6,thermalState:'cool'};
 function stepPerfGovernor(dt){
@@ -4191,7 +4216,7 @@ void main(){
   }
   gl_FragColor=acc/max(ws,0.0001);
 }`;
-  const POST_COMP_FS=`uniform sampler2D tScene,tBloom,tSsao,tDepth;uniform vec2 uTexel;uniform float uFxaa,uSsao,uBloom,uSsr,uHasDepth,uBloomStr,uExp,uTanFov,uAsp,uNear,uFar;varying vec2 vUv;
+  const POST_COMP_FS=`uniform sampler2D tScene,tBloom,tSsao,tDepth;uniform vec2 uTexel;uniform vec2 uSunPos;uniform vec3 uGodCol;uniform float uFxaa,uSsao,uBloom,uSsr,uGod,uHasDepth,uBloomStr,uExp,uTanFov,uAsp,uNear,uFar;varying vec2 vUv;
 float luma(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}
 float linZ(float d){return(uNear*uFar)/max(uFar-d*(uFar-uNear),0.0001);}
 vec3 vPos(vec2 uv,float d){float z=linZ(d);return vec3((uv.x*2.0-1.0)*z*uTanFov*uAsp,(uv.y*2.0-1.0)*z*uTanFov,-z);}
@@ -4230,8 +4255,8 @@ void main(){
           if(wSsr>0.04){
             vec3 R=reflect(-V,nrm);
             vec3 hitC=vec3(0.0);float hitW=0.0;
-            for(int i=1;i<=3;i++){
-              vec3 rp=p0+R*(float(i)*max(1.8,z0*0.055));
+            for(int i=1;i<=6;i++){
+              vec3 rp=p0+R*(float(i)*max(1.25,z0*0.042));
               if(rp.z>=-0.2)break;
               float pz=-rp.z;
               vec2 ruv=vec2(rp.x/(pz*uTanFov*uAsp)*0.5+0.5,rp.y/(pz*uTanFov)*0.5+0.5);
@@ -4244,10 +4269,29 @@ void main(){
                 break;
               }
             }
-            col=mix(col,hitC,clamp(wSsr*hitW*0.30,0.0,0.30));
+            col=mix(col,hitC,clamp(wSsr*hitW*0.34,0.0,0.34));
           }
         }
       }
+    }
+  }
+  if(uGod>0.002){
+    vec2 gd=uSunPos-vUv;float gl=length(gd);
+    if(gl<1.75){
+      vec3 rays=vec3(0.0);float wsum=0.0;
+      for(int i=0;i<12;i++){
+        float t=(float(i)+0.5)/12.0;
+        vec2 guv=vUv+gd*(t*0.92);
+        if(guv.x<0.0||guv.x>1.0||guv.y<0.0||guv.y>1.0)continue;
+        vec3 sc=texture2D(tScene,guv).rgb;
+        float lb=dot(sc,vec3(0.299,0.587,0.114));
+        float m=smoothstep(0.48,1.25,lb);
+        float w=exp(-t*2.1)*(0.35+0.65*smoothstep(0.05,0.5,t));
+        rays+=sc*m*w;wsum+=w;
+      }
+      rays/=max(wsum,0.001);
+      float edge=smoothstep(1.75,0.25,gl);
+      col+=rays*uGodCol*uGod*edge;
     }
   }
   if(uBloom>0.5)col+=texture2D(tBloom,vUv).rgb*uBloomStr;
@@ -4272,7 +4316,7 @@ void main(){
     mSsao=new T.ShaderMaterial({vertexShader:POST_VS,fragmentShader:POST_SSAO_FS,uniforms:{tDepth:{value:null},uTexel:{value:new T.Vector2(1/640,1/360)},uTanFov:{value:Math.tan(25*PI/180)},uAsp:{value:1},uNear:{value:.1},uFar:{value:1e4},uRadius:{value:1.65}},depthTest:false,depthWrite:false});
     mBright=new T.ShaderMaterial({vertexShader:POST_VS,fragmentShader:POST_BRIGHT_FS,uniforms:{tScene:{value:null},uThresh:{value:.92}},depthTest:false,depthWrite:false});
     mBlur=new T.ShaderMaterial({vertexShader:POST_VS,fragmentShader:POST_BLUR_FS,uniforms:{tTex:{value:null},tDepth:{value:null},uDir:{value:new T.Vector2(1/640,0)},uBilateral:{value:0}},depthTest:false,depthWrite:false});
-    mComp=new T.ShaderMaterial({vertexShader:POST_VS,fragmentShader:POST_COMP_FS,uniforms:{tScene:{value:null},tBloom:{value:null},tSsao:{value:null},tDepth:{value:null},uTexel:{value:new T.Vector2(1/1280,1/720)},uFxaa:{value:1},uSsao:{value:1},uBloom:{value:1},uSsr:{value:0},uHasDepth:{value:1},uBloomStr:{value:.32},uExp:{value:1.08},uTanFov:{value:Math.tan(25*PI/180)},uAsp:{value:1},uNear:{value:.1},uFar:{value:1e4}},depthTest:false,depthWrite:false});
+    mComp=new T.ShaderMaterial({vertexShader:POST_VS,fragmentShader:POST_COMP_FS,uniforms:{tScene:{value:null},tBloom:{value:null},tSsao:{value:null},tDepth:{value:null},uTexel:{value:new T.Vector2(1/1280,1/720)},uSunPos:{value:new T.Vector2(-2,-2)},uGodCol:{value:new T.Vector3(1,.84,.62)},uGod:{value:0},uFxaa:{value:1},uSsao:{value:1},uBloom:{value:1},uSsr:{value:0},uHasDepth:{value:1},uBloomStr:{value:.32},uExp:{value:1.08},uTanFov:{value:Math.tan(25*PI/180)},uAsp:{value:1},uNear:{value:.1},uFar:{value:1e4}},depthTest:false,depthWrite:false});
     mSsao.userData=mBright.userData=mBlur.userData=mComp.userData={_keep:1};
     quad=new T.Mesh(geo,mComp);quad.frustumCulled=false;scene.add(quad);
     inited=true;
@@ -4305,7 +4349,7 @@ void main(){
     if(!cfg.enabled&&sceneRT)disposeTargets();
     return cfg;
   };
-  const renderScenes=(passes,enableDepth,out,allowSsr)=>{
+  const renderScenes=(passes,enableDepth,out,allowSsr,postOpts)=>{
     initOnce();
     if(!cfg.enabled||!mSsao||!mBright||!mBlur||!mComp||!quad)return false;
     ensureTargets(W,H,PR_);
@@ -4338,7 +4382,7 @@ void main(){
         mBlur.uniforms.tTex.value=bloomA.texture;mBlur.uniforms.uDir.value.set(0,1.4/bloomA.height);quad.material=mBlur;RD.setRenderTarget(bloomB);RD.render(scene,ortho);calls++;
       }
       mComp.uniforms.tScene.value=sceneRT.texture;mComp.uniforms.tBloom.value=bloomB?bloomB.texture:null;mComp.uniforms.tSsao.value=ssaoRT?ssaoRT.texture:null;mComp.uniforms.tDepth.value=dTex||null;
-      mComp.uniforms.uTexel.value.set(1/curW,1/curH);mComp.uniforms.uFxaa.value=cfg.fxaa?1:0;mComp.uniforms.uSsao.value=(useD&&cfg.ssao)?1:0;mComp.uniforms.uBloom.value=cfg.bloom?1:0;mComp.uniforms.uSsr.value=(useD&&cfg.ssr&&allowSsr!==false)?1:0;mComp.uniforms.uHasDepth.value=useD?1:0;mComp.uniforms.uBloomStr.value=cfg.bloomStrength;mComp.uniforms.uExp.value=cfg.exposure*(window.__expMul||1);mComp.uniforms.uTanFov.value=tanF;mComp.uniforms.uAsp.value=W/Math.max(H,1);mComp.uniforms.uNear.value=cam.near;mComp.uniforms.uFar.value=cam.far;
+      mComp.uniforms.uTexel.value.set(1/curW,1/curH);mComp.uniforms.uSunPos.value.set(postOpts&&postOpts.sunU!=null?postOpts.sunU:-2,postOpts&&postOpts.sunV!=null?postOpts.sunV:-2);mComp.uniforms.uGodCol.value.set(postOpts&&postOpts.col?postOpts.col[0]:1,postOpts&&postOpts.col?postOpts.col[1]:.84,postOpts&&postOpts.col?postOpts.col[2]:.62);mComp.uniforms.uGod.value=(cfg.god&&postOpts&&postOpts.god>0)?Math.min(1.4,postOpts.god):0;mComp.uniforms.uFxaa.value=cfg.fxaa?1:0;mComp.uniforms.uSsao.value=(useD&&cfg.ssao)?1:0;mComp.uniforms.uBloom.value=cfg.bloom?1:0;mComp.uniforms.uSsr.value=(useD&&cfg.ssr&&allowSsr!==false)?1:0;mComp.uniforms.uHasDepth.value=useD?1:0;mComp.uniforms.uBloomStr.value=cfg.bloomStrength;mComp.uniforms.uExp.value=cfg.exposure*(window.__expMul||1);mComp.uniforms.uTanFov.value=tanF;mComp.uniforms.uAsp.value=W/Math.max(H,1);mComp.uniforms.uNear.value=cam.near;mComp.uniforms.uFar.value=cam.far;
       quad.material=mComp;RD.setRenderTarget(null);RD.setViewport(0,0,W,H);RD.render(scene,ortho);calls+=2;
     }finally{
       RD.setRenderTarget(null);RD.toneMapping=prevTm;RD.setViewport(0,0,W,H);
@@ -4347,7 +4391,7 @@ void main(){
     return true;
   };
   const resize=(w,h,pr)=>{if(inited&&cfg.enabled)ensureTargets(w,h,pr);else if(sceneRT&&!cfg.enabled)disposeTargets()};
-  const stats=()=>({enabled:cfg.enabled,hdr:cfg.hdr&&canHalf,ssao:cfg.ssao,bloom:cfg.bloom,ssr:cfg.ssr,fxaa:cfg.fxaa,isWebGL2:isW2,matsReady:!!(mSsao&&mBright&&mBlur&&mComp),vramRTBytes:vramBytes,w:curW,h:curH});
+  const stats=()=>({enabled:cfg.enabled,hdr:cfg.hdr&&canHalf,ssao:cfg.ssao,bloom:cfg.bloom,ssr:cfg.ssr,ssrSteps:6,god:cfg.god,fxaa:cfg.fxaa,isWebGL2:isW2,matsReady:!!(mSsao&&mBright&&mBlur&&mComp),vramRTBytes:vramBytes,w:curW,h:curH});
   return{resize,updateConfig,renderScenes,dispose:disposeTargets,stats};
 })();
 function estimateVramMB(){
@@ -4412,7 +4456,36 @@ function expAdapt(dt){
   _expSm+=(t-_expSm)*Math.min(1,dt*2);
   window.__expMul=_expSm;
 }
-let _rc=0,_rt=0,_ocDirty=0;function render(){if(X_CTX_LOST)return;const gl=RD.getContext();if(gl&&gl.isContextLost&&gl.isContextLost()){X_CTX_LOST=true;return}RD.clear();if(mode==='pv'){pvRender();return}if(mode==='vab'){if(_ocDirty){oc.clearRect(0,0,W,H);_ocDirty=0}const po={calls:0,tris:0};if(!XPOST.renderScenes([[sV,cam,false]],true,po,false)){RD.render(sV,cam);po.calls=RD.info.render.calls;po.tris=RD.info.render.triangles}_rc=po.calls;_rt=po.tris;return}if(!BS.Fw)return;const passes=[[sS,camS,false],[sW,camS,false]];if(mode==='fl'){SKYD.position.copy(cam.position);passes.push([sF,cam,true])}const po={calls:0,tris:0};if(!XPOST.renderScenes(passes,mode==='fl',po,mode==='fl')){RD.render(sS,camS);po.calls=RD.info.render.calls;po.tris=RD.info.render.triangles;RD.render(sW,camS);po.calls+=RD.info.render.calls;po.tris+=RD.info.render.triangles;if(mode==='fl'){RD.clearDepth();SKYD.position.copy(cam.position);RD.render(sF,cam);po.calls+=RD.info.render.calls;po.tris+=RD.info.render.triangles}}if(mode==='fl'){oc.clearRect(0,0,W,H);flTraj();drawFlare();_ocDirty=1}else{drawMap(BS.Fw,BS.Rt,BS.Up,BS.fpx);mapHud();_ocDirty=1}_rc=po.calls;_rt=po.tris;if(mode==='fl')navball()}
+/* 屏幕空间丁达尔光柱：从太阳屏幕位置做径向体积光采样；仅大气内有效 */
+function godRayArgs(camObj,kind,bdArg){
+  try{
+    const bd=bdArg||(kind==='fl'?BD[S.b]:null);
+    if(!bd||!bd.atm||bd.gas)return null;
+    const sp=sunL.position;
+    const dv=new T.Vector3(sp.x-camObj.position.x,sp.y-camObj.position.y,sp.z-camObj.position.z);
+    const dl=dv.length();if(dl<1e-4)return null;dv.multiplyScalar(1/dl);
+    const fw=new T.Vector3();camObj.getWorldDirection(fw);
+    if(dv.dot(fw)<0.06)return null;
+    const p=new T.Vector3(sp.x,sp.y,sp.z).project(camObj);
+    if(p.z<-1||p.z>1)return null;
+    const su=p.x*.5+.5,sv=p.y*.5+.5;
+    if(su<-1.2||su>2.2||sv<-1.2||sv>2.2)return null;
+    let up;
+    if(kind==='fl'&&S&&S.r)up=nr(S.r);
+    else{const l=len(camObj.position);up=l>1e-3?nr(camObj.position):[0,1,0]}
+    const sd=nr([sp.x,sp.y,sp.z]);
+    const el=up[0]*sd[0]+up[1]*sd[1]+up[2]*sd[2];
+    const elF=cl(el*5+.25,0,1);if(elF<=.01)return null;
+    const alt=Math.max(0,(kind==='fl'&&S?len(S.r):len(camObj.position))-bd.R);
+    const atmLim=bd.atm[2]||1,altF=cl(1-alt/(atmLim*1.05),0,1);
+    const facing=cl(dv.dot(fw)*1.6,0,1);
+    const god=0.95*elF*altF*facing;
+    if(god<0.02)return null;
+    const col=bd.ty==='mars'?[1,.72,.48]:(bd.ty==='earth'?[1,.86,.62]:[1,.74,.46]);
+    return{god,sunU:su,sunV:sv,col};
+  }catch(_){return null}
+}
+let _rc=0,_rt=0,_ocDirty=0;function render(){if(X_CTX_LOST)return;const gl=RD.getContext();if(gl&&gl.isContextLost&&gl.isContextLost()){X_CTX_LOST=true;return}RD.clear();if(mode==='pv'){pvRender();return}if(mode==='vab'){if(_ocDirty){oc.clearRect(0,0,W,H);_ocDirty=0}const po={calls:0,tris:0};if(!XPOST.renderScenes([[sV,cam,false]],true,po,false)){RD.render(sV,cam);po.calls=RD.info.render.calls;po.tris=RD.info.render.triangles}_rc=po.calls;_rt=po.tris;return}if(!BS.Fw)return;const passes=[[sS,camS,false],[sW,camS,false]];if(mode==='fl'){SKYD.position.copy(cam.position);passes.push([sF,cam,true])}const po={calls:0,tris:0};if(!XPOST.renderScenes(passes,mode==='fl',po,mode==='fl',mode==='fl'?godRayArgs(cam,'fl'):null)){RD.render(sS,camS);po.calls=RD.info.render.calls;po.tris=RD.info.render.triangles;RD.render(sW,camS);po.calls+=RD.info.render.calls;po.tris+=RD.info.render.triangles;if(mode==='fl'){RD.clearDepth();SKYD.position.copy(cam.position);RD.render(sF,cam);po.calls+=RD.info.render.calls;po.tris+=RD.info.render.triangles}}if(mode==='fl'){oc.clearRect(0,0,W,H);flTraj();drawFlare();_ocDirty=1}else{drawMap(BS.Fw,BS.Rt,BS.Up,BS.fpx);mapHud();_ocDirty=1}_rc=po.calls;_rt=po.tris;if(mode==='fl')navball()}
 /* ===== 模式 / UI 绑定 ===== */
 function setMode(m){mode=m;document.body.dataset.mode=m;document.body.classList.toggle('mpm',m==='mp');if(m==='vab'&&typeof cam!=='undefined'&&cam&&cam.up)cam.up.set(0,1,0);if(m!=='fl'){document.body.classList.remove('rvon');if(typeof closePartMenu==='function')closePartMenu()}$('#vab').style.display=m==='vab'?'block':'none';$('#fl').style.display=(m==='fl'||m==='mp')?'block':'none';$('#bc').style.display=m==='mp'?'block':'none';$('#tel').style.display=m==='mp'?'none':'block';$('#mu').style.display=$('#bk').style.display=m==='mp'?'none':'block';$('#mn').style.display=m==='fl'?'':'none';['#nbh','#stg'].forEach(s=>{$(s).style.display=m==='mp'?'none':''});const lhl=document.getElementById('lh');if(lhl&&m!=='fl')lhl.style.display='none';const htb=document.getElementById('htb');if(htb&&m!=='fl')htb.style.display='none';const vg=document.getElementById('vg');if(vg&&m!=='fl')vg.style.boxShadow='';if(m!=='fl'){$('#rvh').style.display='none';$('#camrst').style.display='none';$('#rvb').style.display='none';if($('#nbAct'))$('#nbAct').style.display='none'}if(m!=='fl'&&m!=='mp'){['#fsvp','#hlpM','#uip','#achM'].forEach(id=>{const el=$(id);if(el)el.style.display='none'})}if(rkg)rkg.visible=(m==='fl');if(m!=='fl')for(let ci=0;ci<CRAFTS.length;ci++)if(CRAFTS[ci]&&CRAFTS[ci].g)CRAFTS[ci].g.visible=false;if(typeof hud==='function'){hud._rbD=hud._rhD=hud._crD=hud._crT=hud._htD=hud._nbD=null}if($('#mpf'))$('#mpf').style.display=m==='mp'?'block':'none';if($('#mpt'))$('#mpt').style.display=m==='mp'?'block':'none';padVis();$('#vg').style.display=m==='mp'?'none':'';{const mh=document.getElementById('mh');if(mh)mh.style.display=m==='mp'?'block':'none'}{const ap=document.getElementById('ap');if(ap)ap.style.display=m==='mp'?'grid':'none'}$('#mp').textContent=m==='mp'?'🚀':'🗺';_nbRect=null;_ocDirty=1;oc.clearRect(0,0,W,H);if(m==='vab')stats2();if(m!=='fl'&&Math.abs(cam.fov-50)>.05){cam.fov=50;cam.updateProjectionMatrix()}sF.visible=(m==='fl'||(m==='pv'&&PV.tab==='surf'));if(m!=='fl'&&m!=='pv')SURF_SKY.g.visible=false;if(typeof XBGM!=='undefined'&&XBGM.sync)XBGM.sync();if(typeof audUpd==='function'&&typeof BD!=='undefined'){const bdCur=BD[m==='pv'?PV.idx:S.b];audUpd(0,m==='fl'&&bdCur?atmo(bdCur,S.r):0,0,0,{mode:m,pvTab:PV.tab,body:bdCur,site:SF.site,alt:m==='fl'&&bdCur?len(S.r)-bdCur.R:0,inWater:false,dead:!!S.dead})}if(typeof syncTutorial==='function'&&typeof TUT!=='undefined'&&TUT.active)syncTutorial()}
 function setFoc(i){FOC=i;selB=i;mpFree=false;$('#fc').textContent='焦点：'+(i<0?'飞船':BD[i].n);const b=BD[i<0?S.b:i];mD=i<0?Math.max(len(S.r)*3.2,PR?Math.max(...PR.P[0].map(p=>len(p.r)))*2.6:0,4*b.R):b.R*(i===0?6:5)}
@@ -4601,7 +4674,7 @@ function icon(d){if(ICN[d.id])return ICN[d.id];try{const g=mk(d);g.rotation.y=.7
 const draw=()=>{const a=rd();pn.innerHTML='<b>💾 存档（火箭设计 · 发射地区）</b>';for(let i=0;i<3;i++){const s=a[i],r=document.createElement('div'),l=document.createElement('div'),mb=(tx,f)=>{const b=document.createElement('button');b.textContent=tx;b.style.cssText='min-height:34px;padding:0 10px';b.onclick=f;r.appendChild(b)};r.style.cssText='display:flex;gap:5px;align-items:center';l.style.cssText='flex:1;font-size:12px;line-height:1.3';l.textContent=s?'槽'+(i+1)+' · '+s.np+' 件 · '+new Date(s.t).toLocaleString().slice(5,16):'槽'+(i+1)+' · 空';r.appendChild(l);
 mb('存',()=>{if(!A.length)return toast('当前没有火箭可存');const q=rd();q[i]={t:Date.now(),np:A.length,d:snap(),s:siteI,l:LTI};toast(wr(q)?'已存入槽'+(i+1):'存储失败：浏览器禁止本地存储');draw()});
 if(s){mb('读',()=>{hist.push(snap());load(s.d);LTI=s.l;setSite(s.s);toast('已读取槽'+(i+1));pn.style.display='none'});mb('删',()=>{const q=rd();q[i]=null;wr(q);draw()})}pn.appendChild(r)}const c=document.createElement('button');c.textContent='关闭';c.onclick=()=>pn.style.display='none';pn.appendChild(c)};
-const b=document.createElement('button');b.textContent='💾 存档';b.onclick=()=>{draw();pn.style.display='flex'};$('#vt').insertBefore(b,$('#cl'))}
+const b=document.createElement('button');b.id='vsave';b.textContent='💾 存档';b.onclick=()=>{draw();pn.style.display='flex'};$('#vt').insertBefore(b,$('#cl'))}
 let FB_GEN=0;
 function fillBar(c){const gen=++FB_GEN,bar=$('#bar');bar.innerHTML='';bar.scrollLeft=0;bar.scrollTop=0;const list=D.filter(d=>!d.hid&&(c==='*'||catOf(d)===c)),els=[];list.forEach(d=>{const e=document.createElement('div');e.className='pi';const pt=propType(d),bg=pt?`<em class="pt ${pt==='solid'?'sol':'liq'}">${pt==='solid'?'固':'液'}</em>`:'';e.innerHTML=`${bg}<i style="${ICN[d.id]?'background-image:url('+ICN[d.id]+')':''}"></i>${d.nm}<small>${d.e?(d.e[0]/1e3|0)+' kN':d.f?(d.f/1e3).toFixed(1)+' t':(d.m/1e3).toFixed(2)+' t'}</small>`;e.onpointerdown=ev=>{aud();pend={d,x:ev.clientX,y:ev.clientY};showInfo(d)};bar.appendChild(e);els.push([d,e.querySelector('i')])});document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));let idx=0;const nLim=(X_MOB||XSOFT)?1:2,step=()=>{if(gen!==FB_GEN)return;let n=0;while(idx<els.length&&n<nLim){const[d,im]=els[idx++];if(!ICN[d.id]){im.style.backgroundImage='url('+icon(d)+')';n++}}if(idx<els.length)requestAnimationFrame(step)};requestAnimationFrame(step)}
 {const tb=$('#tabs');CATS.forEach(q=>{const b=document.createElement('button');b.textContent=q[0];b.dataset.c=q[1];b.onclick=()=>fillBar(q[1]);tb.appendChild(b)});fillBar('*')}
@@ -4803,7 +4876,7 @@ if(vabMoveDrag){updateVabMove(e);return}
 if(pend&&!drag&&mode==='vab'&&pend.y-e.clientY>12&&pend.y-e.clientY>Math.abs(e.clientX-pend.x)){dragStart(pend.d,e);pend.moved=1}
 if(drag){dm={x:e.clientX,y:e.clientY};return}
 const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
-if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd0)zoomBy(pd0/d);pd0=d;orbVx=orbVy=0;if(mode==='vab'){const k=vd*.0011,s=CAM_FX.vab;s.py=cl(s.py+dy*k,-14,70);s.px=cl(s.px-dx*k*Math.cos(vy),-40,40);s.pz=cl(s.pz+dx*k*Math.sin(vy),-30,40)}else if(mode==='fl'||mode==='pv')panView(dx,dy);else if(mode==='mp'&&mpFree)panView(dx,dy);pts.forEach((_,k)=>pl.add(k));return}pd0=0;if(pl.has(e.pointerId))return;
+if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd0)zoomBy(pd0/d);pd0=d;orbVx=orbVy=0;if(mode==='vab'){const k=vd*.0011,s=CAM_FX.vab;s.py=cl(s.py+dy*k,-14,70);s.px=cl(s.px-dx*k*Math.cos(vy),-40,40);s.pz=cl(s.pz+dx*k*Math.sin(vy),-30,40)}else if(mode==='pv')panView(dx,dy);else if(mode==='fl'&&isFlightFreeZoom(czm))panView(dx,dy);else if(mode==='mp'&&mpFree)panView(dx,dy);pts.forEach((_,k)=>pl.add(k));return}pd0=0;if(pl.has(e.pointerId))return;
 if((e.buttons&2)||(e.buttons&4)||(e.shiftKey&&(e.buttons&1))){if(mode==='vab'){const k=vd*.0015,s=CAM_FX.vab;s.py=cl(s.py+dy*k,-14,70);s.px=cl(s.px-dx*k*Math.cos(vy),-40,40);s.pz=cl(s.pz+dx*k*Math.sin(vy),-30,40)}else if(mode==='mp'&&!mpFree)camRot(dx,dy);else panView(dx,dy);cvx=cvy=0;orbVx=orbVy=0;return}
 const dr=camRot(dx,dy),nowP=performance.now(),dtP=cl((nowP-orbT)/1000,.005,.06);orbT=nowP;orbVx=orbVx*.42+(dr.dyaw/dtP)*.58;orbVy=orbVy*.42+(dr.dpit/dtP)*.58;cvx=dx;cvy=dy});
 addEventListener('pointerup',e=>{if(vabMoveDrag){hideInfo();endVabMove();return}hideInfo();const isTap=dn0&&dn0[3]===0&&pts.size<=1&&Math.hypot(e.clientX-dn0[0],e.clientY-dn0[1])<9&&performance.now()-dn0[2]<450;if(mode==='mp'&&isTap)mapTap(e.clientX,e.clientY);else if(mode==='fl'&&isTap&&e.target===$('#c'))flightTap(e.clientX,e.clientY);dn0=null;if(drag)dragEnd();else if(pend&&!pend.moved&&mode==='vab'&&Math.hypot(e.clientX-pend.x,e.clientY-pend.y)<10)autoAttach(pend.d);else if(mode==='vab'&&isTap&&e.target===$('#c'))selectVabAt(e.clientX,e.clientY);pend=null;const wasPinch=pl.has(e.pointerId);pts.delete(e.pointerId);pl.delete(e.pointerId);if(!pts.size&&!wasPinch&&performance.now()-orbT<85&&Math.hypot(orbVx,orbVy)>.12){const fx=CAM_FX[camFxKey()];if(fx){fx.vy=cl(orbVx,-7.5,7.5);fx.vp=cl(orbVy,-5.5,5.5)}}orbVx=orbVy=0});
@@ -4824,7 +4897,7 @@ function selectPvSite(k){const b=BD[PV.idx],list=REAL_SITES[b.n]||[];PV.siteI=cl
 function selectPvBody(i){if(PV.idx!==i){PV.siteI=0;PV.rv=null}PV.idx=i;PV.pan=[0,0,0];const b=BD[i];PV.distM=i===0?4.2:b.ring?4.0:3.0;PV.sDist=28;if(b.gas||b.p<0)PV.tab='globe';const surfOk=(PV.tab==='surf'&&!b.gas&&b.p>=0),btn1=$('#pvM1'),btnRv=$('#pvRv'),btnSc=$('#pvSc');if(b&&!b.gas&&b.p>=0&&typeof XASSETS!=='undefined'&&XASSETS.preloadBiome)XASSETS.preloadBiome(getBiomeConfig(b,(REAL_SITES[b.n]||[])[PV.siteI]||null));if(btn1){btn1.disabled=!!(b.gas||b.p<0);btn1.style.opacity=(b.gas||b.p<0)?.45:1}$('#pvM0').classList.toggle('on',PV.tab==='globe');if(btn1)btn1.classList.toggle('on',PV.tab==='surf');if(btnRv)btnRv.style.display=surfOk?'inline-block':'none';if(btnSc)btnSc.style.display=surfOk?'inline-block':'none';if(!surfOk)pvSetDrive(false);$('#pvBar').querySelectorAll('button').forEach((el,k)=>el.classList.toggle('on',k===i));$('#pvSub').textContent=b.p<0?'恒星 · STAR':b.gas?'气态巨行星 · GAS GIANT':b.p===0?'行星 / 矮行星':'卫星 · MOON · 绕 '+BD[b.p].n;$('#pvNm').textContent=b.n;$('#pvStats').innerHTML=`<div>半径<b>${fm(b.R)}</b></div><div>重力<b>${b.g} m/s²</b></div><div>大气<b>${b.atm?b.atm[0].toFixed(2)+' kg/m³':'真空'}</b></div><div>${b.p>=0?'轨道周期':'自转'}<b>${b.p>=0?tfmt(2*PI/b.w):(b.rot?tfmt(Math.abs(b.rot)):'—')}</b></div>`;
 const list=REAL_SITES[b.n]||[],sEl=$('#pvSites');if(sEl){sEl.innerHTML='';if(surfOk&&list.length){sEl.style.display='flex';list.forEach((st,k)=>{const bt=document.createElement('button');bt.textContent=st.name.split('·')[0].trim();bt.onclick=()=>selectPvSite(k);sEl.appendChild(bt)})}else sEl.style.display='none'}
 if(surfOk)selectPvSite(PV.siteI);else{const mEl=$('#pvSiteMeta');if(mEl)mEl.style.display='none';$('#pvDesc').textContent=pvDescOf(b);if(typeof audUpd==='function')audUpd(0,0,0,0,{mode:'pv',pvTab:PV.tab,body:b,site:SF.site,alt:10});pvFlush()}try{if(typeof XBGM!=='undefined'&&XBGM.sync)XBGM.sync()}catch(_){}}
-function returnToMainMenu(){if(PV.on){closePreview(false);return}if(typeof closePartMenu==='function')closePartMenu();['#pre','#sm','#svp','#fsvp','#hlpM','#uip','#achM','#rvh','#ndp','#bc'].forEach(sel=>{const el=$(sel);if(el)el.style.display='none'});const htEl=$('#htb');if(htEl)htEl.style.display='none';if(mode==='fl'||mode==='mp'){if(typeof wi!=='undefined')wi=0;if(typeof S!=='undefined'&&S){S.thr=0;S.ig=0}if(typeof audUpd==='function')try{audUpd(0,0,0,0)}catch(_){}try{oc.clearRect(0,0,W,H)}catch(_){}}setMode('vab');$('#vab').style.display='none';if(typeof window.__introShow==='function')window.__introShow(true);else{const I=$('#intro');if(I){I.style.display='block';I.style.pointerEvents='auto';I.style.opacity=1}}if(typeof syncTutorial==='function')syncTutorial();if(typeof XBGM!=='undefined'&&XBGM.sync)XBGM.sync()}
+function returnToMainMenu(){try{if(typeof moreClose==='function')moreClose();document.body.classList.remove('imm');if(typeof XBGM!=='undefined'&&XBGM.setMovement)XBGM.setMovement(null)}catch(_){};if(PV.on){closePreview(false);return}if(typeof closePartMenu==='function')closePartMenu();['#pre','#sm','#svp','#fsvp','#hlpM','#uip','#achM','#rvh','#ndp','#bc'].forEach(sel=>{const el=$(sel);if(el)el.style.display='none'});const htEl=$('#htb');if(htEl)htEl.style.display='none';if(mode==='fl'||mode==='mp'){if(typeof wi!=='undefined')wi=0;if(typeof S!=='undefined'&&S){S.thr=0;S.ig=0}if(typeof audUpd==='function')try{audUpd(0,0,0,0)}catch(_){}try{oc.clearRect(0,0,W,H)}catch(_){}}setMode('vab');$('#vab').style.display='none';if(typeof window.__introShow==='function')window.__introShow(true);else{const I=$('#intro');if(I){I.style.display='block';I.style.pointerEvents='auto';I.style.opacity=1}}if(typeof syncTutorial==='function')syncTutorial();if(typeof XBGM!=='undefined'&&XBGM.sync)XBGM.sync()}
 function openPreview(idx){const I=$('#intro');if(I){I.style.display='none';I.style.pointerEvents='none';I.style.opacity=0}mode='pv';document.body.dataset.mode='pv';PV.on=true;$('#vab').style.display='none';$('#fl').style.display='none';$('#pv').classList.add('open');if(typeof syncTutorial==='function')syncTutorial();selectPvBody(idx!=null?idx:PV.idx);startLoop();if(typeof XBGM!=='undefined'&&XBGM.sync)XBGM.sync()}
 function closePreview(enterGame){PV.on=false;PV.drive=false;$('#pv').classList.remove('open');if(enterGame){try{if(typeof XBGM!=='undefined'&&XBGM.notify)XBGM.notify('menu')}catch(_){}}if($('#pvPad'))$('#pvPad').style.display='none';sF.visible=false;surf.visible=false;rvG.visible=false;SKYD.visible=false;SURF_SKY.g.visible=false;BD.forEach(q=>{if(q.m)q.m.visible=false});if(enterGame){mode='vab';setMode('vab');if(typeof window.__introShow==='function')window.__introShow(false);else{const I=$('#intro');if(I){I.style.pointerEvents='none';I.style.opacity=0;I.style.display='none'}}try{window.__bootGame&&window.__bootGame()}catch(_){}try{vUpdate(.016);render()}catch(_){}}else{if(typeof window.__introShow==='function')window.__introShow(true);else{const I=$('#intro');if(I){I.style.display='block';I.style.pointerEvents='auto';I.style.opacity=1}}mode='vab';document.body.dataset.mode='vab';$('#vab').style.display='none'}if(typeof syncTutorial==='function')syncTutorial();if(typeof XBGM!=='undefined'&&XBGM.sync)XBGM.sync()}
 {const bar=$('#pvBar');if(bar&&!bar.children.length)BD.forEach((b,i)=>{const bt=document.createElement('button');bt.innerHTML=`<i style="background:${b.c}"></i>${b.n}`;bt.onpointerenter=()=>{if(!b.gas&&b.p>=0&&typeof XASSETS!=='undefined'&&XASSETS.preloadBiome)XASSETS.preloadBiome(getBiomeConfig(b,(REAL_SITES[b.n]||[])[0]||null))};bt.onclick=()=>selectPvBody(i);bar.appendChild(bt)});$('#pvM0').onclick=()=>{PV.tab='globe';selectPvBody(PV.idx)};$('#pvM1').onclick=()=>{const b=BD[PV.idx];if(b.gas||b.p<0)return toast('气态/恒星天体无固态地表');PV.tab='surf';selectPvBody(PV.idx)};if($('#pvRv'))$('#pvRv').onclick=()=>pvSetDrive(!PV.drive);if($('#pvSc'))$('#pvSc').onclick=()=>{const b=BD[PV.idx];if(b.gas||b.p<0)return;const hAt=(x,z)=>terrainDisplayY(x,z,b,SF.hf?SF.hf.h:()=>0,false);roverScan(b,SF.site,PV.rv?PV.rv.x:3.2,PV.rv?PV.rv.z:2.0,hAt)};$('#pvSun').onclick=()=>{pvSunI=(pvSunI+1)%PV_SUN.length;const ps=PV_SUN[pvSunI];PV.sunA=ps.az;PV.sunEl=ps.el;$('#pvSun').textContent=ps.lb;pvFlush()};$('#pvBk').onclick=()=>closePreview(false);$('#pvGo').onclick=()=>closePreview(true);
@@ -4866,7 +4939,7 @@ const sunEl=sDir[1],df=cl(sunEl*4.2+.42,0,1),tw=b.gas?0:cl(1-Math.abs(sunEl-.04)
 const spotOn=(1-cl((df-.14)/.26,0,1))*2.2;rud.spot.intensity=spotOn;if(rud.lensMat)rud.lensMat.emissiveIntensity=spotOn>.2?1.5:.15;
 sF.environment=(b.atm&&!bCfg.airless&&df>.28)?ENV:ENV_SPACE;sunL.position.set(sDir[0],sDir[1],sDir[2]).multiplyScalar(180);if(sunL.shadow)sunL.shadow.radius=bCfg.shadowRadius||2;syncSunCascade(2.15*df*(bCfg.sunBoost||1),1,.98-.24*tw,.95-.44*tw,_v0.set(sDir[0],sDir[1],sDir[2]),cam.position);hemF.position.set(0,1,0);hemF.color.setRGB(.16+.38*df,.22+.40*df,.36+.34*df);hemF.groundColor.setRGB(.08+rSh[0],.08+rSh[1],.09+rSh[2]);hemF.intensity=(.24+.40*df)*(bCfg.hemiScale||1);rimL.position.set(-sDir[0],.6,-sDir[2]).multiplyScalar(120);rimL.intensity=.28+.38*(1-df);
 const starDim=(b.atm&&!bCfg.airless)?(df>.48?0:(1-cl((df-.18)/.30,0,1))*.88):1;STAR.opacity=(b.atm&&!bCfg.airless)?starDim:.98;if(SKY)SKY.material.opacity=(b.atm&&!bCfg.airless)?starDim*.84:.88;sF.fog.color.setRGB((b.atm&&!bCfg.airless)?((g[0]*.48+.52)*(.26+.68*df)*(1-twFog)+twFog*1.):.02,(b.atm&&!bCfg.airless)?((g[1]*.5+.5)*(.26+.68*df)*(1-twFog)+twFog*.58):.02,(b.atm&&!bCfg.airless)?((g[2]*.52+.48)*(.26+.68*df)*(1-twFog)+twFog*.24):.03);skyU(df,10,b,[0,1,0],sunEl);surfSkyUpdate(b,[0,1,0],null,PV._tm*20,true)}if((PV._audT=(PV._audT||0)+dt)>=.18){PV._audT=0;if(typeof audUpd==='function'){const rvAt=(PV.tab==='surf'&&PV.drive&&PV.rv)?surfaceFluidAt(b,SF.site,PV.rv.x,PV.rv.z,PV.rv.y,false):null;audUpd(0,b.atm&&PV.tab==='surf'?b.atm[0]:0,(PV.drive&&PV.rv)?Math.abs(PV.rv.spd):0,0,{mode:'pv',pvTab:PV.tab,body:b,site:SF.site,alt:10,inWater:!!(rvAt&&rvAt.depth>.02)})}}}
-function pvRender(){if(_ocDirty){oc.clearRect(0,0,W,H);_ocDirty=0}if(!PV.built)return;const b=BD[PV.idx],isSurf=PV.tab==='surf'&&!b.gas&&b.p>=0;if(isSurf)SKYD.position.copy(cam.position);const passes=isSurf?[[sS,camS,false],[sF,cam,true]]:[[sS,camS,false],[sW,camS,false]],po={calls:0,tris:0};if(!XPOST.renderScenes(passes,isSurf,po,isSurf)){RD.render(sS,camS);po.calls=RD.info.render.calls;po.tris=RD.info.render.triangles;if(isSurf){RD.clearDepth();RD.render(sF,cam);po.calls+=RD.info.render.calls;po.tris+=RD.info.render.triangles}else{RD.render(sW,camS);po.calls+=RD.info.render.calls;po.tris+=RD.info.render.triangles}}_rc=po.calls;_rt=po.tris}
+function pvRender(){if(_ocDirty){oc.clearRect(0,0,W,H);_ocDirty=0}if(!PV.built)return;const b=BD[PV.idx],isSurf=PV.tab==='surf'&&!b.gas&&b.p>=0;if(isSurf)SKYD.position.copy(cam.position);const passes=isSurf?[[sS,camS,false],[sF,cam,true]]:[[sS,camS,false],[sW,camS,false]],po={calls:0,tris:0};if(!XPOST.renderScenes(passes,isSurf,po,isSurf,isSurf?godRayArgs(cam,'pv',b):null)){RD.render(sS,camS);po.calls=RD.info.render.calls;po.tris=RD.info.render.triangles;if(isSurf){RD.clearDepth();RD.render(sF,cam);po.calls+=RD.info.render.calls;po.tris+=RD.info.render.triangles}else{RD.render(sW,camS);po.calls+=RD.info.render.calls;po.tris+=RD.info.render.triangles}}_rc=po.calls;_rt=po.tris}
 const grabDem=(src,flipY)=>{try{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d',{willReadFrequently:true});if(flipY){x.translate(0,128);x.scale(1,-1)}x.drawImage(src,0,0,256,128);const data=new Uint8Array(x.getImageData(0,0,256,128).data);c.width=c.height=0;return{w:256,h:128,data}}catch(_){return null}};
 const finalizeCanvasTex=async(t,c)=>{if(!c)return;if(typeof createImageBitmap==='function'){try{const b2=await createImageBitmap(c);if(b2&&b2.width>0&&b2.height>0){t.image=b2;t.needsUpdate=true;try{RD.initTexture(t)}catch(_){}c.width=c.height=0;return}}catch(_){}}};
 const loadTexImg=(u,maxTex,aniso)=>new Promise(res=>{const img=new Image();let d=0;const f=async ok=>{if(d)return;d=1;clearTimeout(tm);if(ok&&img.naturalWidth>0){let src=img,c=null,w=img.naturalWidth,h=img.naturalHeight;const dem=grabDem(img,false);if(maxTex&&(w>maxTex||h>maxTex)){const s=Math.min(maxTex/w,maxTex/h);w=Math.max(2,Math.round(w*s));h=Math.max(2,Math.round(h*s));c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);src=c}const t=new T.Texture(src),isRing=/ring/i.test(u);t.wrapS=isRing?T.ClampToEdgeWrapping:T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.flipY=true;if(dem)t.userData={_dem:dem};t.needsUpdate=true;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=aniso||1;try{RD.initTexture(t)}catch(_){}await finalizeCanvasTex(t,c);res({t,w,h})}else res(null)},tm=setTimeout(()=>f(0),15000);if(/^https?:/i.test(u))img.crossOrigin='anonymous';img.onload=()=>f(1);img.onerror=()=>f(0);img.src=u});
@@ -4880,7 +4953,7 @@ await Promise.all([worker(),worker(),worker()]);
 window.X_TEX_STATS={qLevel:qLvl,isMobile:X_MOB,memGB:X_MEM,glMax,count:Object.keys(RT).length,estMB:Math.round(estBytes/1048576),items};
 build(Object.assign({},RT));PV.built=true;setSite(0);const ldEl=$('#ld');if(ldEl)ldEl.remove();if(!PV.on)setMode('vab');try{const sv=JSON.parse(localStorage.getItem('dsh.auto')||'null');if(sv&&JSON.parse(sv.d).length){LTI=sv.l;setSite(sv.s);load(sv.d);setTimeout(()=>{try{const ids=A.map(a=>a.d.id);if(ids.includes('roverPod')&&ids.includes('f9T2')&&ids.includes('mvac')&&!ids.includes('f5')&&!ids.includes('isF'))toast('检测到旧版载车存档：点「📋 预设」→「月火巡视登陆车（载车）」可换装 SFS 载荷罩 + 3.7 m 级间罩',5600)}catch(_){}},1000)}else preset(PRE[1].p)}catch(_){preset(PRE[1].p)}if(PV.on)selectPvBody(PV.idx);XASSETS.bootPhase1();startLoop();window.__dshReady=true;maybeAutoStartTutorial()},40);</script>
 <style>#intro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 42%,#071124,#02040a 72%);color:#fff;font-family:system-ui;overflow:hidden;transition:opacity .8s}#intro,#intro *{pointer-events:auto}#intro canvas{position:absolute;inset:0;width:100%;height:100%}#ib{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}#ib h1{font:300 24px/1.35 system-ui;letter-spacing:.3em;margin:0;opacity:.96;text-shadow:0 2px 18px rgba(100,170,255,.35);user-select:none}#ib p{margin:0;font-size:13px;opacity:.84;max-width:300px;min-height:40px}#ig2{margin-top:8px;padding:14px 36px;font:400 15px system-ui;letter-spacing:.2em;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(130,175,235,.06));border:1px solid rgba(255,255,255,.38);border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 24px rgba(0,0,0,.45)}#ipv{padding:10px 24px;font:500 13.5px system-ui;letter-spacing:.08em;color:#d6ecff;background:rgba(42,124,210,.26);border:1px solid rgba(124,206,255,.52);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}#iach{padding:9px 22px;font:500 13px system-ui;letter-spacing:.06em;color:#ffe69a;background:rgba(240,165,42,.18);border:1px solid rgba(255,204,96,.46);border-radius:22px}#iq{padding:8px 18px;font:600 12px system-ui;color:#cfe6ff;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);border-radius:20px}#iexit{margin-top:2px;padding:9px 22px;font:500 12.5px system-ui;letter-spacing:.1em;color:#c3d3e6;background:rgba(255,255,255,.04);border:1px solid rgba(160,190,220,.24);border-radius:20px}#iexit:active{background:rgba(60,170,255,.25)}#iver{position:absolute;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 12px);font:500 11px system-ui;color:rgba(180,200,225,.55);letter-spacing:.12em;z-index:2}</style>
-<div id="intro"><canvas></canvas><div id="ib"><h1 id="ih">DEEP SPACE<br>HORIZON</h1><p id="it">教育版太空飞行模拟 · 从地球出发</p><button id="ig2">开始任务</button><button id="ipv">🪐 星球与地表预览</button><button id="iach">🏆 探索成就</button><button id="iq">画质：极致</button><button id="iexit">退出游戏</button></div><div id="iver">v1.2.0</div></div>
+<div id="intro"><canvas></canvas><div id="ib"><h1 id="ih">DEEP SPACE<br>HORIZON</h1><p id="it">教育版太空飞行模拟 · 从地球出发</p><button id="ig2">开始任务</button><button id="ipv">🪐 星球与地表预览</button><button id="imore">☰ 更多</button><button id="iach">🏆 探索成就</button><button id="iq">画质：极致</button><button id="iexit">退出游戏</button></div><div id="iver">v1.2.0</div></div>
 <script>
 (()=>{const I=document.getElementById('intro'),cv=I.querySelector('canvas'),x=cv.getContext('2d'),tx=document.getElementById('it'),Q=['轨道力学第一定律：想去更高的地方，先往旁边加速。','Δv 从不撒谎，燃料表才会。','齐奥尔科夫斯基：质量比决定一切。','引力是最慷慨的免费发动机，记得借它一把。','最危险的一步，是降落伞没开。'];let W,H,dp=1,st=[],hold=0,qi=0,mc=0,tc=0,alive=1,lastT=0;
 const rs=()=>{W=innerWidth;H=innerHeight;dp=Math.min(2,Math.max(1,devicePixelRatio||1));cv.width=W*dp;cv.height=H*dp;x.setTransform(dp,0,0,dp,0,0);st=Array.from({length:240},()=>({x:Math.random()*W-W/2,y:Math.random()*H-H/2,z:Math.random()*W}))};rs();addEventListener('resize',rs);
@@ -5249,5 +5322,145 @@ const u=document.getElementById('uip');if(u){
   mb.onclick=()=>{oi=(oi+1)%ord.length;const k=ord[oi];XBGM.setMovement(k);mb.textContent='🎼 '+(k?nm[k]:'乐章：自动');try{toast('背景乐：'+(k?XBGM.getLabel():'按阶段自动切换（'+XBGM.getLabel()+'）'))}catch(_){}};
   u.appendChild(mb);
 }}
+/* ===== 更多面板 / 简洁·专家界面 / 音乐自动 ===== */
+let UI_EXPERT=false;try{UI_EXPERT=localStorage.getItem('dsh.ui')==='expert'}catch(_){}
+document.body.classList.toggle('ui-expert',UI_EXPERT);
+let moreMode='vab';
+function moreIsOpen(){const sh=document.getElementById('moreSheet');return !!(sh&&sh.classList.contains('open'))}
+function moreClose(){const sh=document.getElementById('moreSheet');if(sh)sh.classList.remove('open')}
+function moreClick(id){const el=document.getElementById(id);if(el){try{el.click()}catch(_){}}}
+function moreProxy(id,close){moreClick(id);if(close!==false)moreClose()}
+function moreMusicStateText(){
+  let st='自动',lb='';
+  try{if(typeof XBGM!=='undefined'){st=(XBGM.isManual&&XBGM.isManual())?'手动':'自动';lb=XBGM.getLabel?XBGM.getLabel():''}}catch(_){}
+  return '🎵 当前：'+(st)+' · '+(lb||'背景音乐');
+}
+function moreRefreshMusic(){
+  const a=document.getElementById('moreMusicState');if(a)a.textContent=moreMusicStateText();
+  const m=document.getElementById('moreMute');if(m){const mu=document.getElementById('mu');m.textContent=(mu&&mu.textContent.indexOf('🔇')>=0)?'🔊 取消静音':'🔇 静音'}
+}
+function moreMusicAuto(){try{if(typeof XBGM!=='undefined'){XBGM.start&&XBGM.start();XBGM.setMovement(null);toast('🎵 音乐：自动（随编曲阶段切换）')}}catch(_){}moreRefreshMusic()}
+function moreMusicNext(){try{if(typeof XBGM!=='undefined'){XBGM.start&&XBGM.start();XBGM.nextTrack();toast('🎵 '+XBGM.getLabel())}}catch(_){}moreRefreshMusic()}
+function moreMusicMute(){moreClick('mu');moreRefreshMusic()}
+function moreQualityLabel(){return '🎨 画质：'+['低','中','高','极致'][cl(window.XQU==null?2:window.XQU,0,3)]}
+function moreQuality(){const nx=((window.XQU==null?2:window.XQU)+1)%4;try{if(typeof applyQualitySettings==='function')applyQualitySettings(nx)}catch(_){}moreBuild()}
+function moreExpert(){setExpertUI(!UI_EXPERT)}
+function setExpertUI(v){
+  UI_EXPERT=!!v;try{localStorage.setItem('dsh.ui',UI_EXPERT?'expert':'simple')}catch(_){}
+  document.body.classList.toggle('ui-expert',UI_EXPERT);
+  try{toast(UI_EXPERT?'🧭 界面：专家（完整工具栏+高级项）':'✨ 界面：简洁（工具收进「更多」）')}catch(_){}
+  moreBuild();
+}
+function moreImmersion(){moreClose();document.body.classList.add('imm')}
+function moreExitImmersion(){document.body.classList.remove('imm')}
+function moreTutorial(){if(mode==='fl')moreClick('uiTut');else if(moreMode==='intro'){moreClose();try{typeof startTutorial==='function'&&startTutorial(0)}catch(_){}}else moreClick('vtut');moreClose()}
+function moreHelp(){moreClick('uiHlp');moreClose()}
+function moreBuild(){
+  const body=document.getElementById('moreBody');if(!body)return;body.innerHTML='';
+  const add=(title,items)=>{
+    if(!items||!items.length)return;
+    const t=document.createElement('div');t.className='mgT';t.textContent=title;body.appendChild(t);
+    const g=document.createElement('div');g.className='mgrid';
+    for(const it of items){
+      if(!it)continue;
+      const b=document.createElement('button');b.className='mbtn'+(it.cls?' '+it.cls:'');b.type='button';
+      b.innerHTML='<span>'+it.t+'</span>'+(it.s?'<small>'+it.s+'</small>':'');
+      b.onclick=it.fn;g.appendChild(b);
+    }
+    body.appendChild(g);
+  };
+  const expertItem={t:(UI_EXPERT?'✅ 界面：专家':'🧭 界面：简洁'),s:UI_EXPERT?'显示完整工具栏与高级项':'工具收进「更多」，画面更干净',cls:UI_EXPERT?'on':'',fn:moreExpert};
+  const qItem={t:moreQualityLabel(),s:'点击切换 低/中/高/极致',fn:moreQuality};
+  const musicButtons=[
+    {t:'🎵 音乐：自动',s:'默认；按主菜单/起飞/星球自动切换',cls:(typeof XBGM!=='undefined'&&XBGM.isManual&&XBGM.isManual())?'':'on',fn:moreMusicAuto},
+    {t:'⏭ 下一首（手动）',s:'切到手动选曲；可随时回自动',fn:moreMusicNext},
+    {t:'🔇 静音',s:'开关背景音乐与音效',fn:moreMusicMute}
+  ];
+  const addMusic=()=>{
+    add('音乐',musicButtons);
+    const st=document.createElement('div');st.id='moreMusicState';st.className='mstate';st.textContent=moreMusicStateText();body.appendChild(st);
+  };
+  if(moreMode==='vab'){
+    add('载具',[
+      {t:'📋 预设',s:'载入成品火箭',fn:()=>moreProxy('ps')},
+      {t:'💾 存档',s:'保存/读取设计',fn:()=>moreProxy('vsave')},
+      {t:'🧹 清空',s:'清空当前设计',fn:()=>moreProxy('cl'),cls:'danger'}
+    ]);
+    const tools=[
+      {t:'⇄ 对称×'+((typeof sym!=='undefined')?sym:1),s:'切换镜像对称数量',fn:()=>moreProxy('sy')},
+      {t:'＋ 放大',s:'拉近视角',fn:()=>moreProxy('zi')},
+      {t:'－ 缩小',s:'拉远视角',fn:()=>moreProxy('zo')}
+    ];
+    if(UI_EXPERT)tools.push(
+      {t:'CoM',s:'质心',fn:()=>moreProxy('btnCoM')},
+      {t:'CoT',s:'推力中心',fn:()=>moreProxy('btnCoT')},
+      {t:'CoL',s:'升力中心',fn:()=>moreProxy('btnCoL')}
+    );
+    add('工具',tools);
+    add('发射',[
+      {t:'📍 发射地区',s:'选择着陆场/发射场',fn:()=>moreProxy('st')},
+      qItem
+    ]);
+    addMusic();
+    add('其他',[
+      {t:'🏆 成就',s:'航天探索成就',fn:()=>moreProxy('vach')},
+      {t:'🎓 教程',s:'重开新手引导',fn:()=>moreProxy('vtut')},
+      {t:'🏠 主菜单',s:'返回主菜单',fn:()=>moreProxy('vmenu'),cls:'danger'}
+    ]);
+    add('界面',[expertItem]);
+  }else if(moreMode==='intro'){
+    add('画面',[qItem]);
+    addMusic();
+    add('其他',[
+      {t:'🏆 成就',s:'航天探索成就',fn:()=>moreProxy('iach')},
+      {t:'🎓 教程',s:'进入拼装厂后开始引导',fn:moreTutorial},
+      {t:'🚪 退出游戏',s:'关闭应用',fn:()=>moreProxy('iexit'),cls:'danger'}
+    ]);
+    add('界面',[expertItem]);
+  }else{
+    const view=[
+      {t:'📷 相机模式',s:'切换飞行相机',fn:()=>moreProxy('camm')},
+      {t:'🛬 自动着陆',s:'开启/关闭自动着陆',fn:()=>moreProxy('al')}
+    ];
+    if(UI_EXPERT)view.push(
+      {t:'🕊 自由视角',s:'地图自由相机',fn:()=>moreProxy('mpf')},
+      {t:'🪐 天体轨迹',s:'显示/隐藏轨道线',fn:()=>moreProxy('mpt')},
+      {t:'📈 预测轨迹',s:'开关轨道预测',fn:()=>moreProxy('pd')}
+    );
+    add('视图',view);
+    addMusic();
+    add('任务',[
+      {t:'💾 飞行存档',s:'F5 快存 / F9 快读',fn:()=>moreProxy('fsv')},
+      {t:'❓ 操作指南',s:'键位与飞行说明',fn:moreHelp},
+      {t:'🎓 教程',s:'重开新手引导',fn:moreTutorial},
+      {t:'🏆 成就',s:'航天探索成就',fn:()=>moreProxy('uiAch')},
+      qItem
+    ]);
+    add('退出',[
+      {t:'🏗 返回拼装厂',s:'回 VAB 修改火箭',fn:()=>moreProxy('bk')},
+      {t:'🏠 主菜单',s:'结束当前任务',fn:()=>moreProxy('fmenu'),cls:'danger'}
+    ]);
+    add('界面',[
+      expertItem,
+      {t:'🎥 沉浸模式',s:'隐藏全部 HUD，仅留画面',fn:moreImmersion}
+    ]);
+  }
+  moreRefreshMusic();
+}
+function moreOpen(m){
+  moreMode=(m==='vab'||m==='fl'||m==='intro')?m:((document.getElementById('intro')&&getComputedStyle(document.getElementById('intro')).display!=='none')?'intro':(mode==='fl'?'fl':'vab'));
+  if(moreMode==='intro'){try{aud();if(typeof XBGM!=='undefined'){XBGM.start&&XBGM.start()}}catch(_){}}
+  moreBuild();
+  const sh=document.getElementById('moreSheet');if(sh)sh.classList.add('open');
+}
+{const sh=document.getElementById('moreSheet');if(sh)sh.addEventListener('pointerdown',e=>{if(e.target===sh)moreClose()});
+ const mc=document.getElementById('moreClose');if(mc)mc.onclick=moreClose;
+ const vm=document.getElementById('vmore');if(vm)vm.onclick=()=>{try{sfx('click')}catch(_){}moreOpen('vab')};
+ const im=document.getElementById('imore');if(im)im.onclick=()=>{try{aud();sfx('click')}catch(_){}moreOpen('intro')};
+ const ix=document.getElementById('immExit');if(ix)ix.onclick=moreExitImmersion;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&moreIsOpen())moreClose()});
+ try{if(typeof XBGM!=='undefined'&&XBGM.isManual&&XBGM.isManual())XBGM.setMovement(null)}catch(_){}
+}
+
 </script>
 </body></html>
