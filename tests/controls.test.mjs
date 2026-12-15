@@ -2576,3 +2576,19 @@ test('terrain auto-generates realistic local sites from NASA texture/DEM when fa
   const earth = { n: '地球', ty: 'earth', R: 6371, _dem: dem };
   assert.equal(pickSurfaceSite(earth, dirOf(0, 0)).auto, undefined, 'Earth keeps its curated real landing regions');
 });
+
+test('fairing now provides real drag reduction, aero shielding and early-jettison exposure damage', () => {
+  const { defs } = loadNamedFromMain(['fairingDragMultiplier']);
+  const ctx = { exports: null };
+  vm.runInNewContext(`${defs}\nthis.exports = fairingDragMultiplier;`, ctx);
+  const mul = ctx.exports;
+  assert.equal(mul(true), 0.42, 'Smooth fairing OML must reduce drag area versus exposed payload');
+  assert.equal(mul(false), 1, 'Exposed craft keeps the original drag coefficient');
+  assert.ok(html.includes('fairingDragMultiplier(_fairOn)+Xcan()'), 'Drag physics must apply the fairing reduction');
+  assert.ok(html.includes('S._fairDesign=S._hasFair?1:0') && html.includes('S._fairDmg'), 'Launch must remember the fairing design and damage state');
+  assert.ok(html.includes('function XfairStress(dt)') && html.includes('XfairStress(dt);'), 'Per-frame fairing protection/exposure stress must run');
+  assert.ok(html.includes('q>12000&&alt<50000'), 'Early jettison must only hurt in high dynamic pressure below 50 km');
+  assert.ok(html.includes("['lg','sp','pc','rc','sci','pw','whl','rw','sci']"), 'Exposed external payload parts must be at risk');
+  assert.ok(html.includes('if(p.d.k!==\'hs\'&&Xenc(p))e*=.10'), 'Enclosed payload parts must be shielded from aero heating');
+  assert.ok(html.includes("Xjet();return") && html.includes('_fAlt=_sbd&&_sbd.atm?Math.min(70000,_sbd.atm[2]*.7):2500'), 'Safe fairing jettison remains available above 70 km/vacuum');
+});
