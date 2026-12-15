@@ -26,6 +26,14 @@
     const fr=radius(fairing),pr=radius(payload);
     return fr>=pr*1.08&&fairing.h>=payload.h+1.0;
   }
+  function canInterstageAttach(shroud,parent){
+    if(!shroud||!parent)return false;
+    if(shroud.id!=='isF')return false;
+    if(!parent.n||!parent.n.includes('b'))return false;
+    if(['fM','fL','fX','f5','czF','isF'].includes(parent.id))return false;
+    const sr=radius(shroud),pr=radius(parent);
+    return sr>=pr*.94&&sr<=pr*1.12;
+  }
   function canAxialAttach(upper,lower){
     if(!upper||!lower)return false;
     if(upper.k==='pc'&&lower.k==='pod')return true;
@@ -47,7 +55,7 @@
     if(par===index)return {ok:false,reason:'cycle',index};
     const rel=q.rel==null?'':q.rel;
     if(par===-1&&rel!==''&&rel!=='root')return {ok:false,reason:'root-relation'};
-    if(par!==-1&&!['u','d','r','p'].includes(rel))return {ok:false,reason:'relation'};
+    if(par!==-1&&!['u','d','r','p','w','f'].includes(rel))return {ok:false,reason:'relation'};
     return {ok:true,id,par,rel};
   }
   function validateAssembly(nodes,catalog){
@@ -65,7 +73,7 @@
     for(let i=0;i<parsed.length;i++){
       const n=parsed[i];if(n.par<0)continue;
       const child=catalog[n.id],parent=catalog[parsed[n.par].id];
-      const compatible=n.rel==='r'?canRadialAttach(child,parent):n.rel==='p'?canPayloadFairingAttach(child,parent):n.rel==='u'?canAxialAttach(child,parent):canAxialAttach(parent,child);
+      const compatible=n.rel==='r'?canRadialAttach(child,parent):n.rel==='p'?canPayloadFairingAttach(child,parent):n.rel==='w'?canInterstageAttach(child,parent):n.rel==='f'?!['fM','fL','fX','f5','czF','isF'].includes(child.id):n.rel==='u'?canAxialAttach(child,parent):canAxialAttach(parent,child);
       if(!compatible)return {ok:false,reason:'incompatible-interface',index:i,parent:n.par,relation:n.rel};
     }
     const state=new Uint8Array(parsed.length);
@@ -87,5 +95,5 @@
     for(const p of kept)if(p.par>=0)p.par=map.has(p.par)?map.get(p.par):-1;
     return kept;
   }
-  root.RocketComponentSystem={canRadialAttach,canAxialAttach,canPayloadFairingAttach,validateAssembly,collectSubtree,remapParents};
+  root.RocketComponentSystem={canRadialAttach,canAxialAttach,canPayloadFairingAttach,canInterstageAttach,validateAssembly,collectSubtree,remapParents};
 })(globalThis);

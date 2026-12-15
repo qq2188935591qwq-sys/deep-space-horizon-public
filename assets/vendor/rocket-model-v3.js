@@ -256,6 +256,7 @@ const D=[
 {id:'fL',nm:'整流罩 L',k:'nos',r:1.25,h:5,m:280,c:'#f2f2f2',n:'b'},
 {id:'fX',nm:'巨型整流罩 XL',k:'nos',r:1.9,h:6.5,m:540,c:'#eef0f4',n:'b'},
 {id:'f5',nm:'SFS 载荷整流罩 5 m',k:'nos',r:2.5,h:11.8,m:950,c:'#f2f4f8',n:'b'},
+{id:'isF',nm:'级间整流罩 3.7 m（SFS）',k:'nos',r:1.86,h:4.4,m:520,c:'#2b3038',n:'b'},
 {id:'lm',nm:'登陆舱',k:'pod',r:1,h:1.8,m:1650,c:'#d9c27a',n:'tb'},
 {id:'nsC',nm:'新谢泼德 乘员舱',k:'pod',r:1.3,h:2.6,m:3200,c:'#f2f2f2',n:'tb',hid:1,fx:1},{id:'nsT',nm:'新谢泼德 箱体',k:'tk',r:1.88,h:15,m:9500,f:42000,c:'#f2f2f2',n:'tb',hid:1,fx:1},{id:'be3',nm:'BE-3',k:'en',r:1,h:2,m:1000,e:[8.5e5,380,455],c:'#4a4f58',n:'tb',hid:1,fx:1}];
 const RP=(id,nm,k,r,h,m,f,e,c,n,x)=>Object.assign({id,nm,k,r,h,m,f,e,c,n,hid:1,fx:1},x||{});
@@ -536,7 +537,7 @@ function makePlume(parent, y, scale, profile) {
   const type = profile === 'ion' ? 3 : profile === 'nuc' ? 4 : profile === 'solid' ? 2 : profile === 'liq-vac' ? 1 : 0;
   const shared = { uTm:{value:0}, uThr:{value:0}, uSl:{value:1}, uVac:{value:0}, uKind:{value:type} };
   const plume = new T.Group(); plume.name = 'pl'; plume.userData.effectType = 'engine-plume';
-  const length = scale * (type===3?8.5:type===4?14.0:type===1?22.0:type===2?18.0:17.0);
+  const length = scale * (type===3?12.5:type===4?20.0:type===1?32.0:type===2?27.0:25.0);
   const cone=PLUME_GEO.clone(); cone.rotateX(Math.PI);
   const addLayer=(name,radius,len,opacity,layerIndex)=>{
     const mat=new T.ShaderMaterial({uniforms:{uTm:shared.uTm,uThr:shared.uThr,uSl:shared.uSl,uVac:shared.uVac,uKind:shared.uKind,uRad:{value:radius},uOpacity:{value:opacity},uLayer:{value:layerIndex}},vertexShader:PLUME_VS,fragmentShader:PLUME_FS,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
@@ -789,6 +790,43 @@ function makeNoseOrFairing(d, g) {
     lathe(g, [[.01, h * .50], [r * .20, h * .48], [r * .46, h * .39], [r * .55, h * .28], [r * .52, h * .22], [.01, h * .22]], frame, 0, 0, 0, 64, 'escape-tower-nose');
     for (let i = 0; i < 6; i++) { const a = i * PI / 3; addCylinder(g, r * .10, r * .12, h * .20, dark, Math.cos(a) * r * .32, -h * .35, Math.sin(a) * r * .32, 20); }
     addRing(g, r * .56, .035, -h * .28, R.aluminum());
+    return;
+  }
+  if (d.id === 'isF') {
+    // SFS-style two-half cylindrical interstage shroud that wraps the engine bay between stages.
+    const mat = RM('shroud_shell_isF', d.c || '#2b3038', .36, .46, paintTexture(d.c || '#2b3038'));
+    const prof = [[r * .965, -h * .5], [r, -h * .48], [r, -h * .30], [r, -h * .06], [r, h * .08], [r, h * .32], [r * .985, h * .46], [r * .955, h * .5]];
+    const points = prof.map(p => new T.Vector2(p[0], p[1]));
+    for (let half = 0; half < 2; half++) {
+      const geo = new T.LatheGeometry(points, 96, half * PI, PI);
+      const panel = makePartMesh(g, geo, mat, 0, 0, 0);
+      panel.name = half === 0 ? 'interstage-shroud-left-half' : 'interstage-shroud-right-half';
+      panel.material.side = T.DoubleSide;
+      panel.userData.separableShell = true;
+    }
+    for (const angle of [0, PI]) {
+      const pts = prof.map(p => [Math.cos(angle) * p[0] * 1.004, p[1], Math.sin(angle) * p[0] * 1.004]);
+      addTube(g, pts, Math.max(.014, r * .014), R.steel(), 64, 8);
+      const ptsD = prof.map(p => [Math.cos(angle) * p[0] * .992, p[1], Math.sin(angle) * p[0] * .992]);
+      addTube(g, ptsD, Math.max(.008, r * .008), R.dark(), 64, 6);
+      for (let k = 0; k < 5; k++) {
+        const y = -h * .40 + k * h * .20;
+        addBox(g, Math.max(.06, r * .07), Math.max(.05, h * .024), Math.max(.035, r * .04), R.dark(), Math.cos(angle) * r * 1.01, y, Math.sin(angle) * r * 1.01);
+      }
+    }
+    addRing(g, r * 1.004, Math.max(.03, r * .028), -h * .48, R.aluminum());
+    addRing(g, r * 1.004, Math.max(.03, r * .028), h * .47, R.aluminum());
+    addRing(g, r * 1.008, Math.max(.018, r * .016), -h * .40, R.dark());
+    addRing(g, r * 1.008, Math.max(.018, r * .016), h * .39, R.dark());
+    addBoltCircle(g, 0, -h * .46, 0, r * 1.01, 40, Math.max(.012, r * .01), R.steel(), 0, 1, 0);
+    { const a = PI * .92, ca = Math.cos(a), sa = Math.sin(a), seg = [];
+      for (let j = 0; j <= 8; j++) { const y = -h * .42 + j * (h * .82 / 8); seg.push([ca * r * 1.014, y, sa * r * 1.014]); }
+      addTube(g, seg, Math.max(.014, r * .024), R.steel(), 48, 8);
+      for (const y of [-h * .32, -h * .1, h * .12, h * .32]) addBox(g, Math.max(.07, r * .09), Math.max(.03, h * .02), Math.max(.04, r * .05), R.dark(), ca * r * 1.024, y, sa * r * 1.024); }
+    { const a = -.55, ca = Math.cos(a), sa = Math.sin(a), y = h * .08;
+      addBox(g, Math.max(.28, r * .42), Math.max(.18, h * .10), Math.max(.02, r * .03), R.dark(), ca * r * 1.01, y, sa * r * 1.01).rotation.y = PI / 2 - a;
+      addBox(g, Math.max(.22, r * .32), Math.max(.13, h * .07), Math.max(.014, r * .022), R.steel(), ca * r * 1.018, y, sa * r * 1.018).rotation.y = PI / 2 - a; }
+    for (const y of [-h * .30, 0, h * .30]) addRing(g, r * .965, Math.max(.012, r * .012), y, R.dark());
     return;
   }
   const mat = d.id === 'nos' ? RM('nose_red', d.c || '#c84539', .28, .36, paintTexture(d.c || '#c84539')) : RM('fairing_shell_' + d.id, d.c || '#f2f4f7', .30, .42, paintTexture(d.c || '#f2f4f7'));

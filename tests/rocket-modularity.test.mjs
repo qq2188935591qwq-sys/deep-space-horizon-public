@@ -36,14 +36,14 @@ test('legacy tuple saves remain valid and subtree traversal/remapping are stable
  assert.equal(kept.length,2);assert.equal(kept[1].par,0);
 });
 
-test('live v3 rocket catalog contains 165 unique, dimensioned component definitions',()=>{
+test('live v3 rocket catalog contains 166 unique, dimensioned component definitions',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const start=html.indexOf('const D=['),end=html.indexOf('function brushed()',start);
  assert.ok(start>=0&&end>start,'Rocket catalog and interface map must exist');
  const catalogSource=html.slice(start,end)+'\nthis.catalog=DM;';
  const ctx={PI:Math.PI};vm.runInNewContext(catalogSource,ctx);
  const parts=Object.values(ctx.catalog);
- assert.equal(parts.length,165,'Catalog count must match the documented 165 parts');
+ assert.equal(parts.length,166,'Catalog count must match the documented 166 parts');
  const ids=parts.map(p=>p.id);
  assert.equal(new Set(ids).size,ids.length,'Part IDs must be unique');
  for(const p of parts){
@@ -78,7 +78,7 @@ test('all shipped rocket presets use compatible modular interfaces',()=>{
   for(let i=1;i<preset.p.length;i++){
    const row=preset.p[i],id=row[0],rel=row[1],parentIndex=row[2],child=catalog[id],parentRow=preset.p[parentIndex],parent=parentRow&&catalog[parentRow[0]];
    if(!child||!parent){failures.push(preset.n+': missing part/parent '+id);continue}
-   const ok=rel==='u'?RCS.canAxialAttach(child,parent):rel==='d'?RCS.canAxialAttach(parent,child):rel==='p'?RCS.canPayloadFairingAttach(child,parent):RCS.canRadialAttach(child,parent);
+   const ok=rel==='u'?RCS.canAxialAttach(child,parent):rel==='d'?RCS.canAxialAttach(parent,child):rel==='p'?RCS.canPayloadFairingAttach(child,parent):rel==='w'?RCS.canInterstageAttach(child,parent):RCS.canRadialAttach(child,parent);
    if(!ok)failures.push(preset.n+': '+id+' '+rel+' -> '+parent.id);
   }
  }
@@ -217,7 +217,7 @@ test('liquid engine plumes have a wider multi-layer high-energy envelope',()=>{
  const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
  const start=model.indexOf('function makePlume('),end=model.indexOf('function makeGroundEffect',start);
  const plume=model.slice(start,end);
- assert.ok(plume.includes('type===2?18.0:17.0'),'Chemical exhaust length should be increased');
+ assert.ok(plume.includes('type===3?12.5:type===4?20.0:type===1?32.0:type===2?27.0:25.0'),'Chemical/solid/vacuum exhaust lengths should be extended for a dramatic trail');
  assert.ok(plume.includes("'plume-outer',type===3?.48:1.85"),'Outer exhaust envelope must be substantially wider');
  assert.ok(plume.includes("'plume-mid',type===3?.30:1.18"),'Mid flame layer must remain visible');
  assert.ok(plume.includes('scale*4.2'),'Nozzle glow should have a wider luminous envelope');
@@ -270,7 +270,7 @@ test('diameter adapters, PAF payload rings and new KSP-style modules fit through
  assert.equal(RCS.canPayloadFairingAttach(c.f5,c.dcXL2),true,'5 m SFS fairing must wrap a multi-part lander root');
  assert.equal(RCS.canPayloadFairingAttach(c.fM,c.dcXL2),false,'Small fairing must not wrap a 1.9 m lander root');
 });
-test('all 24 new parts plus the SFS 5 m fairing are wired through catalog metadata, VAB tabs, descriptions and the preview gallery',()=>{
+test('all 24 new parts plus the two SFS fairings are wired through catalog metadata, VAB tabs, descriptions and the preview gallery',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
  const gallery=fs.readFileSync(new URL('../preview/parts.html',import.meta.url),'utf8');
@@ -287,8 +287,8 @@ test('all 24 new parts plus the SFS 5 m fairing are wired through catalog metada
  assert.ok(de>di,'DESC object must exist');
  const descCtx={exports:null};vm.runInNewContext(html.slice(di,de)+';this.out=DESC;',descCtx);
  const DESC=descCtx.out;
- const newIds=['adS','adM','adL','adXL','espa','truss','dockActive','dockPassive','pafS','pafM','pafL','rtg','battery','magBoom','specCam','drillArm','airlock','beamHab','airbag','inflatableDecel','sepMotor','ullageMotor','coldGas','star48','f5'];
- assert.equal(newIds.length,25);
+ const newIds=['adS','adM','adL','adXL','espa','truss','dockActive','dockPassive','pafS','pafM','pafL','rtg','battery','magBoom','specCam','drillArm','airlock','beamHab','airbag','inflatableDecel','sepMotor','ullageMotor','coldGas','star48','f5','isF'];
+ assert.equal(newIds.length,26);
  for(const id of newIds){
   const d=c[id];
   assert.ok(d,'Missing catalog entry for '+id);
@@ -330,5 +330,22 @@ test('SFS 5 m fairing wraps multi-part payload stacks and the stock rover preset
  const small={id:'fM',k:'nos',r:.9,h:3.2};
  assert.equal(fit(small,parts,4).ok,false,'Small fairing must not enclose the whole lander stack');
  assert.ok(html.includes("['f5','p',5]"),'Stock rover preset must mount the SFS fairing on the lander stack');
+ assert.ok(html.includes("['isF','w',6]"),'Stock rover preset must mount the interstage shroud over the F9 engine bay');
  assert.ok(html.includes("function fairingRoots(")&&html.includes("isFairingId(d.id)"),'VAB fairing candidates must use the multi-part envelope');
+});
+
+
+test('free placement and interstage shroud relations validate in the component contract',()=>{
+ const isF={id:'isF',k:'nos',n:'b',r:1.86,h:4.4};
+ const f9T2={id:'f9T2',k:'tk',n:'tb',r:1.83,h:12.4};
+ assert.equal(RCS.canInterstageAttach(isF,f9T2),true);
+ assert.equal(RCS.canInterstageAttach({...isF,id:'f5'},f9T2),false);
+ const cat={...catalog,f9T2,isF,f5:{id:'f5',k:'nos',n:'b',r:2.5,h:11.8},mvac:{id:'mvac',k:'en',n:'tb',r:1.1,h:2.8,topR:1.83,bottomR:1.83},dcF:{id:'dcF',k:'dc',n:'tb',r:1.83,h:1.2,topR:1.83,bottomR:1.83}};
+ const nodes=[{id:'f9T2',x:0,y:10,z:0,th:0,par:-1,rel:''},{id:'mvac',x:0,y:0,z:0,th:0,par:0,rel:'d'},{id:'dcF',x:0,y:-3,z:0,th:0,par:1,rel:'d'},{id:'isF',x:0,y:7.8,z:0,th:0,par:0,rel:'w'}];
+ assert.equal(RCS.validateAssembly(nodes,cat).ok,true,'Interstage shroud relation must validate');
+ const freeNodes=[{id:'tank',x:0,y:2,z:0,th:0,par:-1,rel:''},{id:'pod',x:2,y:4,z:1,th:0,par:0,rel:'f'}];
+ assert.equal(RCS.validateAssembly(freeNodes,catalog).ok,true,'Free placement relation must validate');
+ const freeFair=[{id:'tank',x:0,y:2,z:0,th:0,par:-1,rel:''},{id:'f5',x:2,y:4,z:1,th:0,par:0,rel:'f'}];
+ assert.equal(RCS.validateAssembly(freeFair,cat).reason,'incompatible-interface','Fairings must not be free-placed without an enclosure');
+ assert.equal(RCS.validateAssembly([{...freeNodes[0]},{...freeNodes[1],rel:'x'}],catalog).reason,'relation');
 });

@@ -67,7 +67,7 @@ function fatal(msg){const d=document.createElement('div');d.className='fatal';d.
 if(!T||!RM||!RM.buildPart){fatal('模型加载失败：需要 three.min.js 和 rocket-model-v3.js');return}
 const GROUPS = [
   {label:'结构连接', ids:['adS','adM','adL','adXL','espa','truss','dockActive','dockPassive']},
-  {label:'载荷分离', ids:['pafS','pafM','pafL','f5']},
+  {label:'载荷分离', ids:['pafS','pafM','pafL','f5','isF']},
   {label:'电源', ids:['rtg','battery']},
   {label:'科学载荷', ids:['magBoom','specCam','drillArm']},
   {label:'空间站舱段', ids:['airlock','beamHab']},

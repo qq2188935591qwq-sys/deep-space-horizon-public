@@ -1719,7 +1719,7 @@ test('modular rover wheel parts and 月火巡视登陆车（载车） preset int
   vm.runInNewContext(`const PI=Math.PI,G0=9.81;${mainScript.slice(dStart, dEnd)}\n${mainScript.slice(preStart, preEnd)}\nthis.exports={D,DM,PRE};`, ctx);
   const { D, DM, PRE } = ctx.exports;
 
-  assert.equal(D.length, 165, 'Part catalog should include 165 parts (140 + 24 KSP/SFS-style additions + SFS 5 m fairing)');
+  assert.equal(D.length, 166, 'Part catalog should include 166 parts (140 + 24 KSP/SFS-style additions + 5 m payload fairing + 3.7 m interstage shroud)');
   for (const wid of ['rvWheel', 'rvBogie', 'rvWheelL']) {
     assert.ok(DM[wid], `Missing wheel part ${wid}`);
     assert.equal(DM[wid].k, 'whl');
@@ -1730,6 +1730,8 @@ test('modular rover wheel parts and 月火巡视登陆车（载车） preset int
   assert.ok(rvPreset, 'Missing 月火巡视登陆车 preset');
   assert.ok(rvPreset.p.some((t) => t[0] === 'roverPod'), 'Preset must mount modular roverPod');
   assert.ok(rvPreset.p.some((t) => t[0] === 'rvBogie'), 'Preset must mount modular rvBogie wheels');
+  assert.ok(rvPreset.p.some((t) => t[0] === 'f5'), 'Preset must mount the SFS 5 m payload fairing');
+  assert.ok(rvPreset.p.some((t) => t[0] === 'isF'), 'Preset must mount the 3.7 m interstage shroud over the F9 engine bay');
 });
 
 test('extractCraftRoverMetrics identifies direct-drive rovers and decoupler-mounted rover subassemblies', () => {
@@ -2494,4 +2496,55 @@ test('3-layer plume shock diamonds, CORS sprite fallbacks, GPU swaying pad grass
   ]) {
     assert.ok(html.includes(sym), `Missing padG grass / beacon / sky symbol: ${sym}`);
   }
+});
+
+test('separated debris collides with the rocket, other debris, and bounces on moderate terrain impacts', () => {
+  const { defs } = loadNamedFromMain(['debrisClosestOnSeg', 'debrisRocketHit', 'debrisPairHit', 'stepDebrisBody', 'rkStep']);
+  const PI = Math.PI;
+  const len = (a) => Math.hypot(a[0], a[1], a[2]);
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const nr = (a) => mul(a, 1 / (len(a) || 1));
+  const ctx = { PI, len, sub, mul, dot, nr, Math, exports: null };
+  vm.runInNewContext(`${defs}\nthis.exports = { debrisRocketHit, debrisPairHit, stepDebrisBody };`, ctx);
+  const { debrisRocketHit, debrisPairHit, stepDebrisBody } = ctx.exports;
+
+  const st = { r: [100, 0, 0], v: [10, 0, 0], bot: 10, top: 10, rmax: 2, m: 50000 };
+  const d = { r: [102.5, 2.5, 0], v: [8, -8, 0], m: 500, rad: .8, t: 1, gnd: 0, _rc: 0 };
+  const hit = debrisRocketHit(d, st, [1, 0, 0], [0, 1, 0], 1 / 60);
+  assert.equal(hit.hit, true, 'Debris must collide with the rocket capsule');
+  assert.ok(hit.impact > 5, 'Relative closing speed must feed the impact');
+  assert.ok(d.v[1] > -8, 'Debris must bounce off the rocket hull');
+  assert.ok(st.v[1] < 0, 'Rocket must receive a small recoil');
+  assert.ok(d._rc > 0, 'Rocket collision sets a cooldown');
+
+  const a = { r: [0, 0, 0], v: [5, 0, 0], m: 100, rad: 1, t: 1, gnd: 0, _rc: 0 };
+  const b = { r: [1.2, 0, 0], v: [-5, 0, 0], m: 100, rad: 1, t: 1, gnd: 0, _rc: 0 };
+  const ph = debrisPairHit(a, b);
+  assert.equal(ph.hit, true, 'Overlapping debris bodies must collide with each other');
+  assert.ok(a.v[0] < 5 && b.v[0] > -5, 'Pair collision must exchange impulse');
+  assert.ok(Math.abs(b.r[0] - a.r[0]) >= 1.99, 'Pairs must be separated out of penetration');
+
+  const bd = { R: 6.371e5, mu: 3.986e12, rot: 86164, gas: false };
+  const slow = { r: [6.371e5 + .55, 0, 0], v: [-5, 0, 0], m: 300, rad: .8, gnd: 0, t: 0, _bounces: 0 };
+  const br = stepDebrisBody(slow, bd, .05, () => 1.2);
+  assert.equal(br.hit, true);
+  assert.equal(br.bounce, true, 'Moderate ground impacts must bounce rather than teleport to rest');
+  assert.equal(slow.gnd, 0);
+  assert.ok(slow.v[0] > -5, 'Bounce must reverse part of the radial impact velocity');
+});
+
+test('KSP-style free VAB placement, longer exhaust trail and debris collision wiring are present', () => {
+  for (const sym of [
+    'function selectVabAt', 'function pickVabIndex', 'function vabFreePointFor', 'function beginVabMove',
+    'function rotateSubtreeBy', 'function toggleVabMove', "rel:'f'", '空白处松手 = 自由放置', '拖动所选组件（含子级）',
+    'XTRL+=dt', 'kTrail=Math.min(.62,82/Math.max(1,vlen))', 'debrisRocketHit(d,S,dbNose,up,dbDt)',
+    'debrisPairHit(a,b)', 'd._rc=Math.max(0,(d._rc||0)-dbDt)'
+  ]) {
+    assert.ok(html.includes(sym), 'Missing KSP/VAB/free-trail/debris symbol: ' + sym);
+  }
+  const model = fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js', import.meta.url), 'utf8');
+  assert.ok(model.includes('type===2?27.0:25.0'), 'Main engine plume must be lengthened for a dramatic exhaust');
+  assert.ok(model.includes("d.id === 'isF'"), 'Interstage shroud model must exist');
 });
