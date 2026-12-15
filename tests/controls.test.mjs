@@ -2588,7 +2588,24 @@ test('fairing now provides real drag reduction, aero shielding and early-jettiso
   assert.ok(html.includes('S._fairDesign=S._hasFair?1:0') && html.includes('S._fairDmg'), 'Launch must remember the fairing design and damage state');
   assert.ok(html.includes('function XfairStress(dt)') && html.includes('XfairStress(dt);'), 'Per-frame fairing protection/exposure stress must run');
   assert.ok(html.includes('q>12000&&alt<50000'), 'Early jettison must only hurt in high dynamic pressure below 50 km');
-  assert.ok(html.includes("['lg','sp','pc','rc','sci','pw','whl','rw','sci']"), 'Exposed external payload parts must be at risk');
+  assert.ok(html.includes("['lg','sp','pc','rc','sci','pw','whl','rw']"), 'Exposed external payload parts must be at risk');
   assert.ok(html.includes('if(p.d.k!==\'hs\'&&Xenc(p))e*=.10'), 'Enclosed payload parts must be shielded from aero heating');
   assert.ok(html.includes("Xjet();return") && html.includes('_fAlt=_sbd&&_sbd.atm?Math.min(70000,_sbd.atm[2]*.7):2500'), 'Safe fairing jettison remains available above 70 km/vacuum');
+});
+
+test('rocket damage 2.0 wires part integrity, charring, persistent fire, shockwave, secondaries and damage HUD', () => {
+  for (const sym of [
+    'function applyPartDamage', 'function updateDmgVisual', 'function ensureDmgVisual', 'function Xtear',
+    'function XshockAt', 'function XfireAt', 'function XblastAt', 'function XdmgFX', 'function updateDmgHud',
+    'XSHOCK', 'XFIRE', 'XSEC', 'S.camShake', 'dmgHud', '部件受损', '载荷罩：',
+    'applyPartDamage(p,.2+.42*sev,\'impact\')', "applyPartDamage(p,1,'fairing')",
+    'XSEC.push', 'XfireAt(gp,1.8,7.5)', 'XshockAt(gp,2.2)',
+    'const d=cl(p.dmg||0,0,1)', 'm.userData._dmgBase', 'p.dmg=nd;try{updateDmgVisual(p)}'
+  ]) {
+    assert.ok(html.includes(sym), 'Missing damage-2.0 symbol: ' + sym);
+  }
+  assert.ok(html.includes('XdmgFX(dt,up);'), 'Damage FX must be called each flight frame');
+  assert.ok(html.includes('+(S.camShake||0);'), 'Explosion camera shake must feed the flight camera');
+  assert.ok(html.includes('sev}}') && html.includes("outcome:'partial',breakIds:crushable.slice(0,need).map(q=>q.i),survive:true,damageCount:need,sev"), 'Hard landing severity must drive survivor damage');
+  assert.ok(html.includes('Xboom') && html.includes('XSEC.push({t:.32,pos:gp,power:1.15}'), 'Crash must queue secondary explosions');
 });
