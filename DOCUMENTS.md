@@ -232,7 +232,7 @@ npm run build
 - **简洁/专家两套界面**：默认简洁（`body:not(.ui-expert)` 隐藏 VAB 右栏除撤销/更多外按钮、VAB 发射地区、飞行顶栏除地图/返回/更多/上下文外图标）；「界面：专家」恢复完整工具栏并在更多里显示高级项；偏好存 `localStorage['dsh.ui']`。
 - **音乐默认自动**：`#bgm/#vbgm` 换曲不再常驻；更多 → 音乐提供「音乐：自动 / 下一首（手动）/ 静音」与当前状态行；`XBGM.isManual()` 判断，手动后可在面板回自动；返回主菜单也自动复位为自动；启动默认 `man=null`。
 - **其它收纳与修正**：主菜单只留开始任务/星球预览/更多，成就/画质/退出进更多；近地点为负显示「—（亚轨道）」；双指缩放不再触发飞行视角误提示；VAB 存档按钮加 `id=vsave`；飞行更多面板含沉浸模式（隐藏全部 HUD，右上退出）。
-- **4K 地表素材（离线打包）**：Poly Haven CC0 的 8 套材质 × diff/nor/rough 下载并转 WebP q90，存入 `assets/textures/`（92 MB，23 张 4096² + 1 张 2048² 法线）；`loadPBR` 改为本地优先（`.webp` → `.jpg` → CDN 2K 兜底），本地读取不再先 HEAD（兼容 WebView 资产）；`imgDimsFromBuffer` 已支持 WebP 尺寸，按画质预算降到 2K/512。
+- **4K 地表素材（离线打包）**：Poly Haven CC0 的 8 套材质 × diff/nor/rough 下载并转 WebP q90，存入 `assets/textures/`（92 MB，24 张 4096²）；`loadPBR` 改为本地优先（`.webp` → `.jpg` → CDN 2K 兜底），本地读取不再先 HEAD（兼容 WebView 资产）；`imgDimsFromBuffer` 已支持 WebP 尺寸，按画质预算降到 2K/512。
 - **地面细节**：法线强度 1.38、环境反射 0.9；地形网格加密（桌面 112×144、手机 84×110）；岩石实例 560/980、露头 96/200、草丛/灌木与接触阴影约 +25%；4K 贴图让近景颗粒、车辙/阴影层次更清晰。
 - **丁达尔 / 伪光追**：`computePostConfig` 增加 `god`（高/极致且非低性能档）；合成着色器 12 次径向光柱采样 `uGod/uSunPos/uGodCol`，由 `godRayArgs()` 按太阳屏幕位置、仰角、海拔与朝向计算强度（仅大气内；真空为 0）；SSR 步数 3→6、混合加强；SSAO/bloom 保留。真实硬件光追 WebGL r128 不支持，当前为屏幕空间伪光追（SSR+SSAO+光柱）+ 解析光照/阴影；后续若要真 RT 需迁 WebGPU。
 - **实机验收**：`preview/gfx/ui-more.jpg`（VAB 更多抽屉）、`preview/gfx/ui-flight-clean.jpg`（简洁飞行 HUD + 更多按钮 + 亚轨道显示）；无 JS 报错。
