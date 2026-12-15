@@ -986,8 +986,8 @@ const D=[
 {id:'fM',nm:'整流罩 M',k:'nos',r:.9,h:3.2,m:160,c:'#f2f2f2',n:'b'},
 {id:'fL',nm:'整流罩 L',k:'nos',r:1.25,h:5,m:280,c:'#f2f2f2',n:'b'},
 {id:'fX',nm:'巨型整流罩 XL',k:'nos',r:1.9,h:6.5,m:540,c:'#eef0f4',n:'b'},
-{id:'f5',nm:'SFS 载荷整流罩 5 m',k:'nos',r:2.5,h:11.8,m:950,c:'#f2f4f8',n:'b'},
-{id:'isF',nm:'级间整流罩 3.7 m（SFS）',k:'nos',r:1.86,h:4.4,m:520,c:'#2b3038',n:'b'},
+{id:'f5',nm:'F9 载荷整流罩 5.2 m（SFS）',k:'nos',r:2.6,h:13.1,m:1900,c:'#f2f4f8',n:'b'},
+{id:'isF',nm:'F9 级间罩 3.7 m（SFS）',k:'nos',r:1.86,h:4.7,m:520,c:'#2b3038',n:'b'},
 {id:'lm',nm:'登陆舱',k:'pod',r:1,h:1.8,m:1650,c:'#d9c27a',n:'tb'},
 {id:'nsC',nm:'新谢泼德 乘员舱',k:'pod',r:1.3,h:2.6,m:3200,c:'#f2f2f2',n:'tb',hid:1,fx:1},{id:'nsT',nm:'新谢泼德 箱体',k:'tk',r:1.88,h:15,m:9500,f:42000,c:'#f2f2f2',n:'tb',hid:1,fx:1},{id:'be3',nm:'BE-3',k:'en',r:1,h:2,m:1000,e:[8.5e5,380,455],c:'#4a4f58',n:'tb',hid:1,fx:1}];
 const RP=(id,nm,k,r,h,m,f,e,c,n,x)=>Object.assign({id,nm,k,r,h,m,f,e,c,n,hid:1,fx:1},x||{});
@@ -1842,22 +1842,24 @@ function fairingRoots(d){
 }
 function shroudStackFit(shroud,parts,parentIndex){
   if(!shroud||!Array.isArray(parts)||!(parentIndex>=0)||parentIndex>=parts.length)return null;
-  const p=parts[parentIndex];if(!p||!p.d||isFairingId(p.d.id)||isShroudId(p.d.id)||!RCS.canInterstageAttach(shroud,p.d))return null;
-  const parentBottom=p.y-p.d.h/2,kids=[];let cur=parentIndex,nextTankTop=null;
-  for(let step=0;step<6;step++){
-    const below=parts.find(q=>q&&q.par===cur&&q.rel==='d');if(!below)break;
-    if(below.d.k==='tk'){nextTankTop=below.y+below.d.h/2;break}
-    if(isFairingId(below.d.id)||isShroudId(below.d.id))break;
-    kids.push(below);cur=parts.indexOf(below);
+  const p=parts[parentIndex];if(!p||!p.d||!p.d.n.includes('t')||isFairingId(p.d.id)||isShroudId(p.d.id)||!RCS.canInterstageAttach(shroud,p.d))return null;
+  // F9-style: the interstage belongs to the booster, sits on its top node and wraps UP around the engine bay until the next tank.
+  const parentTop=p.y+p.d.h/2,kids=[];let cur=parentIndex,nextTankBottom=null;
+  for(let step=0;step<8;step++){
+    const upIdx=parts[cur]&&parts[cur].par;if(upIdx==null||upIdx<0)break;
+    const up=parts[upIdx];if(!up||!up.d)break;
+    if(up.rel==='r'||isFairingId(up.d.id)||isShroudId(up.d.id))break;
+    if(up.d.k==='tk'){nextTankBottom=up.y-up.d.h/2;break}
+    kids.push(up);cur=upIdx;
   }
   if(!kids.length)return null;
   const hasEng=kids.some(k=>k.d.k==='en'),hasDc=kids.some(k=>k.d.k==='dc');
   if(!hasEng)return null;
-  let maxR=0,minBottom=1e9;
-  kids.forEach(k=>{maxR=Math.max(maxR,Math.hypot(k.x||0,k.z||0)+k.d.r);minBottom=Math.min(minBottom,k.y-k.d.h/2)});
-  const span=parentBottom-minBottom;
-  const ok=shroud.r*1.02>=maxR&&shroud.h+0.6>=span&&(nextTankTop==null||parentBottom-shroud.h<=nextTankTop+0.8);
-  return{ok,bottom:parentBottom,minBottom,span,maxR,parentIndex,hasEng,hasDc,nextTankTop};
+  let maxR=0,minBottom=1e9,kidTop=-1e9;
+  kids.forEach(k=>{maxR=Math.max(maxR,Math.hypot(k.x||0,k.z||0)+k.d.r);minBottom=Math.min(minBottom,k.y-k.d.h/2);kidTop=Math.max(kidTop,k.y+k.d.h/2)});
+  const span=kidTop-parentTop;
+  const ok=shroud.r*1.02>=maxR&&shroud.h+0.15>=span&&(nextTankBottom==null||parentTop+shroud.h<=nextTankBottom+0.85);
+  return{ok,bottom:parentTop,parentTop,span,maxR,minBottom,parentIndex,hasEng,hasDc,nextTankBottom};
 }
 function shroudRoots(d){
   if(!A||!A.length||!isShroudId(d.id))return [];
@@ -1867,7 +1869,7 @@ function shroudRoots(d){
 }
 function cands(d,P,screen){const out=[],push=c=>{if(screen)projectAttach(c);out.push(c)};A.forEach((a,i)=>{
 if(isFairingId(d.id)){for(const fc of fairingRoots(d))if(!occ(fc.i,'p'))push({x:fc.a.x,y:fc.fit.minY+d.h/2,z:fc.a.z,par:fc.i,rel:'p',th:0});}
-else if(isShroudId(d.id)){for(const sc of shroudRoots(d))if(!occ(sc.i,'w'))push({x:sc.a.x,y:sc.fit.bottom-d.h/2,z:sc.a.z,par:sc.i,rel:'w',th:0});}
+else if(isShroudId(d.id)){for(const sc of shroudRoots(d))if(!occ(sc.i,'w'))push({x:sc.a.x,y:sc.fit.bottom+d.h/2,z:sc.a.z,par:sc.i,rel:'w',th:0});}
 if(!isFairingId(d.id)&&!isShroudId(d.id)&&d.n.includes('b')&&d.k!=='en'&&d.k!=='sb'&&a.d.n.includes('t')&&axialFit(d,a.d)&&!occ(i,'u'))push({x:a.x,y:a.y+a.d.h/2+d.h/2,z:a.z,par:i,rel:'u',th:0});
 if(d.n.includes('t')&&a.d.n.includes('b')&&axialFit(a.d,d)&&!occ(i,'d'))push({x:a.x,y:a.y-a.d.h/2-d.h/2,z:a.z,par:i,rel:'d',th:0});
 if(d.n==='r'&&radialCompatible(d,a.d)){const rd=a.d.k==='rd',hp=screen?ptrAtHeight(screen.x,screen.y,a.y):null,dx=hp?hp.x-a.x:P.x-a.x,dz=hp?hp.z-a.z:P.z-a.z,ra=rd?a.th:Math.atan2(dz,dx),ex=a.d.mountR||a.d.r,lo=a.y-a.d.h/2,hi=a.y+a.d.h/2;let y=cl(P.y,lo,hi);const sn=d.k==='whl'?[a.y-a.d.h*.20,a.y,lo+d.h/2,hi-d.h/2].find(v=>Math.abs(v-y)<.45):[a.y,lo+d.h/2,hi-d.h/2].find(v=>Math.abs(v-y)<.45);y=sn!==undefined?sn:Math.round(y*4)/4;
@@ -1880,7 +1882,7 @@ else addP(d,c.x,c.y,c.z,0,c.par,c.rel);
 fit();click();navigator.vibrate&&navigator.vibrate(12);stats2();if(typeof TUT!=='undefined'){TUT.ev.pickedPart=true;if(typeof syncTutorial==='function')syncTutorial()}}
 function autoAttach(d){clearVabSelection();if(!A.length)return commit(d,{par:-1,rel:'',x:0,y:d.h/2,z:0,th:0});let P;
 if(isFairingId(d.id)){const roots=fairingRoots(d);if(roots.length){const fc=roots.reduce((b,o)=>o.fit.height>b.fit.height?o:b);P={x:fc.a.x,y:fc.fit.minY+d.h/2,z:fc.a.z}}else{const u=A.reduce((m,a)=>a.y+a.d.h/2>m.y+m.d.h/2?a:m,A[0]);P={x:u.x,y:u.y+u.d.h/2+d.h/2}}}
-else if(isShroudId(d.id)){const roots=shroudRoots(d);if(roots.length){const sc=roots[0];P={x:sc.a.x,y:sc.fit.bottom-d.h/2,z:sc.a.z}}else{const u=A.reduce((m,a)=>a.y+a.d.h/2>m.y+m.d.h/2?a:m,A[0]);P={x:u.x,y:u.y+u.d.h/2+d.h/2}}}
+else if(isShroudId(d.id)){const roots=shroudRoots(d);if(roots.length){const sc=roots[0];P={x:sc.a.x,y:sc.fit.bottom+d.h/2,z:sc.a.z}}else{const u=A.reduce((m,a)=>a.y+a.d.h/2>m.y+m.d.h/2?a:m,A[0]);P={x:u.x,y:u.y+u.d.h/2+d.h/2}}}
 else if(d.n==='r'){const pods=A.filter(a=>a.d.k==='pod'),tanks=A.filter(a=>a.d.k==='tk'||(a.d.k==='sb'&&a.d.n==='tb')).sort((x,y)=>y.d.h-x.d.h),preferPod=d.k==='whl'||d.k==='pc'||d.k==='lg'||d.k==='rc',coupler=(d.k==='sb'||(d.k==='tk'&&d.n==='r'))?A.find(a=>a.d.k==='rd'):null,pref=d.k==='whl'?(A.find(a=>a.d.id==='roverPod')||pods[0]||tanks[0]):preferPod?(pods[0]||tanks[0]):(coupler||tanks[0]),t=pref||A[0];P={x:t.x+9,y:d.k==='whl'?t.y-t.d.h*.20:t.y}}
 else if(d.n.includes('t')){const l=A.reduce((m,a)=>a.y-a.d.h/2<m.y-m.d.h/2?a:m,A[0]);P={x:l.x,y:l.y-l.d.h/2-d.h/2}}
 else{const u=A.reduce((m,a)=>a.y+a.d.h/2>m.y+m.d.h/2?a:m,A[0]);P={x:u.x,y:u.y+u.d.h/2+d.h/2}}
@@ -1899,7 +1901,7 @@ const PRE=[
 {n:'SLS 阿尔忒弥斯重型运载',d:'深冷液氢橙箱 + 五段式重型固推 + RS-25 / 猛禽簇 · 地月重型任务',p:[['crewDrag'],['pcM','u',0],['hS','d',0],['tkHex','d',2],['eV','d',3],['dcQuad','d',4],['tkCryoL','d',5],['eRS25','d',6],['dcXL2','d',7],['tkCryoXL','d',8],['tkCryoXL','d',9],['eRaptor','d',10],['gridFin','r',9,.785,4,3.2],['sbFive','r',9,0,2]]},
 {n:'VASIMR 深空磁等离子快船',d:'2100s 超高比冲磁等离子推 + 望远镜观测舱 + 双展巨型太阳翼',p:[['telescope'],['sasBox','d',0],['tkXenon','d',1],['tkHex','d',2],['eVasimr','d',3],['dcQuad','d',4],['tkCryoL','d',5],['eRS25','d',6],['dcXL2','d',7],['tkCryoXL','d',8],['eX','d',9],['dishDeep','r',1,0,1,0],['spMega','r',3,0,2,0],['radPanel','r',3,1.5708,2,0],['sbFive','r',9,0,2]]},
 {n:'空间站离心居住港',d:'人工重力离心居住环 + 对接节点舱 + 四联核热推簇 · 深空长期驻留',p:[['dockNode'],['nosOrb','u',0],['cargoBay','d',0],['habRing','d',2],['rwX','d',3],['tkCryoXL','d',4],['eNucQuad','d',5],['dcXL2','d',6],['tkCryoXL','d',7],['eRaptor','d',8],['spMega','r',2,0,4,0],['radPanel','r',5,0,2,0],['sbFive','r',8,0,2]]},
-{n:'月火巡视登陆车（载车）',d:'模块化六轮登陆车 + 分离环 + 隔热降落着陆级 + SFS 5 m 载荷整流罩 + 3.7 m 级间罩（罩住 F9 二级/梅林真空级间；入轨/分级后成对抛离）',p:[['roverPod'],['dc','d',0],['hM','d',1],['tM','d',2],['eD','d',3],['dcXL2','d',4],['f9T2','d',5],['mvac','d',6],['dcF','d',7],['f9T1','d',8],['m9','d',9],['rvBogie','r',0,0,2,-.26],['sp','r',0,0,2,.12],['pcR','r',3,.785,2,.35],['lgL','r',3,.785,4,-1.22],['f5','p',5],['isF','w',6]]}];
+{n:'月火巡视登陆车（载车）',d:'模块化六轮登陆车 + 分离环 + 隔热降落着陆级 + F9 式 5.2 m 载荷罩 + 3.7 m 级间罩（级间罩随一级分离；入轨后抛载荷罩）',p:[['roverPod'],['dc','d',0],['hM','d',1],['tM','d',2],['eD','d',3],['dcXL2','d',4],['f9T2','d',5],['mvac','d',6],['dcF','d',7],['f9T1','d',8],['m9','d',9],['rvBogie','r',0,0,2,-.26],['sp','r',0,0,2,.12],['pcR','r',3,.785,2,.35],['lgL','r',3,.785,4,-1.22],['f5','p',5],['isF','w',9]]}];
 function preset(sp){hist.push(snap());clearVabSelection();A.forEach(a=>VG.remove(a.g));A=[];
 for(const t of sp){const id=t[0],rel=t[1],pi=t[2],th0=t[3]||0,n=t[4]||1,dy=t[5]||0,d=DM[id];
 if(!d){console.warn('Unknown preset part',id);continue}
@@ -1908,7 +1910,7 @@ const a=A[pi];if(!a){console.warn('Invalid preset parent',id,pi);continue}
 if(rel==='u'){if(!d.n.includes('b')||!a.d.n.includes('t')||!axialFit(d,a.d)){console.warn('Preset top interface mismatch',id,a.d.id);continue}addP(d,a.x,a.y+a.d.h/2+d.h/2,a.z,0,pi,'u')}
 else if(rel==='d'){if(!d.n.includes('t')||!a.d.n.includes('b')||!axialFit(a.d,d)){console.warn('Preset bottom interface mismatch',id,a.d.id);continue}addP(d,a.x,a.y-a.d.h/2-d.h/2,a.z,0,pi,'d')}
 else if(rel==='p'){const env=fairingStackFit(d,A,pi);if(!env||!env.ok||!RCS.canPayloadFairingAttach(d,a.d)){console.warn('Preset fairing enclosure mismatch',id,a.d.id);continue}addP(d,a.x,env.minY+d.h/2,a.z,0,pi,'p')}
-else if(rel==='w'){const fit=shroudStackFit(d,A,pi);if(!fit||!fit.ok||!RCS.canInterstageAttach(d,a.d)){console.warn('Preset interstage shroud mismatch',id,a.d.id);continue}addP(d,a.x,fit.bottom-d.h/2,a.z,0,pi,'w')}
+else if(rel==='w'){const fit=shroudStackFit(d,A,pi);if(!fit||!fit.ok||!RCS.canInterstageAttach(d,a.d)){console.warn('Preset interstage shroud mismatch',id,a.d.id);continue}addP(d,a.x,fit.bottom+d.h/2,a.z,0,pi,'w')}
 else for(let k=0;k<n;k++){const th=th0+k*2*PI/n,ex=a.d.mountR||a.d.r,c=Math.cos(th),sn=Math.sin(th),y=a.y+dy;if(!radialCompatible(d,a.d)){console.warn('Preset radial interface mismatch',id,a.d.id);continue}
 if(d.k==='sb'&&d.n==='r'){const by=a.y-a.d.h/2+d.h/2,rd=DM.rd,rdR=rd&&(rd.mountR||rd.r),boosterR=d.mountR||d.r;if(!rd||!radialCompatible(rd,a.d))continue;addP(rd,a.x+c*(ex+rdR),by,a.z+sn*(ex+rdR),th,pi,'r');addP(d,a.x+c*(ex+2*rdR+boosterR),by,a.z+sn*(ex+2*rdR+boosterR),th,A.length-1,'r')}
 else addP(d,a.x+c*(ex+(d.mountR||d.r)),y,a.z+sn*(ex+(d.mountR||d.r)),th,pi,'r')}}
@@ -1927,7 +1929,7 @@ const freeC=(!snapC&&A.length)?vabFreePointFor(d,dm.x,dm.y-70):null;if(drag)drag
 const tgt=snapC?_v0.set(snapC.x,snapC.y,snapC.z):(freeC?_v0.set(freeC.x,freeC.y,freeC.z):P);
 ghost.position.lerp(tgt,1-Math.exp(-(snapC?48:120)*h));ghost.rotation.y=snapC&&snapC.rel==='r'?-snapC.th:0;
 ghost.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(snapC?0x0b7a38:freeC?0x1e7fd0:0x555555)});
-dots.forEach(x=>x.visible=false);let n=0;for(const c of cs){if(!A.length||n>=10)break;if(Math.hypot(c._sx-sc.x,c._sy-sc.y)>260)continue;const m=dots[n++],q=c.rel==='u'?[c.x,c.y-d.h/2,c.z]:c.rel==='d'?[c.x,c.y+d.h/2,c.z]:[c.x-Math.cos(c.th)*d.r,c.y,c.z-Math.sin(c.th)*d.r];m.position.set(q[0],q[1],q[2]);m.scale.setScalar(snapC===c?1.9:1);m.visible=true}}
+dots.forEach(x=>x.visible=false);let n=0;for(const c of cs){if(!A.length||n>=10)break;if(Math.hypot(c._sx-sc.x,c._sy-sc.y)>260)continue;const m=dots[n++],q=(c.rel==='u'||c.rel==='w')?[c.x,c.y-d.h/2,c.z]:c.rel==='d'?[c.x,c.y+d.h/2,c.z]:[c.x-Math.cos(c.th)*d.r,c.y,c.z-Math.sin(c.th)*d.r];m.position.set(q[0],q[1],q[2]);m.scale.setScalar(snapC===c?1.9:1);m.visible=true}}
 updateVabIndicators();
 }
 /* ===== 飞行状态 ===== */
@@ -2485,7 +2487,30 @@ function computeLandingSeed(b,opts){
   if(nonce){h^=nonce;h=Math.imul(h,16777619)}
   return((h>>>0)%999983)+1;
 }
-function pickSurfaceSite(b,uDir,siteIdx){if(!b)return null;const list=REAL_SITES[b.n];if(!list||!list.length)return null;if(siteIdx!=null&&list[siteIdx])return list[siteIdx];if(!uDir)return list[0];const [la,lo]=latLonFromDir(uDir);let best=list[0],bd=1e9;for(const s of list){const dLa=(la-s.lat)*Math.PI/180,dLo=((lo-s.lon+540)%360-180)*Math.PI/180,av=Math.cos((la+s.lat)*Math.PI/360),d=dLa*dLa+(dLo*av)*(dLo*av);if(d<bd){bd=d;best=s}}return best}
+function makeAutoSite(b,lat,lon){
+  const ty=(b&&b.ty)||'rock',dem=b?samplePlanetDEM(b,lat,lon):null,rgb=dem&&dem.rgb?dem.rgb:null;
+  let base=ty==='moon'?[.52,.52,.54]:ty==='mars'?[.66,.38,.24]:ty==='ice'?[.78,.84,.90]:ty==='titan'?[.66,.46,.26]:ty==='venus'?[.78,.66,.40]:ty==='earth'?[.48,.54,.36]:[.56,.52,.48];
+  if(rgb){base=[cl(rgb[0],.08,1),cl(rgb[1],.08,1),cl(rgb[2],.08,1)];const lum=base[0]*.30+base[1]*.59+base[2]*.11;if(lum<.13)base=base.map(v=>cl(v+.10,.10,1))}
+  const hi=base.map(v=>cl(v*1.26+.06,.14,1)),lo=base.map(v=>cl(v*.62,.06,1));
+  const ampBase=ty==='mars'?135:ty==='ice'?58:ty==='titan'?72:ty==='venus'?95:ty==='earth'?120:(ty==='moon'||ty==='rock')?96:80;
+  const amp=cl(ampBase+(dem&&Number.isFinite(dem.bump)?(dem.bump-.5)*ampBase*.5:0),40,240);
+  const sci=(ty==='moon'||ty==='rock')?'原位撞击角砾岩与风化月壤（按 NASA 贴图自动采样）':ty==='mars'?'玄武质风成砂、赤铁矿尘与局地沉积岩（自动采样）':ty==='ice'?'水冰壳、裂隙霜冻与冰屑沉积（自动采样）':ty==='titan'?'有机沙丘与甲烷冰屑（自动采样）':ty==='venus'?'玄武岩高原与风蚀表土（自动采样）':'原位表土与岩石碎屑（自动采样）';
+  return{id:'auto_'+ty,name:'自动地貌区 '+lat.toFixed(1)+'°, '+lon.toFixed(1)+'°',lat,lon,desc:'根据 NASA 全球贴图/高程数据的当地颜色与起伏，叠加程序化地貌自动生成',sci,amp,pal:[lo,base,hi],auto:true};
+}
+function pickSurfaceSite(b,uDir,siteIdx){
+  if(!b)return null;
+  const list=REAL_SITES[b.n];if(!list||!list.length)return null;
+  if(siteIdx!=null&&list[siteIdx])return list[siteIdx];
+  if(!uDir)return list[0];
+  const [la,lo]=latLonFromDir(uDir);let best=list[0],bd=1e9;
+  for(const s of list){const dLa=(la-s.lat)*Math.PI/180,dLo=((lo-s.lon+540)%360-180)*Math.PI/180,av=Math.cos((la+s.lat)*Math.PI/360),d=dLa*dLa+(dLo*av)*(dLo*av);if(d<bd){bd=d;best=s}}
+  // 命名着陆区是真实地理锚点；飞离锚点范围后，按落点真实经纬度的贴图/高程自动生成地貌
+  if(b.ty!=='earth'){
+    const distKm=Math.sqrt(bd)*(b.R||2000),thr=Math.max(200,Math.min(1000,(b.R||2000)*0.18));
+    if(distKm>thr)return makeAutoSite(b,la,lo);
+  }
+  return best;
+}
 function Xhf(ty,off,nm,opts){const o=opts||{},site=o.site||null,dem=o.dem||null,reg=site?site.id:'',amp=site&&site.amp?site.amp:100,seed=(o.seed|0)>0?(o.seed|0):0,inland=!!o.inland;
 let _rs=seed||1;
 const sr=()=>{_rs=(_rs+0x6D2B79F5)|0;let t=Math.imul(_rs^(_rs>>>15),1|_rs);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
@@ -3707,7 +3732,7 @@ function detach(p){if(!p.alive)return;const id=FP.indexOf(p),adj=FP.map(()=>[]);
 const seen=new Set([id]),comps=[];for(const s of adj[id]){if(seen.has(s))continue;const c=[],k=[s];seen.add(s);while(k.length){const u=k.pop();c.push(u);for(const w of adj[u])if(!seen.has(w)){seen.add(w);k.push(w)}}comps.push(c)}
 let keep=comps.findIndex(c=>c.some(i=>FP[i].d.k==='pod'));if(keep<0)keep=comps.reduce((b,c,i)=>c.length>comps[b].length?i:b,0);
 const out=comps.filter((c,i)=>i!==keep);if(!out.length)out.push([]);out[0].push(id);out.forEach(jet);S._hasFair=FP.some(Xfair);refresh()}
-function stage(){if(S.dead)return;if(!S.gnd&&FP.some(Xfair)&&len(S.r)-BD[S.b].R>3000){Xjet();return}if(S.gnd&&!S._inWater){const rm=extractCraftRoverMetrics(FP);if(rm.canDeployStage&&FP[rm.deployDecouplerIndex]&&FP[rm.deployDecouplerIndex].stg===S.st+1){deployRoverStage();return}}S.st++;const Ls=FP.filter(p=>p.alive&&(p.d.k==='dc'||p.d.k==='rd')&&p.stg===S.st);if(Ls.some(p=>p.d.k==='dc'))S.fm.shift();Ls.forEach(detach);Ls.forEach(Xpuff);const sepM=FP.filter(p=>p.alive&&p.d.id==='sepMotor'),ullM=FP.filter(p=>p.alive&&p.d.id==='ullageMotor');if(sepM.length||ullM.length){const ax=_v0.set(0,1,0).applyQuaternion(S.q);const dv=Math.min(4.5,sepM.length*.35)+Math.min(1.5,ullM.length*.22);S.v=add(S.v,[ax.x*dv,ax.y*dv,ax.z*dv]);for(const m of sepM.concat(ullM))Xpuff(m);sfx('rcs')}sfx('stage');checkLiveAchievements();toast('分级 '+S.st)}
+function stage(){if(S.dead)return;const _sbd=BD[S.b],_fAlt=_sbd&&_sbd.atm?Math.min(70000,_sbd.atm[2]*.7):2500;if(!S.gnd&&FP.some(Xfair)&&len(S.r)-_sbd.R>_fAlt){Xjet();return}if(S.gnd&&!S._inWater){const rm=extractCraftRoverMetrics(FP);if(rm.canDeployStage&&FP[rm.deployDecouplerIndex]&&FP[rm.deployDecouplerIndex].stg===S.st+1){deployRoverStage();return}}S.st++;const Ls=FP.filter(p=>p.alive&&(p.d.k==='dc'||p.d.k==='rd')&&p.stg===S.st);if(Ls.some(p=>p.d.k==='dc'))S.fm.shift();Ls.forEach(detach);Ls.forEach(Xpuff);const sepM=FP.filter(p=>p.alive&&p.d.id==='sepMotor'),ullM=FP.filter(p=>p.alive&&p.d.id==='ullageMotor');if(sepM.length||ullM.length){const ax=_v0.set(0,1,0).applyQuaternion(S.q);const dv=Math.min(4.5,sepM.length*.35)+Math.min(1.5,ullM.length*.22);S.v=add(S.v,[ax.x*dv,ax.y*dv,ax.z*dv]);for(const m of sepM.concat(ullM))Xpuff(m);sfx('rcs')}sfx('stage');checkLiveAchievements();toast('分级 '+S.st)}
 function crash(){if(S.dead)return;sfx('boom');Xboom();S.dead=1;S.roverOn=0;S.pendAim=null;S.ig=0;S.thr=0;S.F=0;closePartMenu();toast('飞船坠毁 — 点“返回 VAB”重新设计')}
 function evaluateGroundImpact(info){const o=info||{},vv=Math.max(0,o.vVert||0),vh=Math.max(0,o.vHoriz||0),parts=o.parts||[],lgOn=!!o.lgOn,isLiq=!!o.isLiquid;
 const hasAirbag=parts.some(p=>p&&p.alive&&p.d&&p.d.id==='airbag');
@@ -3947,7 +3972,7 @@ oc.font='700 11px system-ui';oc.textAlign='center';const bx=(tx,ty,w,t,c)=>{oc.f
 bx(x,y-R-27,44,hd.toFixed(0)+'°','#7fe3ff');bx(x-56,y-R-50,52,'速 '+(sv<1e4?sv.toFixed(0):(sv/1e3).toFixed(1)+'k'),'#38e08a');bx(x,y-R-50,52,'高 '+fm(alt).replace(' ',''),'#e45bd8');bx(x+56,y-R-50,52,'垂 '+vz.toFixed(0),'#ffb14a');
 if(S.pendAim){const pAz=((S.pendAim.az*57.3)%360+360)%360,pAl=S.pendAim.al*57.3,pVec=XvecFromAim(S.pendAim,S.r),tp=computeTurnPreview([nz.x,nz.y,nz.z],pVec);oc.fillStyle='rgba(24,16,6,.86)';oc.fillRect(x-72,y+R+21,144,18);oc.strokeStyle='#ffb84a';oc.lineWidth=1.2;oc.strokeRect(x-72,y+R+21,144,18);oc.fillStyle='#ffd27a';oc.fillText('目标 俯'+pAl.toFixed(0)+'° 航'+pAz.toFixed(0)+'° Δ'+tp.angleDeg.toFixed(0)+'°',x,y+R+34)}
 oc.restore()}
-const Xfair=p=>p.alive&&(p.d.id==='fM'||p.d.id==='fL'||p.d.id==='fX'||p.d.id==='f5'||p.d.id==='isF'||p.d.id==='czF');function Xenc(p){return FP.some(f=>Xfair(f)&&f!==p&&Math.abs(f.y-p.y)<(f.d.h+p.d.h)/2-.02&&Math.hypot(f.x-p.x,f.z-p.z)<f.d.r)}function Xjet(){FP.filter(Xfair).forEach(detach);S._hasFair=false;toast('整流罩已抛离')}
+const Xfair=p=>p.alive&&(p.d.id==='fM'||p.d.id==='fL'||p.d.id==='fX'||p.d.id==='f5'||p.d.id==='czF');function Xenc(p){return FP.some(f=>Xfair(f)&&f!==p&&Math.abs(f.y-p.y)<(f.d.h+p.d.h)/2-.02&&Math.hypot(f.x-p.x,f.z-p.z)<f.d.r)}function Xjet(){FP.filter(Xfair).forEach(detach);S._hasFair=false;toast('整流罩已抛离')}
 function XlocalBasis(rOpt){const r_=rOpt||S.r,up=nr(r_);let e=cr([0,1,0],up);if(len(e)<1e-3)e=[1,0,0];e=nr(e);const no=cr(up,e);return{up,e,no}}
 function XvecFromAim(aim,rOpt){if(!aim)return null;if(!aim.h&&aim.v)return nr(aim.v);const bs=XlocalBasis(rOpt),al=aim.al||0,az=aim.az||0,c=Math.cos(al);return nr(add(mul(bs.up,Math.sin(al)),add(mul(bs.no,c*Math.cos(az)),mul(bs.e,c*Math.sin(az)))))}
 function XaimFromVec(d,rOpt,holdH){const du=nr(d),bs=XlocalBasis(rOpt),al=Math.asin(cl(dot(du,bs.up),-1,1)),az=Math.atan2(dot(du,bs.e),dot(du,bs.no));return{h:holdH?1:0,al,az,v:du}}
@@ -4267,19 +4292,16 @@ function drawFlare(){
   const inten=(1-occ)*haze*vis;
   _flSm+=(inten-_flSm)*0.18;
   if(_flSm<0.01)return;
-  const cx=W/2,cy=H/2,I=_flSm,r1=110*I+30;
+  /* 真实太阳：真空中只有很小的白色日冕；只有大气内才有一圈淡淡的向前散射光，不再画巨型金色光晕和镜头鬼影 */
+  const I=_flSm,air=!bd.atm,r1=air?10+16*I:18+34*I;
   const g1=oc.createRadialGradient(gx,gy,0,gx,gy,r1);
-  g1.addColorStop(0,'rgba(255,244,214,'+(0.85*I).toFixed(3)+')');
-  g1.addColorStop(.25,'rgba(255,214,150,'+(0.35*I).toFixed(3)+')');
-  g1.addColorStop(1,'rgba(255,190,110,0)');
+  g1.addColorStop(0,'rgba(255,251,242,'+((air?.34:.46)*I).toFixed(3)+')');
+  g1.addColorStop(.36,'rgba(255,241,220,'+((air?.10:.18)*I).toFixed(3)+')');
+  g1.addColorStop(1,'rgba(255,232,204,0)');
   oc.fillStyle=g1;oc.fillRect(gx-r1,gy-r1,r1*2,r1*2);
-  const gh=[[.42,16,'rgba(150,200,255,',.10],[.64,10,'rgba(255,170,130,',.08],[.86,7,'rgba(190,160,255,',.07],[1.18,24,'rgba(255,230,190,',.06]];
-  for(let i=0;i<gh.length;i++){const k=gh[i][0],r=gh[i][1],col=gh[i][2],a=gh[i][3];
-    const hx=cx+(cx-gx)*k,hy=cy+(cy-gy)*k;
-    if(hx<-40||hx>W+40||hy<-40||hy>H+40)continue;
-    const gg=oc.createRadialGradient(hx,hy,0,hx,hy,r);
-    gg.addColorStop(0,col+(a*I).toFixed(3)+')');gg.addColorStop(1,col+'0)');
-    oc.fillStyle=gg;oc.beginPath();oc.arc(hx,hy,r,0,6.2832);oc.fill()}
+  if(bd.atm){const r2=42*I+16,g2=oc.createRadialGradient(gx,gy,0,gx,gy,r2);
+    g2.addColorStop(0,'rgba(255,236,208,'+(.10*I).toFixed(3)+')');g2.addColorStop(1,'rgba(255,228,196,0)');
+    oc.fillStyle=g2;oc.fillRect(gx-r2,gy-r2,r2*2,r2*2)}
 }
 let _expSm=1;
 function expAdapt(dt){

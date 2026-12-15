@@ -255,8 +255,8 @@ const D=[
 {id:'fM',nm:'整流罩 M',k:'nos',r:.9,h:3.2,m:160,c:'#f2f2f2',n:'b'},
 {id:'fL',nm:'整流罩 L',k:'nos',r:1.25,h:5,m:280,c:'#f2f2f2',n:'b'},
 {id:'fX',nm:'巨型整流罩 XL',k:'nos',r:1.9,h:6.5,m:540,c:'#eef0f4',n:'b'},
-{id:'f5',nm:'SFS 载荷整流罩 5 m',k:'nos',r:2.5,h:11.8,m:950,c:'#f2f4f8',n:'b'},
-{id:'isF',nm:'级间整流罩 3.7 m（SFS）',k:'nos',r:1.86,h:4.4,m:520,c:'#2b3038',n:'b'},
+{id:'f5',nm:'F9 载荷整流罩 5.2 m（SFS）',k:'nos',r:2.6,h:13.1,m:1900,c:'#f2f4f8',n:'b'},
+{id:'isF',nm:'F9 级间罩 3.7 m（SFS）',k:'nos',r:1.86,h:4.7,m:520,c:'#2b3038',n:'b'},
 {id:'lm',nm:'登陆舱',k:'pod',r:1,h:1.8,m:1650,c:'#d9c27a',n:'tb'},
 {id:'nsC',nm:'新谢泼德 乘员舱',k:'pod',r:1.3,h:2.6,m:3200,c:'#f2f2f2',n:'tb',hid:1,fx:1},{id:'nsT',nm:'新谢泼德 箱体',k:'tk',r:1.88,h:15,m:9500,f:42000,c:'#f2f2f2',n:'tb',hid:1,fx:1},{id:'be3',nm:'BE-3',k:'en',r:1,h:2,m:1000,e:[8.5e5,380,455],c:'#4a4f58',n:'tb',hid:1,fx:1}];
 const RP=(id,nm,k,r,h,m,f,e,c,n,x)=>Object.assign({id,nm,k,r,h,m,f,e,c,n,hid:1,fx:1},x||{});

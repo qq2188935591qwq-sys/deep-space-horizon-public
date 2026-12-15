@@ -266,8 +266,9 @@ test('diameter adapters, PAF payload rings and new KSP-style modules fit through
  assert.equal(RCS.canRadialAttach(c.magBoom,c.truss),true);
  assert.equal(RCS.canRadialAttach(c.rtg,c.truss),true);
  assert.equal(RCS.canRadialAttach(c.magBoom,c.espa),true);
- assert.equal(c.f5.r,2.5);assert.equal(c.f5.h,11.8);
- assert.equal(RCS.canPayloadFairingAttach(c.f5,c.dcXL2),true,'5 m SFS fairing must wrap a multi-part lander root');
+ assert.equal(c.f5.r,2.6);assert.equal(c.f5.h,13.1);assert.equal(c.f5.m,1900);
+ assert.equal(c.isF.r,1.86);assert.equal(c.isF.h,4.7);
+ assert.equal(RCS.canPayloadFairingAttach(c.f5,c.dcXL2),true,'F9 5.2 m fairing must wrap a multi-part lander root');
  assert.equal(RCS.canPayloadFairingAttach(c.fM,c.dcXL2),false,'Small fairing must not wrap a 1.9 m lander root');
 });
 test('all 24 new parts plus the two SFS fairings are wired through catalog metadata, VAB tabs, descriptions and the preview gallery',()=>{
@@ -308,7 +309,7 @@ test('all 24 new parts plus the two SFS fairings are wired through catalog metad
  }
 });
 
-test('SFS 5 m fairing wraps multi-part payload stacks and the stock rover preset carries it',()=>{
+test('F9 5.2 m fairing and 3.7 m interstage wrap the stock rover payload and engine bay',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const start=html.indexOf('function isFairingId('),end=html.indexOf('function fairingRoots(',start);
  assert.ok(start>=0&&end>start,'fairingStackFit must exist');
@@ -323,26 +324,29 @@ test('SFS 5 m fairing wraps multi-part payload stacks and the stock rover preset
  push('dcXL2',1.9,1.05,-4.7,3,'d');            // 4 payload root (bottom of lander)
  push('f9T2',1.83,12.4,-11.4,4,'d');           // 5 lower stage (not enclosed)
  parts.push({d:{id:'lgL',r:.2,h:2.2,k:'lg'},x:1.5,y:-3.0,z:0,par:2,rel:'r'}); // radial leg outside root
- const f5={id:'f5',k:'nos',r:2.5,h:11.8};
+ const f5={id:'f5',k:'nos',r:2.6,h:13.1};
  const okFit=fit(f5,parts,4);
  assert.equal(okFit.ok,true,'5 m fairing must enclose the 6.6 m lander stack');
  assert.ok(okFit.height>6&&okFit.radial>=1.7,'Envelope must include radial legs');
  const small={id:'fM',k:'nos',r:.9,h:3.2};
  assert.equal(fit(small,parts,4).ok,false,'Small fairing must not enclose the whole lander stack');
- assert.ok(html.includes("['f5','p',5]"),'Stock rover preset must mount the SFS fairing on the lander stack');
- assert.ok(html.includes("['isF','w',6]"),'Stock rover preset must mount the interstage shroud over the F9 engine bay');
+ assert.ok(html.includes("['f5','p',5]"),'Stock rover preset must mount the F9 fairing on the lander stack');
+ assert.ok(html.includes("['isF','w',9]"),'Stock rover preset must mount the interstage on the booster top node (f9T1)');
+ assert.ok(html.includes("const _fAlt=bd.atm?Math.min(70000,bd.atm[2]*.7):2500".replace('bd','_sbd')) || html.includes('_fAlt=_sbd&&_sbd.atm?Math.min(70000,_sbd.atm[2]*.7):2500'),'Fairing jettison must wait until high altitude, not 3 km');
+ assert.ok(!html.includes("p.d.id==='f5'||p.d.id==='isF'"),'Interstage must stay with the booster, not be jettisoned with the payload fairing');
  assert.ok(html.includes("function fairingRoots(")&&html.includes("isFairingId(d.id)"),'VAB fairing candidates must use the multi-part envelope');
 });
 
 
 test('free placement and interstage shroud relations validate in the component contract',()=>{
- const isF={id:'isF',k:'nos',n:'b',r:1.86,h:4.4};
- const f9T2={id:'f9T2',k:'tk',n:'tb',r:1.83,h:12.4};
- assert.equal(RCS.canInterstageAttach(isF,f9T2),true);
- assert.equal(RCS.canInterstageAttach({...isF,id:'f5'},f9T2),false);
- const cat={...catalog,f9T2,isF,f5:{id:'f5',k:'nos',n:'b',r:2.5,h:11.8},mvac:{id:'mvac',k:'en',n:'tb',r:1.1,h:2.8,topR:1.83,bottomR:1.83},dcF:{id:'dcF',k:'dc',n:'tb',r:1.83,h:1.2,topR:1.83,bottomR:1.83}};
- const nodes=[{id:'f9T2',x:0,y:10,z:0,th:0,par:-1,rel:''},{id:'mvac',x:0,y:0,z:0,th:0,par:0,rel:'d'},{id:'dcF',x:0,y:-3,z:0,th:0,par:1,rel:'d'},{id:'isF',x:0,y:7.8,z:0,th:0,par:0,rel:'w'}];
- assert.equal(RCS.validateAssembly(nodes,cat).ok,true,'Interstage shroud relation must validate');
+ const isF={id:'isF',k:'nos',n:'b',r:1.86,h:4.7};
+ const f9T2={id:'f9T2',k:'tk',n:'tb',r:1.83,h:12.4},f9T1={id:'f9T1',k:'tk',n:'tb',r:1.83,h:38};
+ assert.equal(RCS.canInterstageAttach(isF,f9T1),true,'Interstage mounts on the booster top node');
+ assert.equal(RCS.canInterstageAttach(isF,{id:'low',k:'tk',n:'b',r:1.83,h:10}),false,'Interstage needs a top node on the lower stage');
+ assert.equal(RCS.canInterstageAttach({...isF,id:'f5'},f9T1),false);
+ const cat={...catalog,f9T2,f9T1,isF,f5:{id:'f5',k:'nos',n:'b',r:2.6,h:13.1},mvac:{id:'mvac',k:'en',n:'tb',r:1.1,h:2.8,topR:1.83,bottomR:1.83},dcF:{id:'dcF',k:'dc',n:'tb',r:1.83,h:1.2,topR:1.83,bottomR:1.83}};
+ const nodes=[{id:'f9T2',x:0,y:10,z:0,th:0,par:-1,rel:''},{id:'mvac',x:0,y:0,z:0,th:0,par:0,rel:'d'},{id:'dcF',x:0,y:-3,z:0,th:0,par:1,rel:'d'},{id:'f9T1',x:0,y:-8,z:0,th:0,par:2,rel:'d'},{id:'isF',x:0,y:-4.5,z:0,th:0,par:3,rel:'w'}];
+ assert.equal(RCS.validateAssembly(nodes,cat).ok,true,'Interstage shroud relation must validate on the booster');
  const freeNodes=[{id:'tank',x:0,y:2,z:0,th:0,par:-1,rel:''},{id:'pod',x:2,y:4,z:1,th:0,par:0,rel:'f'}];
  assert.equal(RCS.validateAssembly(freeNodes,catalog).ok,true,'Free placement relation must validate');
  const freeFair=[{id:'tank',x:0,y:2,z:0,th:0,par:-1,rel:''},{id:'f5',x:2,y:4,z:1,th:0,par:0,rel:'f'}];

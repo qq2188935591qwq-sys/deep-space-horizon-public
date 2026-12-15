@@ -29,7 +29,8 @@
   function canInterstageAttach(shroud,parent){
     if(!shroud||!parent)return false;
     if(shroud.id!=='isF')return false;
-    if(!parent.n||!parent.n.includes('b'))return false;
+    // F9-style interstage belongs to the booster: it sits on the LOWER stage's top node and wraps upward around the engine bay.
+    if(!parent.n||!parent.n.includes('t'))return false;
     if(['fM','fL','fX','f5','czF','isF'].includes(parent.id))return false;
     const sr=radius(shroud),pr=radius(parent);
     return sr>=pr*.94&&sr<=pr*1.12;

@@ -1145,6 +1145,9 @@ test('Kimi graphics patch wires mipmaps, crater textures, lens flare and atmosph
   assert.ok(html.includes('function drawFlare()') && html.includes('flTraj();drawFlare();'), 'Flight render pass must draw the sun lens flare overlay');
   assert.ok(html.includes('window.__expMul||1') && html.includes('expAdapt(dt);render()'), 'Atmospheric exposure adaptation must feed the post-process exposure uniform');
   assert.ok(html.includes('if((XSOFT&&!(window.XQU>=3))||(X_MOB&&!(window.XQU>=2)))return;'), 'Lens flare must stay disabled for low-quality software/mobile rendering');
+  assert.ok(html.includes('air=!bd.atm,r1=air?10+16*I:18+34*I'), 'Sun glare must be a small physical corona, not a 140 px golden wash');
+  assert.ok(!html.includes('const gh=[[.42,16'), 'Camera lens ghost sprites must be removed');
+  assert.ok(html.includes("if(!S.gnd&&FP.some(Xfair)&&len(S.r)-_sbd.R>_fAlt)"), 'Fairing jettison must wait for realistic altitude');
 });
 
 test('rover, free cameras, terrain spires, and main-menu preview UI symbols are wired', () => {
@@ -1206,9 +1209,11 @@ test('real-world planetary sites, NASA DEM sampling, regional Xhf relief & RGB p
     }
   }
 
-  // Nearest landing site picker
-  const picked = pickSurfaceSite({ n: '火星' }, [0, -0.24, 0.85]); // near southern hemisphere
-  assert.ok(picked && REAL_SITES['火星'].includes(picked));
+  // Named anchors win near their real coordinates; far-away landings auto-generate from the real map/DEM
+  const picked = pickSurfaceSite({ n: '火星', ty: 'mars', R: 3390 }, [0.496, -0.24, 0.834]); // Valles Marineris anchor
+  assert.ok(picked && REAL_SITES['火星'].includes(picked) && picked.id === 'valles_canyon');
+  const autoFar = pickSurfaceSite({ n: '火星', ty: 'mars', R: 3390 }, [0, -0.24, 0.85]);
+  assert.equal(autoFar.auto, true, 'Mars landings far from named anchors should auto-generate');
 
   // Verify diverse geological regimes produce rich finite relief and finite RGB colors
   for (const [bName, ty, siteId] of [
@@ -2547,4 +2552,27 @@ test('KSP-style free VAB placement, longer exhaust trail and debris collision wi
   const model = fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js', import.meta.url), 'utf8');
   assert.ok(model.includes('type===2?27.0:25.0'), 'Main engine plume must be lengthened for a dramatic exhaust');
   assert.ok(model.includes("d.id === 'isF'"), 'Interstage shroud model must exist');
+});
+
+test('terrain auto-generates realistic local sites from NASA texture/DEM when far from named anchors', () => {
+  const blocks = extractScriptBlocks(html);
+  const mainScript = blocks.find((s) => s.includes('const D=['));
+  const start = mainScript.indexOf('function latLonFromDir'), end = mainScript.indexOf('function Xhf(', start);
+  assert.ok(start >= 0 && end > start, 'Terrain site selection block must exist');
+  const ctx = { Math, cl: (x, a, b) => Math.min(b, Math.max(a, x)), exports: null };
+  vm.runInNewContext(`${mainScript.slice(start, end)}\nthis.exports = { pickSurfaceSite, makeAutoSite };`, ctx);
+  const { pickSurfaceSite } = ctx.exports;
+  const dem = { w: 2, h: 1, data: new Uint8Array([130, 130, 130, 255, 200, 190, 180, 255]) };
+  const moon = { n: '月球', ty: 'moon', R: 1737, _dem: dem };
+  const dirOf = (la, lo) => { la *= Math.PI / 180; lo *= Math.PI / 180; return [Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo)]; };
+  const near = pickSurfaceSite(moon, dirOf(0.67, 23.47));
+  assert.equal(near.id, 'mare_tranq', 'Near a named anchor the real site recipe must be used');
+  const far = pickSurfaceSite(moon, dirOf(0, 180));
+  assert.equal(far.auto, true, 'Far side landing must auto-generate a local site');
+  assert.ok(far.id.startsWith('auto_') && far.name.includes('自动地貌区'));
+  assert.ok(far.amp > 40 && far.amp < 240 && far.pal.every((c) => c.every((v) => v >= 0.05 && v <= 1.05)));
+  const mars = { n: '火星', ty: 'mars', R: 3390, _dem: dem };
+  assert.equal(pickSurfaceSite(mars, dirOf(0, 0)).auto, true, 'Mars far from named sites must auto-generate too');
+  const earth = { n: '地球', ty: 'earth', R: 6371, _dem: dem };
+  assert.equal(pickSurfaceSite(earth, dirOf(0, 0)).auto, undefined, 'Earth keeps its curated real landing regions');
 });
