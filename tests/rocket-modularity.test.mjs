@@ -36,14 +36,14 @@ test('legacy tuple saves remain valid and subtree traversal/remapping are stable
  assert.equal(kept.length,2);assert.equal(kept[1].par,0);
 });
 
-test('live v3 rocket catalog contains 164 unique, dimensioned component definitions',()=>{
+test('live v3 rocket catalog contains 165 unique, dimensioned component definitions',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const start=html.indexOf('const D=['),end=html.indexOf('function brushed()',start);
  assert.ok(start>=0&&end>start,'Rocket catalog and interface map must exist');
  const catalogSource=html.slice(start,end)+'\nthis.catalog=DM;';
  const ctx={PI:Math.PI};vm.runInNewContext(catalogSource,ctx);
  const parts=Object.values(ctx.catalog);
- assert.equal(parts.length,164,'Catalog count must match the documented 164 parts');
+ assert.equal(parts.length,165,'Catalog count must match the documented 165 parts');
  const ids=parts.map(p=>p.id);
  assert.equal(new Set(ids).size,ids.length,'Part IDs must be unique');
  for(const p of parts){
@@ -78,7 +78,7 @@ test('all shipped rocket presets use compatible modular interfaces',()=>{
   for(let i=1;i<preset.p.length;i++){
    const row=preset.p[i],id=row[0],rel=row[1],parentIndex=row[2],child=catalog[id],parentRow=preset.p[parentIndex],parent=parentRow&&catalog[parentRow[0]];
    if(!child||!parent){failures.push(preset.n+': missing part/parent '+id);continue}
-   const ok=rel==='u'?RCS.canAxialAttach(child,parent):rel==='d'?RCS.canAxialAttach(parent,child):RCS.canRadialAttach(child,parent);
+   const ok=rel==='u'?RCS.canAxialAttach(child,parent):rel==='d'?RCS.canAxialAttach(parent,child):rel==='p'?RCS.canPayloadFairingAttach(child,parent):RCS.canRadialAttach(child,parent);
    if(!ok)failures.push(preset.n+': '+id+' '+rel+' -> '+parent.id);
   }
  }
@@ -239,7 +239,7 @@ test('VAB auto-attach places fairing around a payload pod instead of stacking it
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.ok(html.includes("RCS.canPayloadFairingAttach(d,a.d)"),'Fairing snap candidate must validate a payload enclosure');
  assert.ok(html.includes("rel:'p'"),'Fairing must use the dedicated payload-enclosure relation');
- assert.ok(html.includes("if(['fM','fL','fX','czF'].includes(d.id))"),'Tap-to-add must prefer wrapping the upper payload');
+ assert.ok(html.includes("if(isFairingId(d.id)){const roots=fairingRoots(d)"),'Tap-to-add must prefer wrapping the upper payload');
 });
 test('fairing jettison separates both longitudinal shell halves from the payload',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -266,8 +266,11 @@ test('diameter adapters, PAF payload rings and new KSP-style modules fit through
  assert.equal(RCS.canRadialAttach(c.magBoom,c.truss),true);
  assert.equal(RCS.canRadialAttach(c.rtg,c.truss),true);
  assert.equal(RCS.canRadialAttach(c.magBoom,c.espa),true);
+ assert.equal(c.f5.r,2.5);assert.equal(c.f5.h,11.8);
+ assert.equal(RCS.canPayloadFairingAttach(c.f5,c.dcXL2),true,'5 m SFS fairing must wrap a multi-part lander root');
+ assert.equal(RCS.canPayloadFairingAttach(c.fM,c.dcXL2),false,'Small fairing must not wrap a 1.9 m lander root');
 });
-test('all 24 new parts are wired through catalog metadata, VAB tabs, descriptions and the preview gallery',()=>{
+test('all 24 new parts plus the SFS 5 m fairing are wired through catalog metadata, VAB tabs, descriptions and the preview gallery',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
  const gallery=fs.readFileSync(new URL('../preview/parts.html',import.meta.url),'utf8');
@@ -284,8 +287,8 @@ test('all 24 new parts are wired through catalog metadata, VAB tabs, description
  assert.ok(de>di,'DESC object must exist');
  const descCtx={exports:null};vm.runInNewContext(html.slice(di,de)+';this.out=DESC;',descCtx);
  const DESC=descCtx.out;
- const newIds=['adS','adM','adL','adXL','espa','truss','dockActive','dockPassive','pafS','pafM','pafL','rtg','battery','magBoom','specCam','drillArm','airlock','beamHab','airbag','inflatableDecel','sepMotor','ullageMotor','coldGas','star48'];
- assert.equal(newIds.length,24);
+ const newIds=['adS','adM','adL','adXL','espa','truss','dockActive','dockPassive','pafS','pafM','pafL','rtg','battery','magBoom','specCam','drillArm','airlock','beamHab','airbag','inflatableDecel','sepMotor','ullageMotor','coldGas','star48','f5'];
+ assert.equal(newIds.length,25);
  for(const id of newIds){
   const d=c[id];
   assert.ok(d,'Missing catalog entry for '+id);
@@ -303,4 +306,29 @@ test('all 24 new parts are wired through catalog metadata, VAB tabs, description
   assert.ok(d.mountR>0&&d.mountR<=.05,'New radial part must sit flush on its host (small mountR): '+id+' mountR='+d.mountR);
   assert.ok(d.r>d.mountR,'Radial part physical radius must exceed its mount offset: '+id);
  }
+});
+
+test('SFS 5 m fairing wraps multi-part payload stacks and the stock rover preset carries it',()=>{
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const start=html.indexOf('function isFairingId('),end=html.indexOf('function fairingRoots(',start);
+ assert.ok(start>=0&&end>start,'fairingStackFit must exist');
+ const ctx={Math,exports:null};vm.runInNewContext(html.slice(start,end)+';this.fit=fairingStackFit;',ctx);
+ const fit=ctx.fit;
+ const parts=[];
+ const push=(id,r,h,y,par,rel)=>{parts.push({d:{id,r,h,k:'x'},x:0,z:0,y,par,rel})};
+ push('roverPod',.85,1.3,0.7,-1,'');            // 0 root
+ push('dc',.9,.25,-.1,0,'d');                  // 1
+ push('tM',.9,2.5,-1.7,1,'d');                 // 2
+ push('eD',.55,1.2,-3.6,2,'d');                // 3
+ push('dcXL2',1.9,1.05,-4.7,3,'d');            // 4 payload root (bottom of lander)
+ push('f9T2',1.83,12.4,-11.4,4,'d');           // 5 lower stage (not enclosed)
+ parts.push({d:{id:'lgL',r:.2,h:2.2,k:'lg'},x:1.5,y:-3.0,z:0,par:2,rel:'r'}); // radial leg outside root
+ const f5={id:'f5',k:'nos',r:2.5,h:11.8};
+ const okFit=fit(f5,parts,4);
+ assert.equal(okFit.ok,true,'5 m fairing must enclose the 6.6 m lander stack');
+ assert.ok(okFit.height>6&&okFit.radial>=1.7,'Envelope must include radial legs');
+ const small={id:'fM',k:'nos',r:.9,h:3.2};
+ assert.equal(fit(small,parts,4).ok,false,'Small fairing must not enclose the whole lander stack');
+ assert.ok(html.includes("['f5','p',5]"),'Stock rover preset must mount the SFS fairing on the lander stack');
+ assert.ok(html.includes("function fairingRoots(")&&html.includes("isFairingId(d.id)"),'VAB fairing candidates must use the multi-part envelope');
 });

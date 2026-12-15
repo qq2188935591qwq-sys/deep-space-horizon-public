@@ -659,6 +659,12 @@ test('resolveMusicTrack switches only on menu, takeoff and planet events', () =>
   assert.ok(html.includes("if(ctx.hasIntro)evt='menu'") && html.includes("evt='planet';body=ctx.pvIdx"), 'Menu and planet-vicinity events must be detected');
   assert.ok(html.includes("prevFlightBody!==null&&ctx.bodyIdx!==prevFlightBody"), 'SOI changes must trigger a planet-vicinity switch');
   assert.ok(!html.includes('minHoldMs') && !html.includes('cycT'), 'The old timed rotation/hold logic must be gone');
+  assert.ok(!html.includes("prevPVOn&&!pvOn"), 'Closing preview to the main menu must not fire a duplicate menu switch');
+  assert.ok(html.includes("if(nm==='NotAllowedError'||nm==='AbortError')return;"), 'Transient play interruptions must not mark a track failed');
+  assert.ok(html.includes('dCur.el.readyState>=2'), 'Music must only start once the deck has buffered data');
+  assert.ok(html.includes('d.lv+=(tgt-d.lv)*(tgt===1?.32:.36)'), 'Track changes must use a short crossfade to avoid two decoders stuttering');
+  assert.ok(html.includes("if((XSOFT&&!(window.XQU>=3))||(X_MOB&&!(window.XQU>=2)))return;"), 'Lens flare must be gated off on medium-quality mobile');
+  assert.ok(html.includes('t.anisotropy=Math.min(X_MOB?((window.XQU||0)>=2?8:4):16'), 'Mobile procedural texture anisotropy must be capped (4 medium / 8 high)');
 
   for (const id of ['c2:', 'c3:', 'c4:', 'c5:', 'c6:', 'id="bgm"', 'id="vbgm"', 'nextTrack()']) {
     assert.ok(html.includes(id), `Expanded music system missing: ${id}`);
@@ -1132,13 +1138,13 @@ test('collision samples the displayed terrain grid and compensates spherical cur
 });
 
 test('Kimi graphics patch wires mipmaps, crater textures, lens flare and atmospheric exposure', () => {
-  assert.ok(html.includes('t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,RD.capabilities.getMaxAnisotropy()||1);'), 'Procedural planet textures must enable mipmaps and anisotropic filtering');
+  assert.ok(html.includes('t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(X_MOB?((window.XQU||0)>=2?8:4):16,RD.capabilities.getMaxAnisotropy()||1);'), 'Procedural planet textures must enable mipmaps and anisotropic filtering (16 desktop, 4/8 mobile)');
   assert.ok(html.includes('hiG=(!X_MOB&&!XSOFT)?2048:512'), 'Desktop procedural texture resolution must be raised to 2048');
-  assert.ok(html.includes('aniso=Math.min(16,RD.capabilities.getMaxAnisotropy()||1)'), 'NASA texture anisotropy must be raised to 16');
+  assert.ok(html.includes('aniso=Math.min(X_MOB?(qLvl>=2?8:4):16,RD.capabilities.getMaxAnisotropy()||1)'), 'NASA texture anisotropy must be 16 desktop and capped at 4/8 on mobile');
   assert.ok(html.includes('const mic=F3(px*24+sd_,sn*24,pz*24-sd_,2)') && html.includes('crk-='), 'Rock-type planets must use analytic impact craters plus micro mottling');
   assert.ok(html.includes('function drawFlare()') && html.includes('flTraj();drawFlare();'), 'Flight render pass must draw the sun lens flare overlay');
   assert.ok(html.includes('window.__expMul||1') && html.includes('expAdapt(dt);render()'), 'Atmospheric exposure adaptation must feed the post-process exposure uniform');
-  assert.ok(html.includes('if(XSOFT&&!(window.XQU>=3))return;'), 'Lens flare must stay disabled for low-quality software rendering');
+  assert.ok(html.includes('if((XSOFT&&!(window.XQU>=3))||(X_MOB&&!(window.XQU>=2)))return;'), 'Lens flare must stay disabled for low-quality software/mobile rendering');
 });
 
 test('rover, free cameras, terrain spires, and main-menu preview UI symbols are wired', () => {
@@ -1713,7 +1719,7 @@ test('modular rover wheel parts and 月火巡视登陆车（载车） preset int
   vm.runInNewContext(`const PI=Math.PI,G0=9.81;${mainScript.slice(dStart, dEnd)}\n${mainScript.slice(preStart, preEnd)}\nthis.exports={D,DM,PRE};`, ctx);
   const { D, DM, PRE } = ctx.exports;
 
-  assert.equal(D.length, 164, 'Part catalog should include 164 parts (140 + 24 KSP/SFS-style additions)');
+  assert.equal(D.length, 165, 'Part catalog should include 165 parts (140 + 24 KSP/SFS-style additions + SFS 5 m fairing)');
   for (const wid of ['rvWheel', 'rvBogie', 'rvWheelL']) {
     assert.ok(DM[wid], `Missing wheel part ${wid}`);
     assert.equal(DM[wid].k, 'whl');
@@ -2401,10 +2407,11 @@ test('DPR cap, snow highlight clamp, planet ambient audio profiles, and deltaTim
   vm.runInNewContext(`${defs}\nthis.exports = { getQualityConfig, Xcol, resolvePlanetAmbientProfile };`, ctx);
   const { getQualityConfig, Xcol, resolvePlanetAmbientProfile } = ctx.exports;
 
-  // High-DPR devices must be capped <= 2 to avoid fill-rate overload
-  assert.ok(getQualityConfig(3, false, 3).pixelRatio <= 2);
-  assert.ok(getQualityConfig(3, false, 4).pixelRatio <= 2);
-  assert.ok(html.includes('Math.min(2,Math.max(1,devicePixelRatio'));
+  // High-DPR devices may reach 3x on the top tier for crisp models; lower tiers stay moderate and the adaptive governor can drop PR under load
+  assert.ok(getQualityConfig(3, false, 3).pixelRatio > 2 && getQualityConfig(3, false, 3).pixelRatio <= 3);
+  assert.ok(getQualityConfig(3, false, 4).pixelRatio <= 3);
+  assert.ok(getQualityConfig(1, false, 3).pixelRatio >= 1.5);
+  assert.ok(html.includes('Math.min(3,Math.max(1,devicePixelRatio'));
 
   // Snow / upper-elevation RGB values must avoid over-bright clipping
   for (const h of [50, 260, 560, 900]) {

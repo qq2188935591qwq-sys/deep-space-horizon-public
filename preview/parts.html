@@ -67,7 +67,7 @@ function fatal(msg){const d=document.createElement('div');d.className='fatal';d.
 if(!T||!RM||!RM.buildPart){fatal('模型加载失败：需要 three.min.js 和 rocket-model-v3.js');return}
 const GROUPS = [
   {label:'结构连接', ids:['adS','adM','adL','adXL','espa','truss','dockActive','dockPassive']},
-  {label:'载荷分离', ids:['pafS','pafM','pafL']},
+  {label:'载荷分离', ids:['pafS','pafM','pafL','f5']},
   {label:'电源', ids:['rtg','battery']},
   {label:'科学载荷', ids:['magBoom','specCam','drillArm']},
   {label:'空间站舱段', ids:['airlock','beamHab']},
@@ -125,7 +125,7 @@ const ringGeo=new T.BufferGeometry().setFromPoints(Array.from({length:128},(_,i)
 const ring=new T.LineLoop(ringGeo,ringMat);scene.add(ring);
 
 let model=null;
-const view={theta:.72,phi:1.3,radius:4,target:new T.Vector3(0,0,0)};
+const view={theta:.72,phi:1.3,radius:4,target:new T.Vector3(0,0,0),homeY:0};
 const LIMIT={min:.6,max:40,phiMin:.25,phiMax:1.72};
 function updateCamera(){
   const lx=Math.sin(view.phi)*Math.sin(view.theta),ly=Math.cos(view.phi),lz=Math.sin(view.phi)*Math.cos(view.theta);
@@ -136,8 +136,8 @@ function fitPart(size){
   const tan=Math.tan(34*Math.PI/360),aspect=W/H;
   const fw=Math.max(size.x,size.z)/(2*tan*Math.max(.25,aspect));
   const fh=size.y/(2*tan);
-  view.radius=Math.max(fw,fh,Math.max(size.x,size.y,size.z)*.38)*1.16+.25;
-  view.radius=Math.max(view.radius,.65);view.target.set(0,0,0);
+  view.radius=Math.max(fw,fh,Math.max(size.x,size.y,size.z)*.38)*1.34+.45;
+  view.radius=Math.max(view.radius,.8);view.homeY=size.y*.075;view.target.set(0,view.homeY,0);
   const span=Math.max(size.x,size.y,size.z);
   keyLight.shadow.camera.left=-span*.85-1;keyLight.shadow.camera.right=span*.85+1;
   keyLight.shadow.camera.top=span*.85+1;keyLight.shadow.camera.bottom=-span*.85-1;
@@ -193,7 +193,7 @@ document.getElementById('btnNext').addEventListener('click',()=>step(1));
 let autoOn=true;
 const btnAuto=document.getElementById('btnAuto');
 btnAuto.addEventListener('click',()=>{autoOn=!autoOn;btnAuto.classList.toggle('on',autoOn)});
-document.getElementById('btnReset').addEventListener('click',()=>{view.theta=.72;view.phi=1.3;view.target.set(0,0,0);updateCamera()});
+document.getElementById('btnReset').addEventListener('click',()=>{view.theta=.72;view.phi=1.3;view.target.set(0,view.homeY||0,0);updateCamera()});
 
 const active=new Map();let lastPinch=0;
 function pinch(){const p=Array.from(active.values());if(p.length<2)return 0;return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}

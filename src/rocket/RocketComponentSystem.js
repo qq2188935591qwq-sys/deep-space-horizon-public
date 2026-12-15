@@ -18,8 +18,11 @@
   }
   function canPayloadFairingAttach(fairing,payload){
     if(!fairing||!payload)return false;
-    const isFair=['fM','fL','fX','czF'].includes(fairing.id);
-    if(!isFair||(payload.k!=='pod'&&payload.k!=='sci'))return false;
+    const isFair=['fM','fL','fX','f5','czF'].includes(fairing.id);
+    if(!isFair)return false;
+    const big=fairing.id==='f5'||fairing.id==='czF';
+    if(!big&&payload.k!=='pod'&&payload.k!=='sci')return false;
+    if(['fM','fL','fX','f5','czF'].includes(payload.id))return false;
     const fr=radius(fairing),pr=radius(payload);
     return fr>=pr*1.08&&fairing.h>=payload.h+1.0;
   }

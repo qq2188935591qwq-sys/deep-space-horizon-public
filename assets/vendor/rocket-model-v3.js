@@ -255,6 +255,7 @@ const D=[
 {id:'fM',nm:'整流罩 M',k:'nos',r:.9,h:3.2,m:160,c:'#f2f2f2',n:'b'},
 {id:'fL',nm:'整流罩 L',k:'nos',r:1.25,h:5,m:280,c:'#f2f2f2',n:'b'},
 {id:'fX',nm:'巨型整流罩 XL',k:'nos',r:1.9,h:6.5,m:540,c:'#eef0f4',n:'b'},
+{id:'f5',nm:'SFS 载荷整流罩 5 m',k:'nos',r:2.5,h:11.8,m:950,c:'#f2f4f8',n:'b'},
 {id:'lm',nm:'登陆舱',k:'pod',r:1,h:1.8,m:1650,c:'#d9c27a',n:'tb'},
 {id:'nsC',nm:'新谢泼德 乘员舱',k:'pod',r:1.3,h:2.6,m:3200,c:'#f2f2f2',n:'tb',hid:1,fx:1},{id:'nsT',nm:'新谢泼德 箱体',k:'tk',r:1.88,h:15,m:9500,f:42000,c:'#f2f2f2',n:'tb',hid:1,fx:1},{id:'be3',nm:'BE-3',k:'en',r:1,h:2,m:1000,e:[8.5e5,380,455],c:'#4a4f58',n:'tb',hid:1,fx:1}];
 const RP=(id,nm,k,r,h,m,f,e,c,n,x)=>Object.assign({id,nm,k,r,h,m,f,e,c,n,hid:1,fx:1},x||{});
@@ -773,7 +774,7 @@ function makePod(d, g) {
   }
 }
 function makeNoseOrFairing(d, g) {
-  const r = d.r, h = d.h, isFairing = d.id === 'fM' || d.id === 'fL' || d.id === 'fX' || d.id === 'czF';
+  const r = d.r, h = d.h, isFairing = d.id === 'fM' || d.id === 'fL' || d.id === 'fX' || d.id === 'f5' || d.id === 'czF';
   if (d.id === 'les') {
     const frame = R.white(), dark = R.dark();
     // Launch escape system: three lattice towers, abort-motor cluster and nose cap.
@@ -816,6 +817,35 @@ function makeNoseOrFairing(d, g) {
     addRing(g, r * .955, Math.max(.025, r * .025), -h * .47, R.aluminum());
     addRing(g, r * .90, Math.max(.018, r * .014), -h * .42, R.dark());
     addRing(g, r * .28, Math.max(.012, r * .009), h * .475, R.aluminum());
+    // SFS 式外表面：深色分离缝、线缆槽、检修口、吊装耳与底环螺栓（白罩也能读出结构层次）
+    const rAtF = y => { for (let i = 1; i < profile.length; i++) { const a = profile[i - 1], b = profile[i]; if (y >= a[1] && y <= b[1]) return a[0] + (b[0] - a[0]) * (y - a[1]) / Math.max(1e-6, b[1] - a[1]); } return r; };
+    for (const angle of [0, PI]) {
+      const ptsD = profile.filter(p => p[1] >= -h * .47).map(p => [Math.cos(angle) * p[0] * .992, p[1], Math.sin(angle) * p[0] * .992]);
+      addTube(g, ptsD, Math.max(.008, r * .008), R.dark(), 64, 6);
+    }
+    {
+      const a = PI * 1.13, ca = Math.cos(a), sa = Math.sin(a), seg = [];
+      for (let j = 0; j <= 10; j++) { const y = -h * .43 + j * (h * .62 / 10); const rr = rAtF(y) * 1.012; seg.push([ca * rr, y, sa * rr]); }
+      addTube(g, seg, Math.max(.014, r * .022), R.dark(), 48, 8);
+      for (const y of [-h * .36, -h * .22, -h * .08, h * .06, h * .17]) {
+        const rr = rAtF(y) * 1.022;
+        addBox(g, Math.max(.06, r * .07), Math.max(.028, h * .010), Math.max(.035, r * .035), R.steel(), ca * rr, y, sa * rr).rotation.y = Math.PI / 2 - a;
+      }
+    }
+    {
+      const a = .62, ca = Math.cos(a), sa = Math.sin(a), y = -h * .23, rr = rAtF(y) * .996, w = Math.max(.22, r * .32), hh = Math.max(.16, h * .055);
+      addBox(g, w, hh, Math.max(.018, r * .02), R.dark(), ca * rr, y, sa * rr).rotation.y = Math.PI / 2 - a;
+      addBox(g, w * .78, hh * .72, Math.max(.012, r * .014), R.steel(), ca * rr * 1.006, y, sa * rr * 1.006).rotation.y = Math.PI / 2 - a;
+      addBox(g, w * .38, hh * .18, Math.max(.006, r * .008), R.dark(), ca * rr * 1.014, y + hh * .12, sa * rr * 1.014).rotation.y = Math.PI / 2 - a;
+    }
+    for (const a of [PI * .38, PI * .62]) {
+      const ca = Math.cos(a), sa = Math.sin(a), y = -h * .37, rr = rAtF(y) * 1.014;
+      addBox(g, Math.max(.09, r * .12), Math.max(.035, h * .011), Math.max(.045, r * .045), R.steel(), ca * rr, y, sa * rr).rotation.y = Math.PI / 2 - a;
+      addRingAxis(g, Math.max(.025, r * .032), Math.max(.008, r * .008), 0, 0, 0, R.dark(), 'x', 18).position.set(ca * rr, y, sa * rr);
+    }
+    addBoltCircle(g, 0, -h * .452, 0, r * .978, 44, Math.max(.010, r * .008), R.dark(), 0, 1, 0);
+    addRing(g, rAtF(h * .06) * 1.004, Math.max(.014, r * .016), h * .06, R.steel());
+    addRing(g, rAtF(h * .07) * 1.002, Math.max(.006, r * .007), h * .07, R.dark());
     // Internal circumferential stiffeners and acoustic liner ribs.
     for (const y of [-h * .30, -h * .05, h * .18]) {
       const rr = y < 0 ? r : r * (1 - Math.max(0, y / h) * .65);

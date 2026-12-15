@@ -11,7 +11,7 @@
 #   android/build-apk.sh --bootstrap    # 先自动安装缺失的工具链，再构建
 #   android/build-apk.sh --clean        # 先清空 build/ 再构建
 #
-# 产物：<项目根>/build/deep-space-horizon-1.0.12.apk
+# 产物：<项目根>/build/deep-space-horizon-1.1.0.apk
 #
 # 本机（aarch64 Debian trixie / Android proot）的三个特殊点，脚本已自动处理：
 #   1. 无 root：JDK / qemu / amd64 sysroot 全部用 `apt-get download` + `dpkg-deb -x`
@@ -42,8 +42,8 @@ APP_NAME="deep-space-horizon"
 # ⚠️ 这两个值只用于【APK 文件名】。包内真正的 versionCode/versionName 来自
 #    android/AndroidManifest.xml —— aapt2 link 的 --version-code 盖不住它。
 #    改版本号时两处都要改，否则装上去还是旧版号、覆盖安装会被系统拦。
-VERSION_NAME="1.0.12"
-VERSION_CODE="13"
+VERSION_NAME="1.1.0"
+VERSION_CODE="15"
 MIN_SDK="24"
 TARGET_SDK="34"
 BT_VERSION="34.0.0"
