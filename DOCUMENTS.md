@@ -247,3 +247,7 @@ npm run build
 - **曝光**：4K 地表/岩石/植被材质整体压暗（地面 color .78/.76/.72、envMap .52、法线 1.26；岩石与草木材质色 #cbc7be/#c9d2bc），保留 4K 细节并压制过曝泛黄。
 - **实机验收**：VAB `A=22`（f5=1、isF=1、pcM=1）；抛罩后 `DB=2`，两瓣 1.4 s 时距箭体 63 m、相对速度 8.9/9.5 m/s；顶部主伞 16 幅橙白伞衣、24 根伞绳完整展开；`preview/gfx/sfs-stack.jpg`（SFS 整流罩 + 带肋级间 + 简洁 HUD）、`preview/gfx/chute-fixed.jpg`（新伞）。
 - **测试**：`npm test` 118/118；新增新伞、SFS 整流罩/级间与分离断言；旧残骸碰撞测试改用 2 s 免疫后时间。
+
+### 2.13 1.2.0 修正包 5 远端补丁（拉取 568b2f1）
+- 另一个会话推送 `568b2f1 Improve tapered interstage fairing geometry`：`mkOld` fallback 的 `isF` 改为收腰锥形壳（底 r*.985 → 顶 r*.66）+ 24 根斜肋 + 顶/底法兰 + 8 个足座；主模型仍走 `sfsRibbedShroud`。
+- 本地 `git reset --hard origin/main` 对齐远端历史（此前本地/远端为同树不同哈希的平行提交）；测试 118/118、lint 通过；同版本 APK 重打（sha256 `1589c70d09bea7e9061f8ec974d7d436afbb44344c686417218abdc6c1d6b9aa`，351MB），下载页已更新。
