@@ -2516,7 +2516,7 @@ test('separated debris collides with the rocket, other debris, and bounces on mo
   const { debrisRocketHit, debrisPairHit, stepDebrisBody } = ctx.exports;
 
   const st = { r: [100, 0, 0], v: [10, 0, 0], bot: 10, top: 10, rmax: 2, m: 50000 };
-  const d = { r: [102.5, 2.5, 0], v: [8, -8, 0], m: 500, rad: .8, t: 1, gnd: 0, _rc: 0 };
+  const d = { r: [102.5, 2.5, 0], v: [8, -8, 0], m: 500, rad: .8, t: 2, gnd: 0, _rc: 0 };
   const hit = debrisRocketHit(d, st, [1, 0, 0], [0, 1, 0], 1 / 60);
   assert.equal(hit.hit, true, 'Debris must collide with the rocket capsule');
   assert.ok(hit.impact > 5, 'Relative closing speed must feed the impact');
@@ -2631,7 +2631,7 @@ test('compact UI: one More sheet, simple/expert modes, music auto default and pi
 test('visual quality: 4K-first local PBR, denser ground detail, god rays and deeper SSR', () => {
   for (const sym of [
     "urls=[spec.base+'_'+c+'.webp',spec.base+'_'+c+'.jpg',cdnU].filter(Boolean)",
-    'normalScale:new T.Vector2(1.38,1.38)',
+    'normalScale:new T.Vector2(1.26,1.26)',
     'const NR=XSOFT?56:(X_MOB?84:112),NA=XSOFT?72:(X_MOB?110:144)',
     'const N=XSOFT?260:(X_MOB?560:980)',
     'const N2=XSOFT?40:(X_MOB?96:200)',
@@ -2640,4 +2640,33 @@ test('visual quality: 4K-first local PBR, denser ground detail, god rays and dee
     "mode==='fl'?godRayArgs(cam,'fl'):null"
   ]) assert.ok(html.includes(sym), 'Missing visual-quality symbol: ' + sym);
   assert.ok(html.includes('/2k/') && html.includes('_2k.'), 'Online CDN fallback should request 2K maps');
+});
+
+test('parachute overhaul: gores, connected risers, reefed inflation, multi-canopy, collapse and drag-aware ETA', () => {
+  const model = fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js', import.meta.url), 'utf8');
+  for (const sym of [
+    'function chuteCanopyGeo', 'function makeParachute', 'SFS 风格伞衣', '16 片纵向伞幅',
+    'T.LineSegments', 'anchors.push', 'gp.drogue.visible', 'gp.mesh.scale.set', 'cn.userData.anim',
+    "d.id === 'pcQuad'", "d.id === 'pcL'", 'baseY - .02', 'gnd ? Math.max(1.2'
+  ]) assert.ok(model.includes(sym), 'Missing parachute-overhaul symbol: ' + sym);
+  for (const sym of [
+    'p.chT=(p.chT||0)+h;p.dk=cl((p.chT-.28)/.82,0,1)', "c.userData.anim(p.dk||0,NOW,S.gnd)",
+    'computeParachuteDragArea(FP)+.4*PI*S.rmax*S.rmax', "（含伞）", "['pcM','u',0]"
+  ]) assert.ok(html.includes(sym), 'Missing chute wiring: ' + sym);
+  assert.ok(!html.includes("['pcR','r',3,.785,2,.35]"), 'Preset should use the top main canopy, not the offset side pack');
+});
+
+test('SFS ribbed interstage, two independent fairing halves and clean separation impulses are wired', () => {
+  const model = fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js', import.meta.url), 'utf8');
+  for (const sym of [
+    'function sfsRibbedShroud', 'function sfsFairingHalf', 'function makeSfsFairingModel',
+    'sfs-ribbed-interstage-shell', 'sfs_f5_shell', 'fairingHalf = half', 'separableShell = true',
+    'payload-fairing-left-shell-half', 'payload-fairing-right-shell-half', 'if (d.id === \'isF\') { sfsRibbedShroud(d, g); return; }',
+    "if (d.id === 'f5') { makeSfsFairingModel(d, g); return; }"
+  ]) assert.ok(model.includes(sym), 'Missing SFS model symbol: ' + sym);
+  for (const sym of [
+    'halves.length!==2', 'outW,7.4+Math.random()*2.8', 'locOff=new T.Vector3(p.x+side*r*.52',
+    '两瓣独立飞离', 'DB.push({g,b:S.b', 'd.fair?3.5:1.7', 'rl>.2?cx/rl*2.4:0,-6.2',
+    "t:'🛡 抛离整流罩'", "nm:'SFS 带肋级间段 3.7 m'", "nm:'SFS 载荷整流罩 5.2 m（两瓣蚌壳）'"
+  ]) assert.ok(html.includes(sym), 'Missing SFS separation wiring: ' + sym);
 });
