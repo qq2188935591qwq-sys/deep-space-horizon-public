@@ -826,8 +826,7 @@ function sfsRibbedShroud(d, g) {
   const ribD = RM('sfs_ribbed_groove', '#7c838e', .46, .42);
   const dark = R.dark(), alu = R.aluminum(), steel = R.steel(), gold = R.gold();
   const prof = [[r * .90, -h * .50], [r * 1.035, -h * .46], [r * 1.035, -h * .20], [r * .995, h * .14], [r * .95, h * .36], [r * .90, h * .47], [r * .82, h * .50]];
-  const pts = prof.map(p => new T.Vector2(p[0], p[1]));
-  const sh = lathe(g, pts, shell, 0, 0, 0, 112, 'sfs-ribbed-interstage-shell'); sh.material.side = T.DoubleSide;
+  const sh = lathe(g, prof, shell, 0, 0, 0, 112, 'sfs-ribbed-interstage-shell'); sh.material.side = T.DoubleSide;
   const rAt = (y) => { for (let i = 1; i < prof.length; i++) { const a = prof[i - 1], b = prof[i]; if (y >= a[1] && y <= b[1]) return a[0] + (b[0] - a[0]) * (y - a[1]) / Math.max(1e-6, b[1] - a[1]); } return r; };
   // 底部锯齿环 + 齿块
   const nT = 32;

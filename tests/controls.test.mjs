@@ -302,11 +302,11 @@ function loadNamedFn(name) {
   return ctx.exports;
 }
 
-test('pickDefaultQuality unlocks ultra default on flagship mobile/desktop while protecting low-RAM and software WebGL', () => {
+test('pickDefaultQuality unlocks ultra default on desktop, defaults mobile to high for FPS, and protects low-RAM/software WebGL', () => {
   const pick = loadNamedFn('pickDefaultQuality');
   assert.equal(pick({ isSoft: false, isMobile: false, memGB: 16 }), 3, 'High-RAM desktop defaults to ultra');
   assert.equal(pick({ isSoft: false, isMobile: false, memGB: 5 }), 2, 'Mid-RAM device defaults to high');
-  assert.equal(pick({ isSoft: false, isMobile: true, memGB: 8 }), 3, 'Flagship 8GB+ mobile defaults to ultra');
+  assert.equal(pick({ isSoft: false, isMobile: true, memGB: 8 }), 2, 'Mobile defaults to high (2K textures/no SSR) instead of ultra, to protect frame rate');
   assert.equal(pick({ isSoft: false, isMobile: true, memGB: 4 }), 1, 'Low-RAM 4GB mobile defaults to medium');
   assert.equal(pick({ isSoft: false, isMobile: false, memGB: 4 }), 1, 'Low-RAM device defaults to medium');
   assert.equal(pick({ isSoft: true, isMobile: false, memGB: 16 }), 1, 'Software WebGL defaults to medium');
@@ -314,16 +314,17 @@ test('pickDefaultQuality unlocks ultra default on flagship mobile/desktop while 
   assert.equal(pick({ saved: '99', isMobile: false, memGB: 16 }), 3, 'Out-of-range saved quality clamps cleanly');
 });
 
-test('computeTexBudget unlocks 4K hero/planetary maps on flagship while respecting low-RAM and MAX_TEXTURE_SIZE', () => {
+test('computeTexBudget keeps desktop 4K but caps mobile maps at 2K, respecting low-RAM and MAX_TEXTURE_SIZE', () => {
   const budget = loadNamedFn('computeTexBudget');
-  // Medium tier / 4GB mobile stays bounded at 2048 hero / 1024 secondary
-  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 4, qLevel: 1, key: 'earth' }), 2048);
-  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 4, qLevel: 1, key: 'earthBump' }), 1024);
-  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 4, qLevel: 1, key: 'venus' }), 1024);
+  // Medium tier / 4GB mobile stays bounded at 1024 hero / 512 secondary
+  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 4, qLevel: 1, key: 'earth' }), 1024);
+  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 4, qLevel: 1, key: 'earthBump' }), 512);
+  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 4, qLevel: 1, key: 'venus' }), 512);
 
-  // Flagship mobile & desktop ultra get 4096 hero & planetary maps and 2048 secondary maps
-  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 8, qLevel: 3, key: 'earth' }), 4096);
-  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 8, qLevel: 3, key: 'earthClouds' }), 2048);
+  // Mobile is capped at 2048 hero / 1024 secondary even at ultra (memory bandwidth + FPS guard)
+  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 8, qLevel: 3, key: 'earth' }), 2048);
+  assert.equal(budget({ maxTex: 16384, isMobile: true, memGB: 8, qLevel: 3, key: 'earthClouds' }), 1024);
+  // Desktop ultra keeps 4096 hero & planetary maps and 2048 secondary maps
   assert.equal(budget({ maxTex: 16384, isMobile: false, memGB: 16, qLevel: 3, key: 'earth' }), 4096);
   assert.equal(budget({ maxTex: 16384, isMobile: false, memGB: 16, qLevel: 3, key: 'venus' }), 4096);
   assert.equal(budget({ maxTex: 16384, isMobile: false, memGB: 16, qLevel: 3, key: 'ceres' }), 4096);
@@ -587,7 +588,9 @@ test('ignition button preserves current throttle instead of forcing 100%', () =>
   const igLine = html.match(/\$\('#ig'\)\.onclick=[^\n]+/);
   assert.ok(igLine, '#ig click handler must exist');
   assert.ok(!/S\.thr\s*=/.test(igLine[0]), '#ig click handler must never overwrite S.thr');
-  assert.ok(igLine[0].includes('S.ig=S.ig?0:1'), '#ig click handler toggles S.ig');
+  assert.ok(igLine[0].includes('if(S.ig){S.ig=0') && igLine[0].includes('S.ig=1'), '#ig click handler toggles S.ig');
+  assert.ok(igLine[0].includes('第 '), 'ignition feedback must name the active stage');
+  assert.ok(igLine[0].includes('上面级在分离后点火'), 'ignition feedback must explain that upper-stage engines ignite after separation');
 });
 
 test('rocketMotionDir clears hull bounds and switches cleanly between surface-relative and orbital frames', () => {
@@ -2041,10 +2044,10 @@ test('Phase 1 CC0 asset pipeline, unified 2K surface texture budget guard, WebP 
     assert.ok(html.includes(sym), `Missing Phase 1 symbol: ${sym}`);
   }
 
-  // computeSurfaceTexBudget delivers 4K (4096) on flagship 6GB+ mobile & desktop ultra while keeping 2K (2048) default/opt-out and 512 software fallback
+  // computeSurfaceTexBudget delivers 4K on desktop ultra, caps mobile at 2K (or 1K at medium), keeps 512 software fallback
   const surfBudget = loadNamedFn('computeSurfaceTexBudget');
-  assert.equal(surfBudget({ maxTex: 16384, isSoft: false, isMobile: true, memGB: 4, qLevel: 1, allow4k: false }), 2048);
-  assert.equal(surfBudget({ maxTex: 16384, isSoft: false, isMobile: true, memGB: 8, qLevel: 3, allow4k: true }), 4096);
+  assert.equal(surfBudget({ maxTex: 16384, isSoft: false, isMobile: true, memGB: 4, qLevel: 1, allow4k: false }), 1024);
+  assert.equal(surfBudget({ maxTex: 16384, isSoft: false, isMobile: true, memGB: 8, qLevel: 3, allow4k: true }), 2048);
   assert.equal(surfBudget({ maxTex: 16384, isSoft: false, isMobile: false, memGB: 16, qLevel: 3, allow4k: false }), 2048);
   assert.equal(surfBudget({ maxTex: 16384, isSoft: false, isMobile: false, memGB: 16, qLevel: 3, allow4k: true }), 4096);
   assert.equal(surfBudget({ maxTex: 8192, isSoft: true, isMobile: false, memGB: 16, qLevel: 2, allow4k: true }), 512);
@@ -2181,6 +2184,7 @@ test('Phase 3 adaptive frame-time governor, biome-aware decals, scan laser VFX, 
 
   const ctx = {
     cl: (x, a, b) => Math.min(b, Math.max(a, x)),
+    X_MOB: true,
     Math, Object, Number, exports: null,
   };
   vm.runInNewContext(
@@ -2189,27 +2193,21 @@ test('Phase 3 adaptive frame-time governor, biome-aware decals, scan laser VFX, 
   );
   const { computeAdaptivePerfStep, getSurfaceDecalPalette } = ctx.exports;
 
-  // Sustained slow frames (>30ms) step down tiers 0 -> 1 -> 2 -> 3 across all quality levels
+  // Mobile reacts to one slow second (ewma > 21ms) and can jump two tiers on severe drops (>36ms)
   let st = { tier: 0, lowTicks: 0, okTicks: 0, ewmaMs: 36 };
   st = computeAdaptivePerfStep(st, { qLevel: 3, isSoft: false, isMobile: true, dpr: 2 });
-  assert.equal(st.tier, 0);
-  assert.equal(st.lowTicks, 1);
-  st = computeAdaptivePerfStep({ ...st, ewmaMs: 36 }, { qLevel: 3, isSoft: false, isMobile: true, dpr: 2 });
   assert.equal(st.tier, 1);
   assert.equal(st.changed, true);
-  assert.ok(st.fxScale < 1.25 && st.treeScale < 1.18, 'Tier 1 must scale down FX and foliage LOD');
+  assert.equal(st.lowTicks, 0);
+  assert.ok(st.fxScale < .9 && st.treeScale < .95, 'Mobile tier 1 scales down FX and foliage LOD');
+  assert.ok(st.pixelRatio <= 1.9 && st.pixelRatio >= 0.78, 'Mobile tier 1 lowers DPR within mobile caps');
 
-  // Step through tier 2 and tier 3
   st = computeAdaptivePerfStep({ ...st, ewmaMs: 38 }, { qLevel: 3, isSoft: false, isMobile: true, dpr: 2 });
-  st = computeAdaptivePerfStep({ ...st, ewmaMs: 38 }, { qLevel: 3, isSoft: false, isMobile: true, dpr: 2 });
-  assert.equal(st.tier, 2);
-  assert.ok(st.pixelRatio < 2 && st.pixelRatio >= 0.85, 'Tier 2 lowers DPR while respecting mobile minPR 0.85');
-
-  st = computeAdaptivePerfStep({ ...st, ewmaMs: 42 }, { qLevel: 3, isSoft: false, isMobile: true, dpr: 2 });
-  st = computeAdaptivePerfStep({ ...st, ewmaMs: 42 }, { qLevel: 3, isSoft: false, isMobile: true, dpr: 2 });
-  assert.equal(st.tier, 3);
-  assert.equal(st.shadowSize, 1024, 'Tier 3 caps shadow map size at 1024');
-  assert.ok(st.pixelRatio >= 0.85, 'Tier 3 DPR respects floor');
+  assert.equal(st.tier, 3, 'Severe mobile slowdown (>36ms) can jump two tiers at once');
+  assert.equal(st.changed, true);
+  assert.ok(st.pixelRatio >= 0.78, 'Tier 3 DPR respects mobile floor 0.78');
+  assert.ok(st.shadowSize <= 768, 'Mobile tier 3 caps shadow map at 768');
+  assert.equal(st.bloom, false, 'Tier 3 disables post-processing bloom');
 
   // Desktop respects minPR 1.0
   const desk = computeAdaptivePerfStep({ tier: 2, lowTicks: 1, okTicks: 0, ewmaMs: 40 }, { qLevel: 0, isSoft: false, isMobile: false, dpr: 1 });
@@ -2240,7 +2238,7 @@ test('Phase 3 adaptive frame-time governor, biome-aware decals, scan laser VFX, 
   // Verify Phase 3 hooks & unified 2K LRU budget symbols in index.html
   for (const sym of [
     'SCAN_FX', 'stepScanFx', 'emitRoverSurfaceParticles', 'recenter', 'stampScanRing',
-    'uSurfAlt', 'PERF_GOV', 'stepPerfGovernor', 'evictOldPbr', 'unifiedTarget:2048', '_lodBase',
+    'uSurfAlt', 'PERF_GOV', 'stepPerfGovernor', 'evictOldPbr', 'unifiedTarget:2048', '_lodBase', 'function loopFrame', 'function loop(now){try{loopFrame(now)}catch(e)',
   ]) {
     assert.ok(html.includes(sym), `Missing Phase 3 symbol: ${sym}`);
   }
@@ -2632,13 +2630,17 @@ test('visual quality: 4K-first local PBR, denser ground detail, god rays and dee
   for (const sym of [
     "urls=[spec.base+'_'+c+'.webp',spec.base+'_'+c+'.jpg',cdnU].filter(Boolean)",
     'normalScale:new T.Vector2(1.26,1.26)',
-    'const NR=XSOFT?56:(X_MOB?84:112),NA=XSOFT?72:(X_MOB?110:144)',
-    'const N=XSOFT?260:(X_MOB?560:980)',
-    'const N2=XSOFT?40:(X_MOB?96:200)',
-    'function godRayArgs', 'uSunPos', 'uGodCol', 'uGod', 'for(int i=0;i<12;i++)',
-    'ssrSteps:6', 'for(int i=1;i<=6;i++)', 'const god=enabled&&q>=2&&tier<2',
+    'const NR=XSOFT?48:(X_MOB?68:112),NA=XSOFT?64:(X_MOB?88:144)',
+    'const N=XSOFT?260:(X_MOB?380:980)',
+    'const N2=XSOFT?40:(X_MOB?64:200)',
+    'function godRayArgs', 'uSunPos', 'uGodCol', 'uGod', 'uGodSteps', 'for(int i=0;i<12;i++)',
+    'ssrSteps:6', 'for(int i=1;i<=6;i++)',
+    'const god=enabled&&(mob?q>=3:q>=2)&&tier<2',
     "mode==='fl'?godRayArgs(cam,'fl'):null"
   ]) assert.ok(html.includes(sym), 'Missing visual-quality symbol: ' + sym);
+  assert.ok(html.includes('ssao=enabled&&hasDepth&&q>=2&&tier<2&&!mob') && html.includes('ssr=enabled&&hasDepth&&q>=3&&tier===0&&isW2&&!mob'), 'Mobile must skip SSAO/SSR');
+  assert.ok(html.includes('if(o.isMobile)return Math.min(cap,q<=1?1024:2048);'), 'Mobile surface PBR must be capped at 2K');
+  assert.ok(html.includes("if(o.isMobile)lim=q<=1?(hero?1024:512):(hero?2048:1024);"), 'Mobile planet textures must be capped at 2K');
   assert.ok(html.includes('/2k/') && html.includes('_2k.'), 'Online CDN fallback should request 2K maps');
 });
 
@@ -2658,6 +2660,7 @@ test('parachute overhaul: gores, connected risers, reefed inflation, multi-canop
 
 test('SFS ribbed interstage, two independent fairing halves and clean separation impulses are wired', () => {
   const model = fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js', import.meta.url), 'utf8');
+  assert.ok(model.includes("lathe(g, prof, shell, 0, 0, 0, 112, 'sfs-ribbed-interstage-shell')"), 'isF outer shell must be built from raw profile arrays; passing Vector2[] makes lathe read undefined and leaves an empty cage');
   for (const sym of [
     'function sfsRibbedShroud', 'function sfsFairingHalf', 'function makeSfsFairingModel',
     'sfs-ribbed-interstage-shell', 'sfs_f5_shell', 'fairingHalf = half', 'separableShell = true',
