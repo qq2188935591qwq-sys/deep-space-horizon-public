@@ -1428,15 +1428,15 @@ function makeParachute(d, g) {
   box.rotation.y = PI / 4;
   const cn = new T.Group(); cn.name = 'cn'; cn.visible = false;
   const area = d.a || 1600;
-  const R = cl(1.45 + Math.sqrt(area / 1600) * .62, 1.5, 3.05);
-  const H = cl(R * 2.05, 3.6, 6.6);
+  const CR = cl(1.45 + Math.sqrt(area / 1600) * .62, 1.5, 3.05);
+  const H = cl(CR * 2.05, 3.6, 6.6);
   const mat = new T.MeshStandardMaterial({ map: chuteTex(), side: T.DoubleSide, roughness: .84, metalness: 0 });
   const canGeo = chuteCanopyGeo();
   // SFS 式多伞：pcQuad 四伞；pcL 双伞；其余单伞
   let specs;
-  if (d.id === 'pcQuad') specs = [[-R * .78, -R * .78], [R * .78, -R * .78], [-R * .78, R * .78], [R * .78, R * .78]].map(q => ({ x: q[0], z: q[1], R: R * .72 }));
-  else if (d.id === 'pcL') specs = [[-R * .62, 0], [R * .62, 0]].map(q => ({ x: q[0], z: q[1], R: R * .78 }));
-  else specs = [{ x: 0, z: 0, R: R }];
+  if (d.id === 'pcQuad') specs = [[-CR * .78, -CR * .78], [CR * .78, -CR * .78], [-CR * .78, CR * .78], [CR * .78, CR * .78]].map(q => ({ x: q[0], z: q[1], R: CR * .72 }));
+  else if (d.id === 'pcL') specs = [[-CR * .62, 0], [CR * .62, 0]].map(q => ({ x: q[0], z: q[1], R: CR * .78 }));
+  else specs = [{ x: 0, z: 0, R: CR }];
   const groups = [], anchors = [], segs = [];
   for (let si = 0; si < specs.length; si++) {
     const sp = specs[si], can = new T.Group();

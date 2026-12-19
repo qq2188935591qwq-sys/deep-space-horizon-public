@@ -258,4 +258,9 @@ npm run build
 - **UI**：飞行快速存档面板新增「🛰 已发射航天器」列表，可`接管`/`切换`分离体；`switchDetachedVessel` 要校验/重建目标后再交接。
 - **自适应几何**：`RocketModel.resolveAdaptivePartSpec/buildAdaptivePart`：整流罩按载荷直径/高度包络，级间段按上下直径生成收腰壳（`lowerR/upperR`）；`makeInterstage` 读取自适应半径。
 - **分离物理**：`RCS.massProperties/balanceSeparationImpulse/separationAngularResponse`：质量加权质心、动量守恒反冲、离轴冲量矩；`jet` 与整流罩抛离接入。
-- **工程**：`scripts/check-inline-scripts.mjs`、`package.json` lint 扩展、`src/flight/**` workflow 触发、新增 3 个测试文件；`npm test` **162/162**，lint 通过；APK 重打 366,694,692 字节，sha256 `94771f5daf8036d5c4c8a8cb8c162c6421d236050c3ece0be3324584730af5e9`。
+- **工程**：`scripts/check-inline-scripts.mjs`、`package.json` lint 扩展、`src/flight/**` workflow 触发、新增 3 个测试文件；`npm test` **162/162**，lint 通过；APK 重打 366,694,692 字节，sha256 `3b042b0b4ebf64aa8c841aa7e49e9b6ff27f30da7d81c6155a70093ba4c47439`。
+
+### 2.15 组件 3D 图鉴与降落伞构建修复
+- 新增 `preview/parts-all.html`：全部 166 件组件在线 3D 图鉴（Three.js 查看器，分类下拉/切换/自动旋转/拖拽缩放），默认展示 f5；`preview/parts.html` 保留 2026-12 新部件专用图鉴。
+- 离线查看包 `dist/component-models-viewer.zip`（约 210KB）：查看器 + `rocket-model-v3.js` + `three.min.js` + 说明。
+- 修复 `makeParachute` 中局部 `const R` 与模块外层 `R` 材质的 TDZ 冲突（6 个降落伞部件之前会静默回退 mkOld）；改名 `CR` 后全量构建 **166/166 通过**，游戏内新伞模型真正生效；APK 重打 sha256 `3b042b0b4ebf64aa8c841aa7e49e9b6ff27f30da7d81c6155a70093ba4c47439`。
