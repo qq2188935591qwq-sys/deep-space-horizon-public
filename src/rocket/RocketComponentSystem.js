@@ -3,6 +3,38 @@
   'use strict';
   const finite=n=>typeof n==='number'&&Number.isFinite(n);
   const radius=d=>Math.max(.01,finite(d&&d.r)?d.r:0);
+  function massProperties(parts){
+    let mass=0,x=0,y=0,z=0;
+    if(!Array.isArray(parts))return {mass:0,center:[0,0,0]};
+    for(const p of parts){
+      if(!p||!p.d)continue;
+      const m=(finite(p.d.m)?p.d.m:0)+(finite(p.f)?p.f:0);
+      if(!(m>0))continue;
+      const px=finite(p.x)?p.x:0,py=finite(p.y)?p.y:0,pz=finite(p.z)?p.z:0;
+      mass+=m;x+=px*m;y+=py*m;z+=pz*m;
+    }
+    return {mass,center:mass>0?[x/mass,y/mass,z/mass]:[0,0,0]};
+  }
+  function balanceSeparationImpulse(separatedMass,remainingMass,deltaV){
+    const ms=Number(separatedMass),mr=Number(remainingMass);
+    const dv=Array.isArray(deltaV)?deltaV:[0,0,0];
+    if(!finite(ms)||!finite(mr)||ms<=0||mr<0||dv.length!==3||!dv.every(finite))
+      return {ok:false,separatedDeltaV:[0,0,0],remainingDeltaV:[0,0,0]};
+    const recoil=mr>0?-ms/mr:0;
+    return {ok:true,separatedDeltaV:dv.slice(),remainingDeltaV:dv.map(v=>v*recoil)};
+  }
+
+  function separationAngularResponse(separatedMass,remainingMass,separatedOffset,remainingOffset,impulseDeltaV,separatedRadius,remainingRadius){
+    const ms=Number(separatedMass),mr=Number(remainingMass),rs=separatedOffset,rr=remainingOffset,dv=impulseDeltaV;
+    const vec=v=>Array.isArray(v)&&v.length===3&&v.every(finite);
+    if(!finite(ms)||!finite(mr)||ms<=0||mr<=0||!vec(rs)||!vec(rr)||!vec(dv))
+      return {ok:false,separatedDeltaW:[0,0,0],remainingDeltaW:[0,0,0]};
+    const J=dv.map(v=>v*ms),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const Is=Math.max(1e-6,.4*ms*Math.max(1e-4,Number(separatedRadius)||.1)**2);
+    const Ir=Math.max(1e-6,.4*mr*Math.max(1e-4,Number(remainingRadius)||.1)**2);
+    const ts=cross(rs,J),tr=cross(rr,J.map(v=>-v));
+    return {ok:true,separatedDeltaW:ts.map(v=>v/Is),remainingDeltaW:tr.map(v=>v/Ir)};
+  }
   function canRadialAttach(part,host){
     if(!part||!host)return false;
     const hk=host.k,pk=part.k;
@@ -96,5 +128,5 @@
     for(const p of kept)if(p.par>=0)p.par=map.has(p.par)?map.get(p.par):-1;
     return kept;
   }
-  root.RocketComponentSystem={canRadialAttach,canAxialAttach,canPayloadFairingAttach,canInterstageAttach,validateAssembly,collectSubtree,remapParents};
+  root.RocketComponentSystem={canRadialAttach,canAxialAttach,canPayloadFairingAttach,canInterstageAttach,validateAssembly,collectSubtree,remapParents,massProperties,balanceSeparationImpulse,separationAngularResponse};
 })(globalThis);

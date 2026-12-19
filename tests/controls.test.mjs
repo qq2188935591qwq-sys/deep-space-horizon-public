@@ -2666,7 +2666,7 @@ test('SFS ribbed interstage, two independent fairing halves and clean separation
   ]) assert.ok(model.includes(sym), 'Missing SFS model symbol: ' + sym);
   for (const sym of [
     'halves.length!==2', 'outW,7.4+Math.random()*2.8', 'locOff=new T.Vector3(p.x+side*r*.52',
-    '两瓣独立飞离', 'DB.push({g,b:S.b', 'd.fair?3.5:1.7', 'rl>.2?cx/rl*2.4:0,-6.2',
+    '两瓣独立飞离', 'DB.push({id:nextDetachedId(),persistent:true,parts:[{id:p.d.id,fairingHalf:side', 'd.fair?3.5:1.7', 'rl>.2?cx/rl*2.4:0,-6.2',
     "t:'🛡 抛离整流罩'", "nm:'SFS 带肋级间段 3.7 m'", "nm:'SFS 载荷整流罩 5.2 m（两瓣蚌壳）'"
   ]) assert.ok(html.includes(sym), 'Missing SFS separation wiring: ' + sym);
 });

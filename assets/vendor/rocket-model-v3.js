@@ -66,14 +66,57 @@ function tkBump() {
 }
 function chuteTex() {
   if (TEX.chute) return TEX.chute;
-  return TEX.chute = canvasTex(256, 256, (x, w, h) => {
-    x.fillStyle = '#e8e0d0'; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 12; i++) {
-      x.fillStyle = i % 2 ? '#d9662e' : '#f2eee4';
-      x.beginPath(); x.moveTo(w / 2, h / 2);
-      x.arc(w / 2, h / 2, w * .52, i * PI / 6, (i + 1) * PI / 6); x.fill();
+  return TEX.chute = canvasTex(1024, 512, (x, w, h) => {
+    // SFS 风格伞衣：16 片纵向伞幅（橙白相间），从伞顶到伞裙；加缝线、布纹和裙边
+    const n = 16, bw = w / n;
+    for (let i = 0; i < n; i++) {
+      const x0 = i * bw;
+      const orange = i % 2 === 0;
+      const g = x.createLinearGradient(x0, 0, x0 + bw, 0);
+      if (orange) { g.addColorStop(0, '#d94d18'); g.addColorStop(.32, '#ff7a32'); g.addColorStop(.62, '#ff8a3f'); g.addColorStop(1, '#c84412'); }
+      else { g.addColorStop(0, '#cfc8b8'); g.addColorStop(.34, '#fbf6e8'); g.addColorStop(.65, '#f3ecdb'); g.addColorStop(1, '#c9c1b0'); }
+      x.fillStyle = g; x.fillRect(x0, 0, bw + .6, h);
+      x.fillStyle = orange ? 'rgba(90,28,8,.22)' : 'rgba(95,84,62,.18)';
+      x.fillRect(x0, 0, 2.2, h);
+      x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(x0 + bw * .28, 0, bw * .16, h);
+      x.fillStyle = 'rgba(40,30,20,.16)'; x.fillRect(x0 + bw * .78, 0, 2.0, h);
     }
+    // 横向缝合线与布面褶皱
+    for (const yy of [h * .16, h * .31, h * .46, h * .61]) {
+      x.strokeStyle = 'rgba(62,48,32,.22)'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(0, yy); x.lineTo(w, yy); x.stroke();
+      x.strokeStyle = 'rgba(255,250,235,.28)'; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(0, yy + 2); x.lineTo(w, yy + 2); x.stroke();
+    }
+    for (let i = 0; i < 900; i++) {
+      const xx = Math.random() * w, yy = Math.random() * h, len = 6 + Math.random() * 34;
+      x.strokeStyle = Math.random() < .5 ? 'rgba(255,255,255,.07)' : 'rgba(40,28,16,.09)';
+      x.lineWidth = 1 + Math.random() * 1.2;
+      x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + (Math.random() - .5) * 4, yy + len); x.stroke();
+    }
+    // 裙边（加深）
+    const sg = x.createLinearGradient(0, h * .86, 0, h);
+    sg.addColorStop(0, 'rgba(30,22,14,0)'); sg.addColorStop(1, 'rgba(30,22,14,.42)');
+    x.fillStyle = sg; x.fillRect(0, h * .86, w, h * .14);
+    x.fillStyle = 'rgba(238,232,220,.75)'; x.fillRect(0, h * .865, w, 3);
   });
+}
+function chuteCanopyGeo() {
+  if (TEX.chuteCanopyGeo) return TEX.chuteCanopyGeo;
+  const geo = new T.SphereGeometry(1, 48, 20, 0, PI * 2, 0, PI / 2);
+  const pa = geo.attributes.position;
+  for (let i = 0; i < pa.count; i++) {
+    let x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
+    const rr = Math.hypot(x, z);
+    if (rr > 1e-4) {
+      const a = Math.atan2(z, x), rim = Math.pow(1 - y, 5);
+      const sc = 1 + .075 * Math.cos(12 * a) * rim;
+      x *= sc; z *= sc;
+    }
+    pa.setX(i, x); pa.setZ(i, z);
+  }
+  pa.needsUpdate = true; geo.computeVertexNormals();
+  return TEX.chuteCanopyGeo = geo;
 }
 function glowTex() {
   if (TEX.glow) return TEX.glow;
@@ -774,8 +817,145 @@ function makePod(d, g) {
     addWindow(g, r * .27, h * .12, r * .83, r * .085, .1);
   }
 }
+/* ---------- SFS 风格带肋级间段 / 整流罩（两片独立蚌壳 + 带肋罩基） ---------- */
+function sfsRibbedShroud(d, g) {
+  // 带肋锥形级间段 / 整流罩基座：白色壳体 + 纵向肋条 + 底部齿环 + 顶/底法兰 + 箭头标
+  const r = d.r, h = d.h;
+  const shell = RM('sfs_ribbed_shell_' + d.id, '#e6e9ee', .30, .46, paintTexture('#e6e9ee', 'fine'));
+  const rib = RM('sfs_ribbed_rib', '#cbd0d8', .40, .44, paintTexture('#cbd0d8', 'fine'));
+  const ribD = RM('sfs_ribbed_groove', '#7c838e', .46, .42);
+  const dark = R.dark(), alu = R.aluminum(), steel = R.steel(), gold = R.gold();
+  const prof = [[r * .90, -h * .50], [r * 1.035, -h * .46], [r * 1.035, -h * .20], [r * .995, h * .14], [r * .95, h * .36], [r * .90, h * .47], [r * .82, h * .50]];
+  const pts = prof.map(p => new T.Vector2(p[0], p[1]));
+  const sh = lathe(g, pts, shell, 0, 0, 0, 112, 'sfs-ribbed-interstage-shell'); sh.material.side = T.DoubleSide;
+  const rAt = (y) => { for (let i = 1; i < prof.length; i++) { const a = prof[i - 1], b = prof[i]; if (y >= a[1] && y <= b[1]) return a[0] + (b[0] - a[0]) * (y - a[1]) / Math.max(1e-6, b[1] - a[1]); } return r; };
+  // 底部锯齿环 + 齿块
+  const nT = 32;
+  for (let i = 0; i < nT; i++) {
+    const a = i / nT * PI * 2, ca = Math.cos(a), sa = Math.sin(a), y = -h * .485, rr = r * 1.01;
+    const tooth = addBox(g, r * .105, h * .062, r * .06, i % 2 ? steel : rib, ca * rr, y, sa * rr); tooth.rotation.y = -a; tooth.rotation.z = .22;
+    if (i % 2 === 0) { const gv = addBox(g, r * .026, h * .10, r * .035, dark, ca * r * 1.045, y + h * .04, sa * r * 1.045); gv.rotation.y = -a; }
+  }
+  // 纵向肋条（32 根）+ 阴影槽
+  const nR = 32;
+  for (let i = 0; i < nR; i++) {
+    const a = i / nR * PI * 2, ca = Math.cos(a), sa = Math.sin(a), y0 = -h * .40, y1 = h * .36, ym = (y0 + y1) * .5, hh = y1 - y0;
+    const rr = rAt(ym) * 1.025;
+    const rb = addBox(g, r * .060, hh, r * .072, rib, ca * rr, ym, sa * rr); rb.rotation.y = -a;
+    const gv = addBox(g, r * .022, hh * .94, r * .030, ribD, ca * (rr + r * .040), ym, sa * (rr + r * .040)); gv.rotation.y = -a;
+  }
+  // 法兰、箍带、螺栓
+  addRing(g, r * 1.045, Math.max(.036, r * .030), -h * .445, alu);
+  addRing(g, r * 1.010, Math.max(.030, r * .024), -h * .385, dark);
+  addRing(g, r * .962, Math.max(.034, r * .028), h * .365, alu);
+  addRing(g, r * .912, Math.max(.028, r * .022), h * .465, dark);
+  addBoltCircle(g, 0, -h * .405, 0, r * 1.05, 48, Math.max(.013, r * .011), steel, 0, 1, 0);
+  addBoltCircle(g, 0, h * .40, 0, r * .98, 40, Math.max(.011, r * .009), steel, 0, 1, 0);
+  addCylinder(g, r * .84, r * .87, h * .055, steel, 0, h * .455, 0, 64, true);
+  addCylinder(g, r * .80, r * .84, h * .04, dark, 0, h * .495, 0, 48, true);
+  addCylinder(g, r * .86, r * .90, h * .05, dark, 0, -h * .47, 0, 48, true);
+  // 前后箭头标（SFS 风格方向标记）
+  for (const side of [-1, 1]) {
+    const y = h * .15, zz = side * rAt(y) * 1.048;
+    const pn = addBox(g, r * .38, h * .17, .024, dark, 0, y, zz);
+    const a1 = addBox(g, r * .095, h * .045, .030, alu, -r * .085, y + h * .022, zz + side * .008); a1.rotation.z = -.72;
+    const a2 = addBox(g, r * .095, h * .045, .030, alu, r * .085, y + h * .022, zz + side * .008); a2.rotation.z = .72;
+    const a3 = addBox(g, r * .045, h * .075, .030, alu, 0, y - h * .018, zz + side * .008);
+  }
+  // 侧向检修口与小管线
+  for (const a of [PI * .65, PI * 1.35, PI * 1.72]) {
+    const ca = Math.cos(a), sa = Math.sin(a), y = -h * .04, rr = rAt(y) * 1.045;
+    addBox(g, r * .24, h * .13, .020, R.grey(), ca * rr, y, sa * rr).rotation.y = PI / 2 - a;
+    addBox(g, r * .18, h * .085, .024, dark, ca * rr * 1.006, y, sa * rr * 1.006).rotation.y = PI / 2 - a;
+  }
+  for (const a of [PI * .28, PI * .78]) {
+    const ca = Math.cos(a), sa = Math.sin(a), seg = [];
+    for (let j = 0; j <= 8; j++) { const y = -h * .30 + j * h * .56 / 8; seg.push([ca * rAt(y) * 1.052, y, sa * rAt(y) * 1.052]); }
+    addTube(g, seg, Math.max(.014, r * .013), steel, 40, 7);
+  }
+  // 底部热防护环
+  addRing(g, r * .78, Math.max(.022, r * .016), -h * .495, gold);
+}
+function sfsFairingHalf(d, half) {
+  // half=+1：x≥0 一瓣；half=-1：x≤0 一瓣。每瓣自带半个带肋罩基、分离缝、锁扣，无共用骨架。
+  const r = d.r, h = d.h;
+  const hg = new T.Group();
+  hg.name = half > 0 ? 'payload-fairing-left-shell-half' : 'payload-fairing-right-shell-half';
+  hg.userData.fairingHalf = half; hg.userData.separableShell = true;
+  const shell = RM('sfs_f5_shell', d.c || '#eef1f5', .26, .43, paintTexture(d.c || '#eef1f5', 'fine'));
+  const rib = RM('sfs_f5_rib', '#cfd4dc', .40, .45, paintTexture('#cfd4dc', 'fine'));
+  const dark = R.dark(), alu = R.aluminum(), steel = R.steel(), grey = R.grey();
+  const prof = [[.008, -h * .5], [r * .925, -h * .5], [r * .995, -h * .455], [r, -h * .30], [r, -h * .08], [r * .965, h * .08], [r * .86, h * .23], [r * .68, h * .36], [r * .40, h * .455], [.008, h * .5]];
+  const rAt = (y) => { for (let i = 1; i < prof.length; i++) { const a = prof[i - 1], b = prof[i]; if (y >= a[1] && y <= b[1]) return a[0] + (b[0] - a[0]) * (y - a[1]) / Math.max(1e-6, b[1] - a[1]); } return r; };
+  const phi0 = half > 0 ? 0 : PI;
+  const geo = new T.LatheGeometry(prof.map(p => new T.Vector2(p[0], p[1])), 72, phi0, PI);
+  const sh = makePartMesh(hg, geo, shell, 0, 0, 0); sh.material.side = T.DoubleSide;
+  // 带肋罩基：底部 1.05 m 白色肋环 + 齿环 + 半环箍带
+  const baseTop = -h * .5 + h * .085;
+  const nRib = 11;
+  for (let i = 0; i < nRib; i++) {
+    const a = (i + .5) / nRib * PI + (half > 0 ? 0 : PI);
+    const ca = Math.cos(a), sa = Math.sin(a), y = -h * .5 + h * .044, rr = r * .945;
+    const rb = addBox(hg, Math.max(.08, r * .052), h * .072, Math.max(.04, r * .036), rib, ca * rr, y, sa * rr); rb.rotation.y = -a;
+    const gr = addBox(hg, Math.max(.026, r * .018), h * .064, Math.max(.02, r * .018), dark, ca * (rr + r * .030), y, sa * (rr + r * .030)); gr.rotation.y = -a;
+  }
+  // 半环箍带（上/下）
+  for (const [y0, y1, r0, r1, mt] of [
+    [-h * .5, -h * .5 + h * .014, r * .935, r * .995, alu],
+    [-h * .5 + h * .072, -h * .5 + h * .09, r * 1.000, r * .955, alu],
+  ]) {
+    const gb = new T.LatheGeometry([new T.Vector2(r0, y0), new T.Vector2(r1, y1)], 48, phi0, PI);
+    const m = makePartMesh(hg, gb, mt, 0, 0, 0); m.material.side = T.DoubleSide;
+  }
+  // 齿环
+  for (let i = 0; i < 14; i++) {
+    const a = (i + .5) / 14 * PI + (half > 0 ? 0 : PI);
+    const tooth = addBox(hg, Math.max(.06, r * .05), h * .030, Math.max(.035, r * .028), dark, Math.cos(a) * r * .965, -h * .5 - .01, Math.sin(a) * r * .965); tooth.rotation.y = -a;
+  }
+  // 分离缝：每瓣两侧边缘（z=±r）细管 + 暗槽
+  for (const zs of [-1, 1]) {
+    const pts = prof.filter(p => p[1] >= -h * .455).map(p => [0, p[1], zs * p[0] * 1.003]);
+    addTube(hg, pts, Math.max(.011, r * .010), alu, 56, 7);
+    const ptsD = prof.filter(p => p[1] >= -h * .44).map(p => [0, p[1], zs * p[0] * .994]);
+    addTube(hg, ptsD, Math.max(.007, r * .007), dark, 48, 6);
+  }
+  // 壳体环向加强带（半弧）
+  for (const y of [-h * .32, -h * .10, h * .08]) {
+    const rr = rAt(y), hh = Math.max(.06, h * .012);
+    const gb = new T.LatheGeometry([new T.Vector2(rr * .998, y - hh * .5), new T.Vector2(rr * 1.006, y + hh * .5)], 48, phi0, PI);
+    const m = makePartMesh(hg, gb, y === h * .08 ? dark : alu, 0, 0, 0); m.material.side = T.DoubleSide;
+  }
+  // 顶部小帽环（半弧）
+  {
+    const y = h * .455, rr = rAt(y);
+    const gb = new T.LatheGeometry([new T.Vector2(rr * 1.02, y), new T.Vector2(rr * .72, y + h * .012)], 40, phi0, PI);
+    const m = makePartMesh(hg, gb, alu, 0, 0, 0); m.material.side = T.DoubleSide;
+  }
+  // 锁扣/铰链（两瓣各一半）
+  for (const y of [-h * .44, -h * .30]) {
+    const rr = rAt(y) * 1.006;
+    for (const zs of [-1, 1]) {
+      const a = zs > 0 ? 0 : PI;
+      addBox(hg, Math.max(.09, r * .075), Math.max(.05, h * .010), Math.max(.045, r * .035), dark, 0, y, zs * rr);
+      addBox(hg, Math.max(.06, r * .05), Math.max(.028, h * .006), Math.max(.052, r * .040), steel, 0, y, zs * rr * 1.004);
+    }
+  }
+  // 箭头/编号小标
+  {
+    const y = -h * .24, zz = rAt(y) * 1.004, xx = r * .32 * half;
+    addBox(hg, Math.max(.20, r * .16), Math.max(.10, h * .018), .018, grey, xx, y, zz).rotation.y = -xx * .22;
+    addBox(hg, Math.max(.07, r * .06), Math.max(.035, h * .007), .022, dark, xx, y, zz * 1.006).rotation.y = -xx * .22;
+  }
+  return hg;
+}
+function makeSfsFairingModel(d, g) {
+  g.add(sfsFairingHalf(d, 1));
+  g.add(sfsFairingHalf(d, -1));
+}
 function makeNoseOrFairing(d, g) {
   const r = d.r, h = d.h, isFairing = d.id === 'fM' || d.id === 'fL' || d.id === 'fX' || d.id === 'f5' || d.id === 'czF';
+  if (d.id === 'isF') { sfsRibbedShroud(d, g); return; }
+  if (d.id === 'f5') { makeSfsFairingModel(d, g); return; }
   if (d.id === 'les') {
     const frame = R.white(), dark = R.dark();
     // Launch escape system: three lattice towers, abort-motor cluster and nose cap.
@@ -918,7 +1098,7 @@ function makeInterstage(d, g) {
   if (d.id === 'pafS' || d.id === 'pafM' || d.id === 'pafL') { makePaf(d, g); return; }
   const r = d.r, h = d.h, shell = RM('interstage_' + d.id, d.c || '#aeb6c1', .38, .50, BM);
   // Aerodynamic stage skirt: wider lower shoulder, tapered closed shell, and flush upper adapter.
-  const lowerR = r * 1.075, upperR = r * .995;
+  const lowerR = Number.isFinite(d.lowerR) && d.lowerR > 0 ? d.lowerR : r * 1.075, upperR = Number.isFinite(d.upperR) && d.upperR > 0 ? d.upperR : r * .995;
   const profile = [[r * .94, -h * .5], [lowerR, -h * .44], [lowerR, -h * .16],
     [r * 1.035, h * .28], [upperR, h * .46], [r * .94, h * .5]];
   const sh = lathe(g, profile, shell, 0, 0, 0, 128, 'tapered-interstage-aeroshell');
@@ -1247,12 +1427,59 @@ function makeParachute(d, g) {
   const box = addBox(g, r * 1.5, h * .26, r * 1.35, d.id === 'pcQuad' ? R.gold() : R.dark(), 0, h * .25, 0);
   box.rotation.y = PI / 4;
   const cn = new T.Group(); cn.name = 'cn'; cn.visible = false;
-  const canopy = makePartMesh(cn, new T.SphereGeometry(1, 48, 24, 0, PI * 2, 0, PI / 2), new T.MeshStandardMaterial({ color: '#e9e1d0', map: chuteTex(), side: T.DoubleSide, roughness: .78 }), 0, 0, 0);
-  canopy.scale.set(r * 9, r * 4.4, r * 9); canopy.position.y = r * 15;
-  for (let i = 0; i < 16; i++) {
-    const a = i * PI / 8;
-    addStrut(cn, [0, r * 14, 0], [Math.cos(a) * r * 8, 0, Math.sin(a) * r * 8], .012, R.white(), 5);
+  const area = d.a || 1600;
+  const R = cl(1.45 + Math.sqrt(area / 1600) * .62, 1.5, 3.05);
+  const H = cl(R * 2.05, 3.6, 6.6);
+  const mat = new T.MeshStandardMaterial({ map: chuteTex(), side: T.DoubleSide, roughness: .84, metalness: 0 });
+  const canGeo = chuteCanopyGeo();
+  // SFS 式多伞：pcQuad 四伞；pcL 双伞；其余单伞
+  let specs;
+  if (d.id === 'pcQuad') specs = [[-R * .78, -R * .78], [R * .78, -R * .78], [-R * .78, R * .78], [R * .78, R * .78]].map(q => ({ x: q[0], z: q[1], R: R * .72 }));
+  else if (d.id === 'pcL') specs = [[-R * .62, 0], [R * .62, 0]].map(q => ({ x: q[0], z: q[1], R: R * .78 }));
+  else specs = [{ x: 0, z: 0, R: R }];
+  const groups = [], anchors = [], segs = [];
+  for (let si = 0; si < specs.length; si++) {
+    const sp = specs[si], can = new T.Group();
+    can.position.set(sp.x, H, sp.z); cn.add(can);
+    const mesh = new T.Mesh(canGeo, mat); mesh.scale.set(sp.R, sp.R * .78, sp.R); mesh.castShadow = false; mesh.receiveShadow = false; can.add(mesh);
+    const drogue = new T.Mesh(canGeo, mat); drogue.visible = false; drogue.scale.set(sp.R * .32, sp.R * .26, sp.R * .32); can.add(drogue);
+    const ax = sp.x * .16, az = sp.z * .16, ay = h * .34;
+    const dirs = [], N = 18;
+    for (let k = 0; k < N; k++) { const a = (k / N) * PI * 2 + (si * .21); dirs.push([Math.cos(a), Math.sin(a)]); segs.push(0, 0, 0, 0, 0, 0); }
+    groups.push({ x: sp.x, z: sp.z, R: sp.R, can, mesh, drogue, idx: si });
+    anchors.push([ax, ay, az, dirs]);
   }
+  const arr = new Float32Array(segs), lg = new T.BufferGeometry();
+  lg.setAttribute('position', new T.BufferAttribute(arr, 3));
+  const lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xf6f1e4, transparent: true, opacity: .92, depthWrite: false }));
+  lines.frustumCulled = false; cn.add(lines);
+  let baseH = H;
+  cn.userData.anim = function (dk, now, gnd) {
+    const k = cl(dk || 0, 0, 1), e = k * k * (3 - 2 * k);
+    const infl = .20 + .80 * e;
+    const swayX = Math.sin(now * .0017) * .16 * e, swayZ = Math.cos(now * .0013) * .13 * e;
+    let li = 0;
+    for (const gp of groups) {
+      const anchor = anchors[gp.idx];
+      const baseY = gnd ? Math.max(1.2, H * (.24 + .12 * e)) : H + Math.sin(now * .0021 + gp.idx) * .07 * e;
+      gp.can.position.set(gp.x + swayX, baseY, gp.z + swayZ);
+      const sc = infl * (gnd ? .78 : 1);
+      gp.can.scale.set(sc, (gnd ? .42 : (.58 + .42 * e)), sc);
+      gp.mesh.scale.set(gp.R, gp.R * .78, gp.R);
+      gp.drogue.visible = !gnd && e < .92;
+      if (gp.drogue.visible) {
+        gp.drogue.position.set(0, gp.R * .82 + gp.R * (1.0 - .5 * e), 0);
+        gp.drogue.scale.setScalar(gp.R * (.22 + .26 * Math.min(1, k * 3.2)));
+      }
+      const rr = gp.R * sc * .985;
+      for (const dir of anchor[3]) {
+        arr[li++] = gp.x + swayX + dir[0] * rr; arr[li++] = baseY - .02; arr[li++] = gp.z + swayZ + dir[1] * rr;
+        arr[li++] = anchor[0]; arr[li++] = anchor[1]; arr[li++] = anchor[2];
+      }
+    }
+    lg.attributes.position.needsUpdate = true;
+    lines.material.opacity = .92 * (.35 + .65 * e);
+  };
   g.add(cn);
 }
 function makeDecoupler(d, g) {
@@ -3078,6 +3305,54 @@ function connectionOffset(parent, child, parentPort, childPort) {
   const cs = childPort === 'top' ? 1 : -1;
   return ps * parent.h * 0.5 - cs * child.h * 0.5;
 }
+function resolveAdaptivePartSpec(id, options) {
+  const base = DM[id], o = options || {};
+  if (!base) return { ok: false, reason: 'unknown-part' };
+  const d = Object.assign({}, base);
+  const positive = v => Number.isFinite(v) && v > 0;
+  if (['fM','fL','fX','f5','czF'].includes(id)) {
+    const payloadDiameter = Number(o.payloadDiameter);
+    const payloadHeight = Number(o.payloadHeight);
+    const clearance = positive(o.radialClearance) ? o.radialClearance : 1.12;
+    const endClearance = positive(o.endClearance) ? o.endClearance : 0.35;
+    if (!positive(payloadDiameter) || !positive(payloadHeight))
+      return { ok: false, reason: 'payload-dimensions-required' };
+    const requiredRadius = payloadDiameter * 0.5 * clearance;
+    const requiredHeight = payloadHeight + endClearance * 2;
+    d.r = o.lockDimensions === true ? d.r : Math.max(d.r, requiredRadius);
+    d.h = o.lockDimensions === true ? d.h : Math.max(d.h, requiredHeight);
+    if (positive(o.radius)) d.r = o.radius;
+    if (positive(o.height)) d.h = o.height;
+    d.adaptive = { type: 'payload-fairing', payloadDiameter, payloadHeight, clearance, locked: o.lockDimensions === true };
+  } else if (d.k === 'dc' && id !== 'pafS' && id !== 'pafM' && id !== 'pafL') {
+    const lowerDiameter = Number(o.lowerDiameter), upperDiameter = Number(o.upperDiameter);
+    if (!positive(lowerDiameter) || !positive(upperDiameter))
+      return { ok: false, reason: 'stage-interface-diameters-required' };
+    const transition = Math.max(lowerDiameter, upperDiameter);
+    d.r = transition * 0.5;
+    d.lowerR = lowerDiameter * 0.5;
+    d.upperR = upperDiameter * 0.5;
+    if (positive(o.height)) d.h = o.height;
+    d.topR = d.upperR; d.bottomR = d.lowerR;
+    d.adaptive = { type: 'interstage', lowerDiameter, upperDiameter };
+  } else {
+    return { ok: false, reason: 'unsupported-adaptive-part' };
+  }
+  if (!(d.r > 0 && d.h > 0)) return { ok: false, reason: 'invalid-adaptive-dimensions' };
+  return { ok: true, spec: d };
+}
+function buildAdaptivePart(id, options) {
+  const resolved = resolveAdaptivePartSpec(id, options);
+  if (!resolved.ok) return resolved;
+  const mesh = mk(resolved.spec);
+  mesh.userData.adaptiveSpec = Object.assign({}, resolved.spec.adaptive);
+  mesh.userData.dimensions = Object.assign({}, mesh.userData.dimensions, {
+    radius: resolved.spec.r, diameter: resolved.spec.r * 2, height: resolved.spec.h,
+    topDiameter: (resolved.spec.topR || resolved.spec.r) * 2,
+    bottomDiameter: (resolved.spec.bottomR || resolved.spec.r) * 2
+  });
+  return { ok: true, mesh, spec: resolved.spec };
+}
 function mk(d) {
   const g = new T.Group(); g.name = 'part-' + d.id;
   if (d.k === 'tk') makeTank(d, g);
@@ -3236,5 +3511,5 @@ function disposeRocket(g) {
     }
   });
 }
-return { PARTS: D, PARTS_BY_ID: DM, buildPart: mk, buildRocket, buildConnectedRocket, canConnect, getPartSpec, enginePositions, engineNozzleRadius, engineNozzleExpansion, engineNozzleProfile, updateRocketEffects, disposeRocket, syncPartSolarPose, syncPartWheelHeading };
+return { PARTS: D, PARTS_BY_ID: DM, buildPart: mk, buildAdaptivePart, resolveAdaptivePartSpec, buildRocket, buildConnectedRocket, canConnect, getPartSpec, enginePositions, engineNozzleRadius, engineNozzleExpansion, engineNozzleProfile, updateRocketEffects, disposeRocket, syncPartSolarPose, syncPartWheelHeading };
 });

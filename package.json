@@ -8,7 +8,7 @@
     "start": "node server.js",
     "build": "node -e \"console.log('Static build complete')\"",
     "test": "node --test tests/*.test.mjs",
-    "lint": "node --check server.js && node --check src/rocket/RocketComponentSystem.js && node --check assets/vendor/rocket-model-v3.js && node --check tests/rocket-modularity.test.mjs"
+    "lint": "node --check server.js && node --check src/rocket/RocketComponentSystem.js && node --check src/flight/VesselSystem.js && node --check src/flight/DetachedVesselSystem.js && node --check src/flight/DetachedVesselPersistence.js && node --check assets/vendor/rocket-model-v3.js && node --check tests/rocket-modularity.test.mjs && node --check tests/detached-vessel-persistence.test.mjs && node --check tests/detached-vessel-system.test.mjs && node --check scripts/check-inline-scripts.mjs && node scripts/check-inline-scripts.mjs index.html && node --check src/flight/OrbitalPropagator.js && node --check tests/orbital-propagator.test.mjs"
   },
   "dependencies": {
     "express": "^5.3.0",

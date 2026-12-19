@@ -180,7 +180,8 @@ test('all stage couplers receive a closed aerodynamic interstage skin',()=>{
  assert.ok(mk.includes("else if (d.k === 'dc') makeInterstage(d, g)"),'Every decoupler size must use the interstage fairing model');
  const start=model.indexOf('function makeInterstage('),end=model.indexOf('function enginePositions',start);
  const interstage=model.slice(start,end);
- assert.ok(interstage.includes('const lowerR = r * 1.075, upperR = r * .995'),'Interstage skirt must have a visible aerodynamic taper');
+ assert.ok(interstage.includes('Number.isFinite(d.lowerR) && d.lowerR > 0 ? d.lowerR : r * 1.075'),'Interstage lower radius must use the measured interface or tapered fallback');
+ assert.ok(interstage.includes('Number.isFinite(d.upperR) && d.upperR > 0 ? d.upperR : r * .995'),'Interstage upper radius must use the measured interface or tapered fallback');
  assert.ok(interstage.includes("'tapered-interstage-aeroshell'"),'Interstage needs a closed tapered aerodynamic shell');
  assert.ok(interstage.includes("'tapered-interstage-aeroshell'"),'Interstage shell needs a stable identifiable mesh');
  assert.ok(interstage.includes('Internal axial load posts'),'Structural load paths must remain represented inside the shell');
@@ -243,10 +244,10 @@ test('VAB auto-attach places fairing around a payload pod instead of stacking it
 });
 test('fairing jettison separates both longitudinal shell halves from the payload',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.ok(html.includes("if(Xfair(p)){const halves=[];p.g.traverse(o=>{if(o.userData&&o.userData.separableShell)halves.push(o)});"),'Fairing ejection must locate the two separable shell panels');
- assert.ok(html.includes("mesh.position.x+=side*p.d.r*.14;mesh.rotation.z+=side*.10;"),'The two fairing halves must visibly move apart on jettison');
+ assert.ok(html.includes('if(Xfair(p)){\n   const halves=[];p.g.traverse(o=>{if(o.userData&&o.userData.separableShell)halves.push(o)});'),'Fairing ejection must locate the two separable shell panels');
+ assert.ok(html.includes('hg.position.set(-side*r*.50,0,0);'),'The two fairing halves must be offset apart on jettison');
  const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
- assert.ok(model.includes("panel.userData.separableShell = true"),'Fairing geometry must expose its two shell panels');
+ assert.ok(model.includes('hg.userData.fairingHalf = half; hg.userData.separableShell = true;'),'Fairing geometry must expose both shell halves with stable identities');
 });
 test('diameter adapters, PAF payload rings and new KSP-style modules fit through proper stack and radial nodes',()=>{
  const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -352,4 +353,240 @@ test('free placement and interstage shroud relations validate in the component c
  const freeFair=[{id:'tank',x:0,y:2,z:0,th:0,par:-1,rel:''},{id:'f5',x:2,y:4,z:1,th:0,par:0,rel:'f'}];
  assert.equal(RCS.validateAssembly(freeFair,cat).reason,'incompatible-interface','Fairings must not be free-placed without an enclosure');
  assert.equal(RCS.validateAssembly([{...freeNodes[0]},{...freeNodes[1],rel:'x'}],catalog).reason,'relation');
+});
+
+test('separation mass properties use fuel-loaded mass-weighted center of mass',()=>{
+ const props=RCS.massProperties([
+  {x:0,y:0,z:0,d:{m:100},f:100},
+  {x:10,y:0,z:0,d:{m:100},f:0},
+  {x:999,y:0,z:0,d:{m:0},f:0}
+ ]);
+ assert.equal(props.mass,300);
+ assert.ok(Math.abs(props.center[0]-(10/3))<1e-12);
+ assert.deepEqual(Array.from(props.center.slice(1)),[0,0]);
+});
+test('separation impulse conserves linear momentum for unequal stages',()=>{
+ const result=RCS.balanceSeparationImpulse(1200,8800,[2.5,-1.2,.4]);
+ assert.equal(result.ok,true);
+ for(let axis=0;axis<3;axis++){
+  const momentum=1200*result.separatedDeltaV[axis]+8800*result.remainingDeltaV[axis];
+  assert.ok(Math.abs(momentum)<1e-9,'Momentum drift on axis '+axis);
+ }
+});
+test('separation impulse rejects invalid masses and non-finite vectors',()=>{
+ assert.equal(RCS.balanceSeparationImpulse(0,100,[1,0,0]).ok,false);
+ assert.equal(RCS.balanceSeparationImpulse(10,-1,[1,0,0]).ok,false);
+ assert.equal(RCS.balanceSeparationImpulse(10,100,[1,NaN,0]).ok,false);
+ assert.deepEqual(Array.from(RCS.balanceSeparationImpulse(10,0,[1,2,3]).remainingDeltaV),[0,0,0]);
+});
+
+test('off-axis separation produces finite angular response on both bodies',()=>{
+ const response=RCS.separationAngularResponse(1000,9000,[0,2,0],[0,-.222222,0],[0,0,1],2,4);
+ assert.equal(response.ok,true);
+ assert.ok(response.separatedDeltaW.every(Number.isFinite));
+ assert.ok(response.remainingDeltaW.every(Number.isFinite));
+ assert.ok(Math.abs(response.separatedDeltaW[0])>0);
+ assert.ok(Math.abs(response.remainingDeltaW[0])>0);
+});
+test('angular separation response rejects malformed lever arms',()=>{
+ const response=RCS.separationAngularResponse(100,900,[0,NaN,0],[0,0,0],[1,0,0],1,2);
+ assert.equal(response.ok,false);
+});
+
+test('adaptive fairings and interstages expose parameter-driven geometry contracts',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ assert.ok(model.includes('function resolveAdaptivePartSpec(id, options)'),'Adaptive resolver must exist');
+ assert.ok(model.includes('function buildAdaptivePart(id, options)'),'Adaptive builder must exist');
+ assert.ok(model.includes('payloadDiameter * 0.5 * clearance'),'Fairing radius must derive from payload diameter');
+ assert.ok(model.includes('payloadHeight + endClearance * 2'),'Fairing height must enclose payload plus axial clearance');
+ assert.ok(model.includes('d.lowerR = lowerDiameter * 0.5'),'Interstage lower interface must use the lower-stage diameter');
+ assert.ok(model.includes('d.upperR = upperDiameter * 0.5'),'Interstage upper interface must use the upper-stage diameter');
+ assert.ok(model.includes('Number.isFinite(d.lowerR) && d.lowerR > 0 ? d.lowerR : r * 1.075'),'Interstage mesh must consume resolved lower radius');
+ assert.ok(model.includes('Number.isFinite(d.upperR) && d.upperR > 0 ? d.upperR : r * .995'),'Interstage mesh must consume resolved upper radius');
+ assert.ok(model.includes('buildAdaptivePart, resolveAdaptivePartSpec'),'Adaptive API must be exported');
+});
+test('adaptive geometry rejects missing or unsupported interface dimensions',()=>{
+ const model=fs.readFileSync(new URL('../assets/vendor/rocket-model-v3.js',import.meta.url),'utf8');
+ const start=model.indexOf('function resolveAdaptivePartSpec('),end=model.indexOf('function buildAdaptivePart(',start);
+ const resolver=model.slice(start,end);
+ assert.ok(resolver.includes("reason: 'payload-dimensions-required'"),'Fairing needs measured payload dimensions');
+ assert.ok(resolver.includes("reason: 'stage-interface-diameters-required'"),'Interstage needs both mating diameters');
+ assert.ok(resolver.includes("reason: 'unsupported-adaptive-part'"),'Unrelated parts must not enter adaptive builder');
+});
+
+test('vessel system preserves independent craft states and active selection',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/VesselSystem.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const VS=ctx.VesselSystem;
+ const a=VS.createVessel({id:'booster',state:{position:[1,2,3],velocity:[4,5,6],fuel:20}});
+ const b=VS.createVessel({id:'orbiter',state:{position:[10,20,30],velocity:[1,2,3],fuel:8}});
+ assert.equal(a.ok,true);assert.equal(b.ok,true);
+ const world=VS.createWorld([a.vessel,b.vessel],'booster');assert.equal(world.ok,true);
+ assert.equal(VS.setActiveVessel(world.world,'orbiter').ok,true);
+ assert.deepEqual(Array.from(world.world.vessels[0].position),[1,2,3]);
+ assert.deepEqual(Array.from(world.world.vessels[1].position),[10,20,30]);
+ assert.equal(world.world.activeVesselId,'orbiter');
+});
+test('vessel world serialization validates identity and retains all vessel state',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/VesselSystem.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const VS=ctx.VesselSystem;
+ const v=VS.createVessel({id:'sat-1',state:{position:[7000,0,0],velocity:[0,7.5,0],attitude:[0,0,0,1],angularVelocity:[0,.01,0],fuel:120,parts:[{id:'bus'}]}});
+ const w=VS.createWorld([v.vessel],'sat-1');const saved=VS.serializeWorld(w.world);
+ assert.equal(saved.ok,true);const loaded=VS.restoreWorld(saved.data);
+ assert.equal(loaded.ok,true);assert.equal(loaded.world.vessels.length,1);
+ assert.equal(loaded.world.vessels[0].fuel,120);assert.deepEqual(Array.from(loaded.world.vessels[0].position),[7000,0,0]);
+ assert.equal(VS.restoreWorld('{bad').reason,'json');
+ assert.equal(VS.createWorld([v.vessel,v.vessel]).reason,'duplicate-id');
+});
+test('vessel simulation mode changes do not mutate vessel kinematic state',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/VesselSystem.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const VS=ctx.VesselSystem;
+ const v=VS.createVessel({id:'probe',state:{position:[2,3,4],velocity:[5,6,7]}});
+ const before=JSON.stringify(v.vessel);
+ assert.equal(VS.classifySimulationMode(1000),'near');
+ assert.equal(VS.classifySimulationMode(80000),'regional');
+ assert.equal(VS.classifySimulationMode(2000000),'orbital');
+ assert.equal(JSON.stringify(v.vessel),before);
+});
+
+test('detached vessel system gives every separated body a durable independent identity',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselSystem.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const DS=ctx.DetachedVesselSystem;
+ const a=DS.create({id:'stage-1',type:'spent-stage',state:{bodyId:1,position:[700000,0,0],velocity:[0,7500,0],mass:1200,radius:2,parts:[{id:'tank'}]}});
+ const b=DS.create({id:'fairing-left',type:'fairing-half',state:{bodyId:1,position:[700002,0,0],velocity:[1,7500,0],mass:90,radius:1,parts:[{id:'f5'}]}});
+ assert.equal(a.ok,true);assert.equal(b.ok,true);
+ const w=DS.createWorld([a.vessel,b.vessel],'stage-1');assert.equal(w.ok,true);
+ assert.equal(DS.setActive(w.world,'fairing-left').ok,true);
+ assert.equal(w.world.vessels.length,2);assert.equal(w.world.vessels[0].id,'stage-1');
+ assert.equal(DS.remove(w.world,'stage-1').ok,true);
+ assert.equal(w.world.activeVesselId,'fairing-left');
+});
+test('detached vessel propagation preserves finite orbital state and serializes the full world',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselSystem.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const DS=ctx.DetachedVesselSystem;
+ const v=DS.create({id:'probe',state:{bodyId:0,position:[7000000,0,0],velocity:[0,7546,0],attitude:[0,0,0,1],angularVelocity:[0,0,.01],mass:500,radius:1,parts:[{id:'bus'}]}});
+ const moved=DS.propagate(v.vessel,60,3.986004418e14);assert.equal(moved.ok,true);
+ assert.ok(moved.vessel.position.every(Number.isFinite));assert.ok(moved.vessel.velocity.every(Number.isFinite));
+ assert.notDeepEqual(Array.from(moved.vessel.position),[7000000,0,0]);
+ const w=DS.createWorld([moved.vessel],'probe'),saved=DS.serialize(w.world),loaded=DS.restore(saved.data);
+ assert.equal(saved.ok,true);assert.equal(loaded.ok,true);assert.equal(loaded.world.vessels[0].id,'probe');
+ assert.equal(loaded.world.vessels[0].parts[0].id,'bus');
+});
+test('detached vessel validation rejects malformed state and duplicate identities',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselSystem.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const DS=ctx.DetachedVesselSystem;
+ assert.equal(DS.create({id:'bad',state:{position:[NaN,0,0]}}).ok,false);
+ const v=DS.create({id:'one',state:{mass:1}}).vessel;
+ assert.equal(DS.createWorld([v,v]).reason,'duplicate-id');
+ assert.equal(DS.propagate(v,-1,10).reason,'time-or-mu');
+});
+
+
+test('detached world clock advances monotonically and never double-propagates a timestamp',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselSystem.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const DS=ctx.DetachedVesselSystem;
+ const v=DS.create({id:'clock-probe',state:{bodyId:0,position:[7000000,0,0],velocity:[0,7546,0],mass:100,radius:1,updatedAt:0}}).vessel;
+ const w=DS.createWorld([v],'clock-probe',1000).world;
+ const a=DS.advanceTo(w,1060,{0:3.986004418e14});assert.equal(a.ok,true);assert.equal(a.dt,60);
+ const p=a.world.vessels[0].position.slice();
+ const same=DS.advanceTo(a.world,1060,{0:3.986004418e14});assert.equal(same.ok,true);assert.equal(same.dt,0);
+ assert.deepEqual(Array.from(same.world.vessels[0].position),Array.from(p));
+ assert.equal(DS.advanceTo(a.world,1059,{0:3.986004418e14}).reason,'time-reversal');
+ assert.equal(DS.advanceTo(a.world,206001,{0:3.986004418e14}).reason,'catch-up-limit');
+ const restored=DS.restore(DS.serialize(a.world).data);assert.equal(restored.world.simulationTime,1060);
+});
+
+test('detached world propagation skips landed entities but advances the shared clock',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselSystem.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const DS=ctx.DetachedVesselSystem;
+ const landed=DS.create({id:'landed',state:{bodyId:0,position:[7000000,0,0],velocity:[0,0,0],mass:10,radius:1}}).vessel;
+ landed.simulationMode='landed';
+ const w=DS.createWorld([landed],'landed',20).world;
+ const next=DS.advanceTo(w,80,{0:3.986004418e14});
+ assert.equal(next.ok,true);assert.equal(next.world.simulationTime,80);
+ assert.deepEqual(Array.from(next.world.vessels[0].position),[7000000,0,0]);
+});
+
+
+test('detached vessel persistence validates and clones complete kinematic state',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselPersistence.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const P=ctx.DetachedVesselPersistence;
+ const base={id:'sep-1',b:0,r:[1,2,3],v:[4,5,6],q:[0,0,0,1],w:[0,0,0],m:120,t:4,rad:2,fair:false,gnd:false,parts:[{id:'tank',x:0,y:1,z:0,rx:0,ry:0,rz:0}]};
+ const r=P.validate([base],{tank:{}});assert.equal(r.ok,true);r.records[0].r[0]=99;assert.equal(base.r[0],1);
+});
+
+test('detached vessel persistence rejects duplicate identities and malformed transforms',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselPersistence.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const P=ctx.DetachedVesselPersistence;
+ const base={id:'sep-1',b:0,r:[1,2,3],v:[4,5,6],q:[0,0,0,1],w:[0,0,0],m:120,t:4,rad:2,parts:[{id:'tank',x:0,y:1,z:0,rx:0,ry:0,rz:0}]};
+ assert.equal(P.validate([base,base],{tank:{}}).reason,'detached-id');
+ assert.equal(P.validate([{...base,parts:[{...base.parts[0],x:NaN}]}],{tank:{}}).reason,'detached-part-transform');
+});
+
+test('detached vessel persistence preserves fairing half identity and capture filters transient debris',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselPersistence.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const P=ctx.DetachedVesselPersistence;
+ const base={id:'sep-1',b:0,r:[1,2,3],v:[4,5,6],q:[0,0,0,1],w:[0,0,0],m:120,t:4,rad:2,parts:[{id:'fairing',x:0,y:0,z:0,rx:0,ry:0,rz:0,fairingHalf:-1}]};
+ const valid=P.validate([base],{fairing:{}});assert.equal(valid.ok,true);assert.equal(valid.records[0].parts[0].fairingHalf,-1);
+ const q={x:0,y:0,z:0,w:1},w={x:0,y:0,z:0};
+ assert.equal(P.capture([{...base,persistent:true,q,w},{...base,id:'temp',persistent:false,q,w}]).length,1);
+});
+
+test('flight snapshot integrates detached part serialization, fairing reconstruction, and preserves detached vessels on relaunch',()=>{
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/detached:DetachedVesselPersistence\.capture\(DB\)/);
+ assert.match(html,/restoreDetachedVessels\(snap\.detached\)/);
+ assert.match(html,/fairingHalf:side/);
+ const launch=html.slice(html.indexOf('function launch(){'),html.indexOf('function launch(){')+1800);
+ assert.doesNotMatch(launch,/DB=\[\]/);
+ assert.match(html,/if\(d\.q&&d\.q\.copy\)d\.q\.copy\(d\.g\.quaternion\)/);
+});
+
+
+test('detached vessel loop advances inactive-body entities instead of freezing them',()=>{
+ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ assert.match(html,/if\(d\.b!==S\.b\)\{d\._rc=Math\.max\(0,\(d\._rc\|\|0\)-dbDt\);const ob=BD\[d\.b\];if\(ob\)\{stepDetachedEntity\(d,ob,dbDt,S\)/);
+ assert.match(html,/if\(d\.q&&d\.q\.copy\)d\.q\.copy\(d\.g\.quaternion\)/);
+});
+
+
+test('detached stage persistence retains fuel, staging, parent links and engine state',()=>{
+ const source=fs.readFileSync(new URL('../src/flight/DetachedVesselPersistence.js',import.meta.url),'utf8');
+ const ctx={};vm.runInNewContext(source,ctx);const P=ctx.DetachedVesselPersistence;
+ const record={id:'stage-1',b:0,r:[1,2,3],v:[4,5,6],q:[0,0,0,1],w:[0,0,0],m:120,t:4,rad:2,parts:[{id:'tank',x:0,y:1,z:0,rx:0,ry:0,rz:0,par:-1,stg:2,f:450,ab:1,enOn:2,lit:1,spOpen:0}]};
+ const out=P.validate([record],{tank:{}});assert.equal(out.ok,true);
+ assert.equal(out.records[0].parts[0].f,450);assert.equal(out.records[0].parts[0].stg,2);
+ assert.equal(out.records[0].parts[0].enOn,2);assert.equal(out.records[0].parts[0].par,-1);
+});
+
+test('active spacecraft are preserved on relaunch and can be handed back control', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /if\(rkg&&FP\.some\(p=>p&&p\.alive\)&&!persistActiveVesselForSwitch\(\)\)return/);
+  assert.match(html, /function persistActiveVesselForSwitch\(\)/);
+  assert.match(html, /function switchDetachedVessel\(id\)/);
+  assert.match(html, /id="vesselRows"/);
+  assert.match(html, /function renderFsvPanel\(\)[\s\S]*?vesselRows/);
+  assert.match(html, /S\.q\.set\(selected\.q\.x,selected\.q\.y,selected\.q\.z,selected\.q\.w\)/);
+});
+
+test('detached vessels use near-field integration, analytic far-field propagation and spatial collision broadphase', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /function stepDetachedEntity\(d,b,dt,active\)/);
+  assert.match(html, /OrbitalPropagator\.propagate\(d\.r,d\.v,b\.mu,dt\)/);
+  assert.match(html, /OrbitalPropagator\.periapsis\(d\.r,d\.v,b\.mu\)/);
+  assert.match(html, /function updateDebrisPairCollisions\(\)/);
+  assert.match(html, /updateDebrisPairCollisions\(\);/);
+  assert.ok(html.includes("const prefix=String(a.b)+'|'"));
+  assert.match(html, /if\(d\.b!==S\.b\)\{d\._rc=Math\.max\(0,\(d\._rc\|\|0\)-dbDt\)/);
+  assert.match(html, /if\(!ph\|\|a\.b!==S\.b\)continue/);
+  assert.match(html, /soi\(d,S\.t\)/);
+});
+
+test('persistent vessels share the active world clock and constrain warp near sensitive trajectories', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /const worldTimeStart=S\.t/);
+  assert.match(html, /dbDt=Math\.max\(0,S\.t-worldTimeStart\)/);
+  assert.match(html, /function hasPersistentNearFieldEntity\(\)/);
+  assert.match(html, /peri-body\.R<20000/);
+  assert.match(html, /typeof hasPersistentNearFieldEntity==='function'&&hasPersistentNearFieldEntity\(\)/);
+  assert.match(html, /T0=\(DB\.some\(d=>d&&d\.persistent\)\|\|CRAFTS\.length\)\?S\.t:lt0\(\)/);
 });

@@ -251,3 +251,11 @@ npm run build
 ### 2.13 1.2.0 修正包 5 远端补丁（拉取 568b2f1）
 - 另一个会话推送 `568b2f1 Improve tapered interstage fairing geometry`：`mkOld` fallback 的 `isF` 改为收腰锥形壳（底 r*.985 → 顶 r*.66）+ 24 根斜肋 + 顶/底法兰 + 8 个足座；主模型仍走 `sfsRibbedShroud`。
 - 本地 `git reset --hard origin/main` 对齐远端历史（此前本地/远端为同树不同哈希的平行提交）；测试 118/118、lint 通过；同版本 APK 重打（sha256 `1589c70d09bea7e9061f8ec974d7d436afbb44344c686417218abdc6c1d6b9aa`，351MB），下载页已更新。
+
+### 2.14 1.2.0 新版本：持久化分离航天器 + 自适应整流罩/级间 + 动量守恒分离（合入 `e670377`）
+- 来源：另一会话分支 `work/quality-first-vessel-and-adaptive-rocket`（35 个提交，`23ef4c1..e670377`），本地快进合入 main；版本仍 **1.2.0 / versionCode 16**。
+- **持久化分离体**：新增 `src/flight/VesselSystem.js`、`DetachedVesselSystem.js`、`DetachedVesselPersistence.js`、`OrbitalPropagator.js`；一级/整流罩两瓣等 `persistent:true` 残骸保留部件、燃料、分级、父链、姿态与引擎状态；非活动天体附近用解析轨道外推，近场积分；共享世界钟单调推进；跨天体碰撞与空间哈希宽相；时间加速在敏感轨道附近受限；快存/读档、重新发射、接管/切换分离体全部事务化（先校验再切换，失败不破坏当前场景）。
+- **UI**：飞行快速存档面板新增「🛰 已发射航天器」列表，可`接管`/`切换`分离体；`switchDetachedVessel` 要校验/重建目标后再交接。
+- **自适应几何**：`RocketModel.resolveAdaptivePartSpec/buildAdaptivePart`：整流罩按载荷直径/高度包络，级间段按上下直径生成收腰壳（`lowerR/upperR`）；`makeInterstage` 读取自适应半径。
+- **分离物理**：`RCS.massProperties/balanceSeparationImpulse/separationAngularResponse`：质量加权质心、动量守恒反冲、离轴冲量矩；`jet` 与整流罩抛离接入。
+- **工程**：`scripts/check-inline-scripts.mjs`、`package.json` lint 扩展、`src/flight/**` workflow 触发、新增 3 个测试文件；`npm test` **162/162**，lint 通过；APK 重打 366,694,692 字节，sha256 `94771f5daf8036d5c4c8a8cb8c162c6421d236050c3ece0be3324584730af5e9`。
