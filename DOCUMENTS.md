@@ -272,3 +272,13 @@ npm run build
 - **自适应降载**：移动端 `hiMs=21ms`、1 个慢秒即降档，>36ms 一次降两档；PR 最低 0.78；降档同步缩放 FX/植被 LOD/阴影/云采样。桌面保持原阈值与 1.0 最小倍率。
 - **主循环保护**：`loopFrame` 拆出并由 `loop()` 捕获异常后继续 `requestAnimationFrame`，单帧异常不再让整局卡死（`window.__loopErr` 可查）。
 - **验证**：`npm test` **162/162**、lint 通过；手动步进验证：点火后 m9 on=1、F≈8.16 MN、离地；分级后 mvac on=1、F≈540 kN、m9/isF 已分离；移动端渲染配置 q2=1.6×/1024/q2 无 SSAO/SSR；APK 重打 366,694,692 字节，sha256 `65f60e95d37e0faee555211bb2928876207ff145ceef33084a1da7e38edf9a37`。
+
+### 2.17 1.2.0 修正包 7：接入 V4 写实模型（140 件）+ 合并保留 V3 新部件（166 件）
+- **来源**：用户发来 `Rocket Model.js`（80KB，140 件基础件的新版写实程序化模型）与 `RocketModel 3D 实时预览器.html`（离线预览器）。
+- **组成与取舍**：V4 覆盖旧版 140 件基础件；缺少的正是 2026-12 的 26 件新部件（`isF`、`f5`、`pafS/M/L`、`espa`、`truss`、`dockActive/Passive`、`rtg`、`battery`、`magBoom`、`specCam`、`drillArm`、`airlock`、`beamHab`、`airbag`、`inflatableDecel`、`sepMotor`、`ullageMotor`、`coldGas`、`star48`）。因此保留 `rocket-model-v3.js` 作为 Legacy，新增 `rocket-model-v4.js`（导出 `RocketModelV4`）与 `rocket-model-merged.js`（合并门面，仍导出 `RocketModel`）：
+  - V4 有且不在保留名单 → 用 V4 写实构建（实机 121 件）；
+  - 保留 Legacy：26 件新部件 + 降落伞 `pc*`（保留 16 幅伞衣/开伞/塌缩动画）+ 级间/分离器 `dc*`（保留实心 `isF` 与级间外观）+ `f5`/`isF`（实机 45 件）。
+  - 物理规格/质量/接口仍用 Legacy 的 166 件 `PARTS_BY_ID`；`mk(d)`、`updateRocketEffects`、`syncPartSolarPose`、`syncPartWheelHeading`、`disposeRocket` 经门面调度；V4 尾焰/喷管/摆动喷管沿用游戏 `Xfl()` 的 `pl/nz/gimbals` 约定。
+- **实机验证**：166/166 构建通过（V4 121 / Legacy 45，共 8,294 个 mesh，0 失败）；载车点火后 `pl=["m9:24.31"]`、`F≈8.16 MN`、HUD「点火中」；VAB/飞行截图 `preview/gfx/v4-parts.jpg`、`preview/gfx/v4-flight.jpg`；`preview/parts-all.html` 默认展示 V4 RS-25，并标注每件是「V4 写实」还是「V3 保留」。
+- **注意**：V4 细节量远高于旧模型（整目录 8,294 mesh），移动端若掉帧明显可继续做 V4 几何合并/LOD；本次未改默认画质策略（移动端仍「高」+ 1.6× 渲染/2K 贴图）。
+- **验证**：`npm test` **165/165**（新增 `tests/model-v4.test.mjs`）、lint 通过；APK 重打 366,719,450 字节，sha256 `d40b4868a36455ea83fc025ed1888a5a3b1245593817a12cf03e40e9c37f829b`。

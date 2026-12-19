@@ -8,5 +8,7 @@ android/keystore/
 build/
 *.apk
 
-# 公开仓库不提交音乐文件
-assets/audio/**/*.mp3
+# 旧模型草稿（不入库）
+rocket-model/
+rocket-model-v2/
+rocket-model*.zip

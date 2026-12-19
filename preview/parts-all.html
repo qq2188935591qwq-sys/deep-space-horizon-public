@@ -56,8 +56,11 @@
     <button id="btnReset" title="重置视角">重置</button>
   </div>
 </div>
-<script src="../three.min.js?v=6"></script>
-<script src="../assets/vendor/rocket-model-v3.js?v=6"></script>
+<script src="../three.min.js?v=7"></script>
+<script src="../assets/vendor/rocket-model-v3.js?v=7"></script>
+<script>window.RocketModelLegacy=window.RocketModel;</script>
+<script src="../assets/vendor/rocket-model-v4.js?v=7"></script>
+<script src="../assets/vendor/rocket-model-merged.js?v=7"></script>
 <script>
 (function(){
 'use strict';
@@ -79,7 +82,7 @@ const rest = Object.keys(PARTS).filter(id=>!used.has(id));
 if (rest.length) GROUPS.push({label:'其他 · '+rest.length, ids:rest});
 const allIds = GROUPS.flatMap(g=>g.ids);
 const q = new URLSearchParams(location.search);
-let current = allIds.includes(q.get('id')) ? q.get('id') : (allIds.includes('f5') ? 'f5' : allIds[0]);
+let current = allIds.includes(q.get('id')) ? q.get('id') : (allIds.includes('eRS25') ? 'eRS25' : allIds[0]);
 
 let W=innerWidth,H=innerHeight;
 let renderer;
@@ -155,9 +158,14 @@ function loadPart(id){
   const wrap=new T.Group();
   wrap.add(g);
   g.updateMatrixWorld(true);
+  // 取景时排除尾焰与展开伞衣，避免发动机/伞包被大体积特效拉远
+  const hiddenFx=[];
+  g.traverse(o=>{if(o&&(o.name==='pl'||o.name==='cn')&&o.parent){hiddenFx.push([o,o.parent]);}});
+  hiddenFx.forEach(([o,pa])=>pa.remove(o));
   const box=new T.Box3().setFromObject(g);
   if(box.isEmpty())box.set(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5));
   const c=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
+  hiddenFx.forEach(([o,pa])=>pa.add(o));
   g.position.sub(c);
   wrap.updateMatrixWorld(true);
   scene.add(wrap);model=wrap;
@@ -171,12 +179,12 @@ function loadPart(id){
   const meta=document.getElementById('partMeta');
   const mass=(d.m||0)/1000;
   const typeText=CAT[d.k]||d.k||'部件';
-  meta.innerHTML=[typeText,id, `Ø${((d.r||0)*2).toFixed(2)} × ${(d.h||0).toFixed(2)} m`, (mass?mass.toFixed(2)+' t':'')].filter(Boolean).map(x=>'<span class="pill">'+x+'</span>').join('');
+  meta.innerHTML=[typeText,id, `Ø${((d.r||0)*2).toFixed(2)} × ${(d.h||0).toFixed(2)} m`, (mass?mass.toFixed(2)+' t':''),(g.userData&&g.userData._rmModel==='v4'?'V4 写实':'V3 保留')].filter(Boolean).map(x=>'<span class="pill">'+x+'</span>').join('');
   document.getElementById('btnAuto').classList.toggle('on',autoOn);
   updateCamera();
   try{history.replaceState(null,'','?id='+encodeURIComponent(id))}catch(_){}
 }
-document.querySelector('.kicker').textContent='DEEP SPACE: HORIZON · 全部组件 3D 图鉴 · '+allIds.length+' 件';
+document.querySelector('.kicker').textContent='DEEP SPACE: HORIZON · 全部组件 3D 图鉴 · '+allIds.length+' 件 · V4 写实模型 + V3 新部件';
 const sel=document.getElementById('partSel');
 GROUPS.forEach(g=>{
   const og=document.createElement('optgroup');og.label=g.label;
