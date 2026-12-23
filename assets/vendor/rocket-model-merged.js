@@ -120,6 +120,11 @@
     if (rocket && Legacy.updateRocketEffects) return Legacy.updateRocketEffects(rocket, options);
   }
 
+  function prewarm() {
+    try { if (V4.prewarm) V4.prewarm(); } catch (_) { }
+    try { if (Legacy.prewarm) Legacy.prewarm(); } catch (_) { }
+  }
+
   const facade = Object.assign({}, Legacy, {
     PARTS: Legacy.PARTS,
     PARTS_BY_ID: Legacy.PARTS_BY_ID,
@@ -128,6 +133,7 @@
     updateRocketEffects,
     syncPartSolarPose,
     syncPartWheelHeading,
+    prewarm,
     v4PartIds: V4.PARTS ? V4.PARTS.map(p => p.id) : [],
     modelInfo: { legacy: 'v3 (166)', v4: 'v4 (140)', mergedAt: '2026-12-20', legacyKinds: ['pc', 'dc'], legacyIds: ['isF', 'f5'] }
   });

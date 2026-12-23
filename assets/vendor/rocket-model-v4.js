@@ -1281,5 +1281,10 @@ function disposeRocket(g) {
     }
   });
 }
-return { PARTS: D, PARTS_BY_ID: DM, buildPart: mk, buildRocket, disposeRocket, syncPartSolarPose, syncPartWheelHeading };
+function prewarm() {
+  for (const k of ['steel','aluminum','white','grey','dark','black','gold','copper','insulation','tile','blue','glass','emissive']) {
+    try { R[k](); } catch (_) { }
+  }
+}
+return { PARTS: D, PARTS_BY_ID: DM, buildPart: mk, buildRocket, disposeRocket, syncPartSolarPose, syncPartWheelHeading, prewarm };
 });

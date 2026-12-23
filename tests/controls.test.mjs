@@ -1146,7 +1146,7 @@ test('Kimi graphics patch wires mipmaps, crater textures, lens flare and atmosph
   assert.ok(html.includes('aniso=Math.min(X_MOB?(qLvl>=2?8:4):16,RD.capabilities.getMaxAnisotropy()||1)'), 'NASA texture anisotropy must be 16 desktop and capped at 4/8 on mobile');
   assert.ok(html.includes('const mic=F3(px*24+sd_,sn*24,pz*24-sd_,2)') && html.includes('crk-='), 'Rock-type planets must use analytic impact craters plus micro mottling');
   assert.ok(html.includes('function drawFlare()') && html.includes('flTraj();drawFlare();'), 'Flight render pass must draw the sun lens flare overlay');
-  assert.ok(html.includes('window.__expMul||1') && html.includes('expAdapt(dt);render()'), 'Atmospheric exposure adaptation must feed the post-process exposure uniform');
+  assert.ok(html.includes('window.__expMul||1') && html.includes('expAdapt(dt);updatePartLod();render()'), 'Atmospheric exposure adaptation must feed the post-process exposure uniform');
   assert.ok(html.includes('if((XSOFT&&!(window.XQU>=3))||(X_MOB&&!(window.XQU>=2)))return;'), 'Lens flare must stay disabled for low-quality software/mobile rendering');
   assert.ok(html.includes('air=!bd.atm,r1=air?10+16*I:18+34*I'), 'Sun glare must be a small physical corona, not a 140 px golden wash');
   assert.ok(!html.includes('const gh=[[.42,16'), 'Camera lens ghost sprites must be removed');
@@ -2174,10 +2174,8 @@ test('Phase 2 BIOME_CONFIG covers all solar-system biomes with PBR textures, air
   }
 });
 
-test('Phase 3 adaptive frame-time governor, biome-aware decals, scan laser VFX, and surface polish work end-to-end', () => {
-  const { defs } = loadNamedFromMain([
-    'getQualityConfig', 'computeAdaptivePerfStep', 'getBiomeConfig', 'getSurfaceDecalPalette',
-  ]);
+test('Phase 3: static quality, biome-aware decals, scan laser VFX, and surface polish work end-to-end', () => {
+  const { defs } = loadNamedFromMain(['getQualityConfig', 'getBiomeConfig', 'getSurfaceDecalPalette']);
   const blocks = extractScriptBlocks(html);
   const mainScript = blocks.find((s) => s.includes('const BIOME_CONFIG='));
   const cfgStart = mainScript.indexOf('const BIOME_CONFIG=');
@@ -2189,41 +2187,18 @@ test('Phase 3 adaptive frame-time governor, biome-aware decals, scan laser VFX, 
     Math, Object, Number, exports: null,
   };
   vm.runInNewContext(
-    `${mainScript.slice(cfgStart, cfgEnd)}\n${defs}\nthis.exports = { computeAdaptivePerfStep, getSurfaceDecalPalette };`,
+    `${mainScript.slice(cfgStart, cfgEnd)}\n${defs}\nthis.exports = { getQualityConfig, getSurfaceDecalPalette };`,
     ctx
   );
-  const { computeAdaptivePerfStep, getSurfaceDecalPalette } = ctx.exports;
+  const { getQualityConfig, getSurfaceDecalPalette } = ctx.exports;
 
-  // Mobile reacts to one slow second (ewma > 21ms) and can jump two tiers on severe drops (>36ms)
-  let st = { tier: 0, lowTicks: 0, okTicks: 0, ewmaMs: 36 };
-  st = computeAdaptivePerfStep(st, { qLevel: 3, isSoft: false, isMobile: true, dpr: 2 });
-  assert.equal(st.tier, 1);
-  assert.equal(st.changed, true);
-  assert.equal(st.lowTicks, 0);
-  assert.ok(st.fxScale < .9 && st.treeScale < .95, 'Mobile tier 1 scales down FX and foliage LOD');
-  assert.ok(st.pixelRatio <= 1.9 && st.pixelRatio >= 0.78, 'Mobile tier 1 lowers DPR within mobile caps');
-
-  st = computeAdaptivePerfStep({ ...st, ewmaMs: 38 }, { qLevel: 3, isSoft: false, isMobile: true, dpr: 2 });
-  assert.equal(st.tier, 3, 'Severe mobile slowdown (>36ms) can jump two tiers at once');
-  assert.equal(st.changed, true);
-  assert.ok(st.pixelRatio >= 0.78, 'Tier 3 DPR respects mobile floor 0.78');
-  assert.ok(st.shadowSize <= 768, 'Mobile tier 3 caps shadow map at 768');
-  assert.equal(st.bloom, false, 'Tier 3 disables post-processing bloom');
-
-  // Desktop respects minPR 1.0
-  const desk = computeAdaptivePerfStep({ tier: 2, lowTicks: 1, okTicks: 0, ewmaMs: 40 }, { qLevel: 0, isSoft: false, isMobile: false, dpr: 1 });
-  assert.equal(desk.tier, 3);
-  assert.equal(desk.pixelRatio, 1, 'Desktop minPR floor is 1.0');
-
-  // Recovery when sustained fast frames (<18ms) for 4 ticks
-  let rec = { tier: 2, lowTicks: 0, okTicks: 0, ewmaMs: 14 };
-  for (let i = 0; i < 3; i++) {
-    rec = computeAdaptivePerfStep({ ...rec, ewmaMs: 14 }, { qLevel: 2, isSoft: false, isMobile: false, dpr: 1.5 });
-    assert.equal(rec.tier, 2);
-  }
-  rec = computeAdaptivePerfStep({ ...rec, ewmaMs: 14 }, { qLevel: 2, isSoft: false, isMobile: false, dpr: 1.5 });
-  assert.equal(rec.tier, 1);
-  assert.equal(rec.changed, true);
+  // 画质现在完全由玩家选择，不再存在自动降档/回档
+  assert.ok(!html.includes('PERF_GOV') && !html.includes('computeAdaptivePerfStep') && !html.includes('stepPerfGovernor'), 'Adaptive quality governor must be removed');
+  const q2 = getQualityConfig(2, false, 3);
+  const q0 = getQualityConfig(0, false, 3);
+  assert.ok(q2.pixelRatio >= q0.pixelRatio && q2.shadows && q0.shadows === false);
+  assert.ok(q2.pixelRatio <= 1.6, 'Mobile q2 pixel ratio respects mobile cap');
+  assert.equal(q2.shadowSize, 1024, 'Mobile q2 shadow map stays capped at 1024');
 
   // Biome-aware surface decal palettes
   const icePal = getSurfaceDecalPalette({ n: '土卫二', ty: 'ice' }, { id: 'tiger_stripes' });
@@ -2239,7 +2214,8 @@ test('Phase 3 adaptive frame-time governor, biome-aware decals, scan laser VFX, 
   // Verify Phase 3 hooks & unified 2K LRU budget symbols in index.html
   for (const sym of [
     'SCAN_FX', 'stepScanFx', 'emitRoverSurfaceParticles', 'recenter', 'stampScanRing',
-    'uSurfAlt', 'PERF_GOV', 'stepPerfGovernor', 'evictOldPbr', 'unifiedTarget:2048', '_lodBase', 'function loopFrame', 'function loop(now){try{loopFrame(now)}catch(e)',
+    'uSurfAlt', 'evictOldPbr', 'unifiedTarget:2048', '_lodBase', 'function loopFrame', 'function loop(now){try{loopFrame(now)}catch(e)',
+    'preloadVabRender', 'updatePartLod', 'splitTerrainLand',
   ]) {
     assert.ok(html.includes(sym), `Missing Phase 3 symbol: ${sym}`);
   }
@@ -2309,10 +2285,9 @@ test('Phase 4 flagship WebGL 2 rendering, volumetric clouds, Rayleigh/Mie atmosp
   ]) {
     assert.ok(html.includes(sym), `Missing Phase 4 symbol: ${sym}`);
   }
-  const idxPerf = html.indexOf('const PERF_GOV=');
   const idxPost = html.indexOf('const XPOST=');
   const idxRs = html.indexOf("addEventListener('resize',rs);rs();");
-  assert.ok(idxPerf > 0 && idxPost > idxPerf && idxRs > idxPost, 'PERF_GOV must initialize before XPOST and initial rs() to prevent TDZ crash');
+  assert.ok(idxPost > 0 && idxRs > idxPost, 'XPOST must initialize before initial rs()');
 });
 
 test('Procedural random landing terrain produces distinct per-landing heightfields while preserving preview showcase', () => {
@@ -2636,7 +2611,7 @@ test('visual quality: 4K-first local PBR, denser ground detail, god rays and dee
     'const N2=XSOFT?40:(X_MOB?64:200)',
     'function godRayArgs', 'uSunPos', 'uGodCol', 'uGod', 'uGodSteps', 'for(int i=0;i<12;i++)',
     'ssrSteps:6', 'for(int i=1;i<=6;i++)',
-    'const god=enabled&&(mob?q>=3:q>=2)&&tier<2',
+    'const god=enabled&&q>=2&&tier<2',
     "mode==='fl'?godRayArgs(cam,'fl'):null"
   ]) assert.ok(html.includes(sym), 'Missing visual-quality symbol: ' + sym);
   assert.ok(html.includes('ssao=enabled&&hasDepth&&q>=2&&tier<2&&!mob') && html.includes('ssr=enabled&&hasDepth&&q>=3&&tier===0&&isW2&&!mob'), 'Mobile must skip SSAO/SSR');
