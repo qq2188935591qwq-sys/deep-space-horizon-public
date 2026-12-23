@@ -588,7 +588,7 @@ test('ignition button preserves current throttle instead of forcing 100%', () =>
   const igLine = html.match(/\$\('#ig'\)\.onclick=[^\n]+/);
   assert.ok(igLine, '#ig click handler must exist');
   assert.ok(!/S\.thr\s*=/.test(igLine[0]), '#ig click handler must never overwrite S.thr');
-  assert.ok(igLine[0].includes('if(S.ig){S.ig=0') && igLine[0].includes('S.ig=1'), '#ig click handler toggles S.ig');
+  assert.ok(igLine[0].includes('if(S.ig||FP.some') && igLine[0].includes('S.ig=1'), '#ig click handler toggles S.ig and can stop forced upper-stage engines');
   assert.ok(igLine[0].includes('第 '), 'ignition feedback must name the active stage');
   assert.ok(igLine[0].includes('上面级在分离后点火'), 'ignition feedback must explain that upper-stage engines ignite after separation');
 });
@@ -1691,6 +1691,7 @@ test('high-performance quality scaling, enhanced atmospheric scatter, and proced
   const ctx = {
     Math, Number, cl: (x, a, b) => Math.min(b, Math.max(a, x)),
     Xn: (x, z) => Math.sin(x) * Math.cos(z),
+    Xh: (x, z) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); },
     exports: null,
   };
   vm.runInNewContext(`${defs}\nthis.exports = { getQualityConfig, Xhf };`, ctx);

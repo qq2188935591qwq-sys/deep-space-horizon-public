@@ -2048,6 +2048,40 @@ if(uWMode>1.5){
 }
 float fogF=clamp(max((d-1600.)/7800.,1.-exp(-uFogD*uFogD*d*d)),0.,1.);
 col=mix(col,fg,fogF);gl_FragColor=vec4(col,alpha);}`;
+
+function mergePadStatic(root,prot){
+  const T3=window.THREE;
+  if(!prot){
+    prot=new Set();
+    const addProt=v=>{if(!v||typeof v!=='object')return;if(v.isObject3D){prot.add(v);return}if(Array.isArray(v)){v.forEach(addProt);return}for(const k in v){const x=v[k];if(x&&x.isObject3D)prot.add(x)}};
+    Object.keys(root.userData||{}).forEach(k=>addProt(root.userData[k]));
+  }
+  if(prot.has(root))return;
+  for(const ch of root.children){if(ch.isGroup||ch.isObject3D){if(!ch.isMesh&&!ch.isSprite&&!ch.isPoints)mergePadStatic(ch,prot)}}
+  const buckets=new Map();
+  for(const c of root.children){
+    if(!c.isMesh||c.isInstancedMesh||c.isSkinnedMesh||c.visible===false||prot.has(c))continue;
+    if(!c.geometry||!c.material||Array.isArray(c.material))continue;
+    if(!c.material.isMeshStandardMaterial&&!c.material.isMeshPhysicalMaterial)continue;
+    if(c.material.transparent||c.material.opacity<1)continue;
+    const key=c.material.uuid+'|'+(c.castShadow?1:0)+'|'+(c.receiveShadow?1:0);
+    let a=buckets.get(key);if(!a){a=[];buckets.set(key,a)}a.push(c);
+  }
+  for(const list of buckets.values()){
+    if(list.length<2)continue;
+    const geos=[];
+    for(const c of list){c.updateMatrix();let ng=null;try{ng=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone()}catch(_){ng=null}if(!ng)continue;ng.applyMatrix4(c.matrix);geos.push(ng)}
+    if(geos.length<2){geos.forEach(x=>x.dispose&&x.dispose());continue}
+    let total=0;for(const x of geos)total+=(x.attributes.position?x.attributes.position.count:0);
+    if(!total){geos.forEach(x=>x.dispose&&x.dispose());continue}
+    const pos=new Float32Array(total*3),nor=new Float32Array(total*3),uv=new Float32Array(total*2);let off=0;
+    for(const x of geos){const p=x.attributes.position,n=x.attributes.normal,u=x.attributes.uv,c=p?p.count:0;if(!c)continue;pos.set(p.array.subarray(0,c*3),off*3);if(n&&n.array)nor.set(n.array.subarray(0,c*3),off*3);if(u&&u.array)uv.set(u.array.subarray(0,c*2),off*2);off+=c}
+    const m=new T3.BufferGeometry();m.setAttribute('position',new T3.BufferAttribute(pos,3));m.setAttribute('normal',new T3.BufferAttribute(nor,3));m.setAttribute('uv',new T3.BufferAttribute(uv,2));
+    const mesh=new T3.Mesh(m,list[0].material);mesh.castShadow=list[0].castShadow;mesh.receiveShadow=list[0].receiveShadow;mesh.name='pad-merged';
+    root.add(mesh);for(const c of list)root.remove(c);for(const x of geos)x.dispose&&x.dispose();
+  }
+}
+
 const FLS=[],padG=new T.Group(),padCl=new T.Group(),hemF=new T.HemisphereLight(0xb8d4ff,0x4b4036,.62),sunL=new T.DirectionalLight(0xfff4e4,2.12),X_DL=new T.DirectionalLight(0xfffaf0,0),rimL=new T.DirectionalLight(0x90c4ff,.28);window.X_DL=X_DL;
 {const pb=mkBatch(padG),cm=XM('p_cm','#b4bac2',.08,.90),dm=XM('p_dm','#202328',.32,.84),rd=XM('p_rd','#7d848d',.65,.44),wt=XM('p_wt','#dce0e6',.68,.38),yl=XM('p_yl','#e0b020',0,1,null,{emissive:'#e0b020',emissiveIntensity:1}),lt=XM('p_lt','#fff1c0',0,1,null,{emissive:'#fff1c0',emissiveIntensity:1}),rdk=XM('p_rdk','#ff2a2a',0,1,null,{emissive:'#ff2a2a',emissiveIntensity:1.25}),ogw=XM('p_ogw','#ff7e28',0,1,null,{emissive:'#ff7e28',emissiveIntensity:1.1}),Bx=(w,h,d)=>new T.BoxGeometry(w,h,d),
 B=(g,m,x,y,z,rx,ry,rz,cs)=>pb.add(g,m,x,y,z,rx,ry,rz,cs===undefined?1:cs,1);
@@ -2327,7 +2361,7 @@ padG.add(asds);padG.userData.asds=asds}
 for(let i=0;i<bcnPts.length;i++){const bm=new T.SpriteMaterial({map:spTex,color:0xff3622,transparent:true,opacity:.72,blending:T.AdditiveBlending,depthWrite:false}),sp=new T.Sprite(bm);sp.position.set(bcnPts[i][0],bcnPts[i][1],bcnPts[i][2]);sp.scale.set(4.6,4.6,1);sp.userData.ph=i*.85;padG.add(sp);bcnSpr.push(sp)}
 padG.userData.beaconSprites=bcnSpr}
 {const seaG=new T.PlaneGeometry(10800,18000,(X_MOB||XSOFT)?32:56,(X_MOB||XSOFT)?28:48);seaG.rotateX(-PI/2);seaG.translate(6900,0,0);const sp=seaG.attributes.position;for(let i=0;i<sp.count;i++){const px=sp.getX(i),pz=sp.getZ(i);sp.setY(i,-(px*px+pz*pz)/1274200-1.45)}seaG.computeVertexNormals();const seaM=new T.Mesh(seaG,new T.ShaderMaterial({uniforms:{tm:{value:0},uWMode:{value:0},uShoreX:{value:1760},uFogD:{value:0.000145},uWaveNor:{value:XASSETS.getWaveNor()},cp:{value:new T.Vector3()},sun:{value:new T.Vector3(0,1,0)},fg:{value:new T.Color(.6,.75,.9)},uSplash:{value:new T.Vector4()}},vertexShader:Xwv,fragmentShader:Xwf,transparent:true}));seaM.frustumCulled=false;padG.add(seaM);padG.userData.sea=seaM}
-pb.flush();padG.add(padCl);padG.visible=false;sF.add(padG)}
+pb.flush();padG.add(padCl);mergePadStatic(padG);padG.visible=false;sF.add(padG)}
 sF.add(hemF,sunL,X_DL,X_DL.target,rimL);
 /* 大气天空穹顶:物理瑞利+Henyey-Greenstein米氏多重散射 + 3D体积云Raymarching */
 const SKYD=new T.Mesh(new T.SphereGeometry(5000,32,16),new T.ShaderMaterial({uniforms:{top:{value:new T.Vector3(.08,.24,.68)},hor:{value:new T.Vector3(.62,.78,.96)},bR:{value:new T.Vector3(.28,.68,1.45)},a:{value:0},df:{value:1},gas:{value:0},uMars:{value:0},tm:{value:0},uStrat:{value:0},uVolSteps:{value:XSOFT?4:(window.XQU>=3?9:6)},sd:{value:new T.Vector3(0,1,0)}},vertexShader:'varying vec3 vp;void main(){vp=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 vp;uniform vec3 top,hor,bR,sd;uniform float a,df,gas,uMars,tm,uStrat,uVolSteps;
@@ -2553,12 +2587,12 @@ crat=(x,z,sz,dep)=>{let h=0;const gx=Math.floor(x/sz),gz=Math.floor(z/sz);for(le
 macro=dem?(dem.bump-.5)*amp*.28:0;
 const hFn=(x0,z0)=>{const x=seed?(x0*ca-z0*sa)*frqK:x0,z=seed?(x0*sa+z0*ca)*frqK:z0,gx=x+ox,gz=z+oz,lx=x+fx,lz=z+fz;
 const L=(fb(gx*.0012,gz*.0012,4)-.5)*98*ampK,M=(fb(gx*.008,gz*.008,3)-.5)*19*ampK,S_=(fb(gx*.032,gz*.032,2)-.5)*3.4,wrp=(fb(gx*.0006,gz*.0006,2)-.5)*560;
-if(reg==='valles_canyon'){const dCh=Math.abs((lx+wrp*.9)*.82-(lz+320)*.48),wCh=420+fb(gz*.0015,gx*.0015,2)*340,inCh=1-sm(wCh*.42,wCh*1.35,dCh),step=Math.floor(cl(inCh*4.5,0,4))/4,gully=Math.pow(1-Math.abs(2*fb(gx*.0042,gz*.0042,3)-1),2.4)*(1-inCh*.5)*26*ampK;return macro+48+L*.42+M*.65+S_*.3-step*195*ampK-inCh*28+gully}
+if(reg==='valles_canyon'){const dCh=Math.abs((lx+wrp*.9)*.82-(lz+320)*.48),wCh=420+fb(gz*.0015,gx*.0015,2)*340,inCh=1-sm(wCh*.42,wCh*1.35,dCh),step=Math.floor(cl(inCh*4.5,0,4))/4,gully=Math.pow(1-Math.abs(2*fb(gx*.0042,gz*.0042,3)-1),2.4)*(1-inCh*.5)*26*ampK;return macro+48+L*.42+M*.65+S_*.3-step*195*ampK-inCh*28+gully+crat(gx,gz,360,.62)+crat(gx,gz,120,.45)}
 if(reg==='olympus_shield'){const rFl=Math.hypot(lx+1400,lz-900),slope=-sm(150,9500,rFl)*145*ampK,flow=Math.pow(fb(gx*.0028,gz*.0028,3),1.4)*26*ampK,terr=Math.floor(cl(fb(rFl*.0018,gz*.0008,2)*5,0,5))*7.5;return macro+90+slope+flow+terr+M*.5+crat(gx,gz,320,.45)}
 if(reg==='jezero_delta'){const dRim=Math.hypot(lx+2200,lz+1800),rim=Math.exp(-Math.pow((dRim-4200)/900,2))*72*ampK,chan=Math.sin(lz*.014+fb(gx*.002,gz*.002,2)*6.2)*3.4*(1-sm(600,4500,Math.hypot(x0,z0))),sed=Math.floor(cl(fb(gx*.0032,gz*.0032,3)*4,0,4))*4.8;return macro+rim+sed+chan+M*.48+crat(gx,gz,240,.65)}
 if(reg==='gale_mound'){const rMt=Math.hypot(lx-520,lz+420),mt=165*ampK*Math.exp(-rMt*rMt/1.4e6),strat=Math.floor(cl(mt*.09,0,12))*4.2,dun=Math.sin(lx*.024+lz*.01)*1.8*(1-sm(120,650,rMt));return macro+strat+mt*.55+dun+M*.4+crat(gx,gz,360,.55)}
 if(reg==='polar_spiral'){const a=Math.atan2(lz,lx),rr=Math.hypot(lx,lz),tr=Math.sin(rr*.0065-a*3+fb(gx*.001,gz*.001,2)*2.6),cut=tr<-.25?-22*ampK*sm(-.25,-.9,tr):0;return macro+24+cut+L*.35+M*.45}
-if(reg==='mare_tranq'){const wrk=(1-Math.abs(2*fb(gx*.0018,gz*.0018,2)-1))*9.5*ampK;return macro+L*.18+M*.28+S_*.24+wrk+crat(gx,gz,260,.72)+crat(gx,gz,88,.48)+crat(gx,gz,30,.32)}
+if(reg==='mare_tranq'){const wrk=(1-Math.abs(2*fb(gx*.0018,gz*.0018,2)-1))*9.5*ampK;return macro+L*.30+M*.38+S_*.35+wrk+crat(gx,gz,620,1.05)+crat(gx,gz,260,.78)+crat(gx,gz,88,.58)+crat(gx,gz,30,.42)}
 if(reg==='tycho_crater'){const rC=Math.hypot(lx-680,lz+520),tr=rC>1800?-145*(1-rC*rC/25e6)+Math.floor(cl(rC/550,0,5))*14:0,pk=rC<900?92*ampK*Math.exp(-rC*rC/1.8e5):0;return macro+(rC<3600?tr*.42:L*.65)+pk+M*.65+crat(gx,gz,460,1.0)+crat(gx,gz,140,.8)+crat(gx,gz,46,.5)}
 if(reg==='south_pole'){const rS=Math.hypot(lx+480,lz+360),rimR=2200,dR=Math.abs(rS-rimR),wall=115*ampK*Math.exp(-dR*dR/4.5e5),bowl=rS<rimR?-125*ampK*(1-rS*rS/(rimR*rimR)):0;return macro+wall+bowl+L*.55+M*.75+crat(gx,gz,340,.95)+crat(gx,gz,95,.65)}
 if(reg==='rille_apennines'){const dRi=Math.abs(lz-Math.sin(lx*.0024)*420+180),rille=-38*ampK*Math.exp(-dRi*dRi/8500),mt=sm(450,3200,lx)*145*ampK*fb(gx*.0014,gz*.0014,3);return macro+rille+mt+L*.35+M*.45+crat(gx,gz,160,.68)}
@@ -2592,9 +2626,9 @@ if(reg==='hamlet_crater'||reg==='pallas_cratered'||reg==='hygiea_basin'){const d
 if(reg==='voltaire_regolith')return macro+L*.32+M*.24+crat(gx,gz,380,.55)+crat(gx,gz,120,.38);
 if(reg==='dysnomia_frost'){const flt=Math.pow(1-Math.abs(2*fb(gx*.009,gz*.009,3)-1),1.4)*14*ampK;return macro+L*.26+flt+M*.42+crat(gx,gz,300,.52)}
 if(reg==='halley_vents'){const pit1=Math.hypot(lx-260,lz+190),pit2=Math.hypot(lx+440,lz-280),vt=-52*Math.exp(-pit1*pit1/2.8e4)-44*Math.exp(-pit2*pit2/3.2e4),sp=Math.pow(fb(gx*.0065,gz*.0065,3),1.8)*58*ampK;return macro+sp+vt+L*.55+M*.72}
-if(ty==='moon'||ty==='rock')return macro+L*.40+M*.58+S_*.35+crat(gx,gz,540,1.08)+crat(gx,gz,175,.88)+crat(gx,gz,62,.58)+crat(gx,gz,28,.36);
-if(ty==='mars'){const mesa=Math.floor(cl(L*.042,-1.6,2.8))*8.2,canyon=Math.pow(1-Math.abs(2*fb(gx*.00085,gz*.00085,2)-1),2.1)*-17.5,yard=Math.sin(lx*.019+lz*.007+fb(gx*.004,gz*.004,2)*5.8)*3.8*fb(gx*.002,gz*.002,2);return macro+L*.72+M*.9+S_*.28+mesa+canyon+yard}
-if(ty==='ice'){const rd1=1-Math.abs(2*fb(gx*.011,gz*.011,3)-1),rd2=1-Math.abs(2*fb(gx*.0055+3,gz*.0055-2,2)-1);return macro+L*.28+Math.pow(rd1,1.35)*8.4+Math.pow(rd2,2.2)*5.2-4.2}
+if(ty==='moon'||ty==='rock')return macro+L*.55+M*.72+S_*.48+crat(gx,gz,900,1.12)+crat(gx,gz,300,.92)+crat(gx,gz,105,.72)+crat(gx,gz,42,.50)+crat(gx,gz,18,.32);
+if(ty==='mars'){const mesa=Math.floor(cl(L*.042,-1.6,2.8))*8.2,canyon=Math.pow(1-Math.abs(2*fb(gx*.00085,gz*.00085,2)-1),2.1)*-17.5,yard=Math.sin(lx*.019+lz*.007+fb(gx*.004,gz*.004,2)*5.8)*3.8*fb(gx*.002,gz*.002,2);return macro+L*.85+M*1.05+S_*.38+mesa+canyon+yard+crat(gx,gz,560,.88)+crat(gx,gz,180,.62)+crat(gx,gz,58,.42)}
+if(ty==='ice'){const rd1=1-Math.abs(2*fb(gx*.011,gz*.011,3)-1),rd2=1-Math.abs(2*fb(gx*.0055+3,gz*.0055-2,2)-1);return macro+L*.38+Math.pow(rd1,1.35)*8.4+Math.pow(rd2,2.2)*5.2-4.2+crat(gx,gz,460,.78)+crat(gx,gz,140,.52)}
 if(ty==='titan'){const lake=cl((fb(gx*.0014,gz*.0014,3)-.48)*3.5,-1,1),dune=Math.sin(lx*.014+fb(gz*.003,gx*.003,2)*4.2)*3.1*(.5+.5*fb(gx*.002,gz*.002,2));return macro+(lake>0?lake*26+M*.45+dune:lake*14)}
 if(ty==='venus')return macro+L*.72+M*.85+(1-Math.abs(2*fb(gx*.0038,gz*.0038,3)-1))*23+crat(gx,gz,380,.55)-7.5;
 return Xeh(gx,gz)},
@@ -4121,7 +4155,7 @@ if(hud._telT!==telT){hud._telT=telT;if(elMap.tel)elMap.tel.textContent=telT}
 if(mode==='mp'){const i=selB>=0?selB:S.b,q=BD[i],w=TGT===i?WINF:null;if(elMap.bn)elMap.bn.textContent=(selB<0?'当前 · ':'')+q.n;if(elMap.bs)elMap.bs.innerHTML='半径 '+fm(q.R)+' · 重力 '+q.g+' m/s²<br>'+(q.p>=0?'半长轴 '+fm(q.a)+' · 偏心率 '+(q.ecc||0).toFixed(3)+'<br>倾角 '+((q.inc||0)*57.2958).toFixed(1)+'° · 周期 '+tfmt(2*PI*Math.sqrt(Math.pow(q.a,3)/BD[q.p].mu)):'恒星')+'<br>'+(q.gas?'气态巨行星':q.atm?'有大气':'无大气');if(elMap.bt){elMap.bt.textContent=TGT===i?'取消目标':'🎯 锁定目标';elMap.bt.style.display=i===S.b||i===0?'none':'block'}
 if(elMap.bw)elMap.bw.innerHTML=TGT===i?(w?'<b>转移窗口 '+(w.tau<30?'<span style="color:#38e08a">已开启</span>':tfmt(w.tau))+'</b><br>点火 Δv '+w.dv1.toFixed(0)+' m/s · 入轨 Δv '+w.dvc.toFixed(0)+'<br>总 Δv≈'+w.dv.toFixed(0)+' m/s · 飞行 '+tfmt(w.tof)+'<br>抵达 '+tfmt(w.ta-S.t)+' 后 · 数值校验偏差 '+fm(w.err):'当前轨道无窗口<br>（需顺行轨道，且目标与你同属一个中心天体）'):'';if(elMap.bww)elMap.bww.style.display=TGT===i&&w?'block':'none'}
 const thH=(S.thr*100).toFixed(1)+'%',thT=(S.thr*100|0)+'%';if(hud._thH!==thH){hud._thH=thH;if(elMap.tf)elMap.tf.style.height=thH}if(hud._thT!==thT){hud._thT=thT;if(elMap.tv)elMap.tv.textContent=thT}
-const curEng=FP.filter(p=>p.alive&&p.d.e&&p.stg<=S.st&&p.enOn!==false&&!Xenc(p)&&(!isSolidProp(p.d)||p.f>0));const igOn=!!S.ig&&curEng.length>0;const igT=igOn?'点火中':(S.ig?'待点火':'点火');elMap.ig.classList.toggle('on',igOn);if(hud._igT!==igT){hud._igT=igT;elMap.ig.textContent=igT;elMap.ig.title=igOn?('第 '+(S.st+1)+' 级引擎已点火（'+curEng.length+' 台）；级间罩/上面级的引擎要等分离后才会点火'):(S.ig?'当前级没有可点火引擎':'按下点火当前级引擎')}const sasT='SAS '+SAS[S.sas];if(hud._sasT!==sasT){hud._sasT=sasT;elMap.sas.textContent=sasT}elMap.rcs.classList.toggle('on',!!S.rcs);const flTwB=elMap.flTwBtn;if(flTwB){flTwB.style.display=(mode==='fl'&&TGT>=0)?'block':'none';flTwB.classList.toggle('on',S.sas===6)}const hasLg=FP.some(p=>p.alive&&p.d.k==='lg');elMap.lgb.style.display=hasLg?'block':'none';elMap.pcb.style.display=S.hasPc?'block':'none';elMap.lgb.classList.toggle('on',!!S.lgOn);elMap.pcb.classList.toggle('on',!!S.pcOn||!!S.pcDep);elMap.al.classList.toggle('on',!!S.al);const wT='×'+WARP[wi];if(hud._wT!==wT){hud._wT=wT;elMap.wl.textContent=wT}elMap.pd.classList.toggle('off',!PRED);
+const curEng=FP.filter(p=>p.alive&&p.d.e&&p.stg<=S.st&&p.enOn!==false&&!Xenc(p)&&(!isSolidProp(p.d)||p.f>0));const forcedEng=FP.filter(p=>p.alive&&p.d.e&&p.enOn==='force'&&!Xenc(p));const igOn=(!!S.ig&&curEng.length>0)||forcedEng.length>0;const igT=igOn?'点火中':(S.ig?'待点火':'点火');elMap.ig.classList.toggle('on',igOn);if(hud._igT!==igT){hud._igT=igT;elMap.ig.textContent=igT;elMap.ig.title=igOn?('第 '+(S.st+1)+' 级引擎已点火（'+curEng.length+' 台）；级间罩/上面级的引擎要等分离后才会点火'):(S.ig?'当前级没有可点火引擎':'按下点火当前级引擎')}const sasT='SAS '+SAS[S.sas];if(hud._sasT!==sasT){hud._sasT=sasT;elMap.sas.textContent=sasT}elMap.rcs.classList.toggle('on',!!S.rcs);const flTwB=elMap.flTwBtn;if(flTwB){flTwB.style.display=(mode==='fl'&&TGT>=0)?'block':'none';flTwB.classList.toggle('on',S.sas===6)}const hasLg=FP.some(p=>p.alive&&p.d.k==='lg');elMap.lgb.style.display=hasLg?'block':'none';elMap.pcb.style.display=S.hasPc?'block':'none';elMap.lgb.classList.toggle('on',!!S.lgOn);elMap.pcb.classList.toggle('on',!!S.pcOn||!!S.pcDep);elMap.al.classList.toggle('on',!!S.al);const wT='×'+WARP[wi];if(hud._wT!==wT){hud._wT=wT;elMap.wl.textContent=wT}elMap.pd.classList.toggle('off',!PRED);
 {const cm=elMap.camm;if(cm&&hud._cm!==camMode){hud._cm=camMode;cm.title='相机模式：'+CAM_MODES[camMode]+' (按 V 切换)';cm.classList.toggle('on',camMode!==0)}}
 {const qN=['低','中','高','极致'],qb=elMap.uiQual||(elMap.uiQual=$('#uiQual'));if(qb){const qt='🎨 画质：'+qN[cl(window.XQU==null?2:window.XQU,0,3)];if(qb.textContent!==qt)qb.textContent=qt}}
 if(mode==='fl'&&S.partSel>=0)refreshPartMenu(false);
@@ -4680,7 +4714,7 @@ $('#fc').onclick=()=>setFoc(FOC>=BD.length-1?-1:FOC+1);
 $('#pd').onclick=()=>{PRED=!PRED;lastPred=0};
 $('#bk').onclick=()=>setMode('vab');
 $('#w1').onclick=()=>{const b=BD[S.b],inAtm=!!(b.atm&&len(S.r)-b.R<b.atm[2]),thr=isRocketThrusting(S,FP),mw=maxWarpIndex({inAtm,thrusting:thr});if(wi>=mw){if(mw<WARP.length-1)toast(inAtm&&!thr?'大气内最高支持 ×10 时间加速':'推进中最高支持 ×10 时间加速');wi=mw}else wi++};$('#w0').onclick=()=>{wi=Math.max(0,wi-1)};
-$('#ig').onclick=()=>{aud();if(S.ig){S.ig=0;for(let i=0;i<FP.length;i++)if(FP[i]&&FP[i].enOn==='force')FP[i].enOn=true;toast('引擎已熄火')}else{const eng=FP.filter(p=>p.alive&&p.d.e&&p.stg<=S.st&&p.enOn!==false&&!Xenc(p)&&(!isSolidProp(p.d)||p.f>0));if(!eng.length){toast('第 '+(S.st+1)+' 级没有可点火引擎：先分离或检查整流罩/燃料');return}S.ig=1;sfx('ign');const up=FP.some(p=>p.alive&&p.d.e&&p.stg>S.st&&p.enOn!==false&&!Xenc(p)&&(!isSolidProp(p.d)||p.f>0));toast('已点火：第 '+(S.st+1)+' 级 · '+eng.length+' 台引擎'+(up?'（上面级在分离后点火）':''));if(S.thr<=.01&&!eng.some(isSolidProp))setTimeout(()=>{if(S.ig)toast('引擎已点火（请推油门）')},1400)}if(typeof syncTutorial==='function'&&typeof TUT!=='undefined'&&TUT.active)syncTutorial()};
+$('#ig').onclick=()=>{aud();if(S.ig||FP.some(p=>p.alive&&p.d.e&&p.enOn==='force')){S.ig=0;for(let i=0;i<FP.length;i++)if(FP[i]&&FP[i].enOn==='force')FP[i].enOn=true;const srbs=FP.some(p=>p.alive&&p.d.e&&p.lit&&p.f>0&&p.stg<=S.st);toast(srbs?'液体引擎已熄火；固体助推器会继续燃烧至耗尽':'引擎已熄火')}else{for(let i=0;i<FP.length;i++){const p=FP[i];if(p&&p.alive&&p.d.e&&p.stg<=S.st&&p.enOn===false)p.enOn=true}const eng=FP.filter(p=>p.alive&&p.d.e&&p.stg<=S.st&&p.enOn!==false&&!Xenc(p)&&(!isSolidProp(p.d)||p.f>0));if(!eng.length){toast('第 '+(S.st+1)+' 级没有可点火引擎：先分离或检查整流罩/燃料');return}S.ig=1;sfx('ign');const up=FP.some(p=>p.alive&&p.d.e&&p.stg>S.st&&p.enOn!==false&&!Xenc(p)&&(!isSolidProp(p.d)||p.f>0));toast('已点火：第 '+(S.st+1)+' 级 · '+eng.length+' 台引擎'+(up?'（上面级在分离后点火）':''));if(S.thr<=.01&&!eng.some(isSolidProp))setTimeout(()=>{if(S.ig)toast('引擎已点火（请推油门）')},1400)}if(typeof syncTutorial==='function'&&typeof TUT!=='undefined'&&TUT.active)syncTutorial()};
 $('#sas').onclick=()=>{S.pendAim=null;S.sas=(S.sas+1)%SAS.length;if(typeof hud==='function'){hud._nbD=null;hud()}};$('#rcs').onclick=()=>S.rcs=S.rcs?0:1;const flTwB=$('#flTwBtn');if(flTwB)flTwB.onclick=()=>{aud();if(TGT<0)return toast('请先在地图或信息面板选定目标天体');const W=window_();if(W&&W.burnDir){XsetAim(W.burnDir);S.sas=6;sfx('click');toast('已对准窗口转移加速方向 · 目标 '+W.tg.n+' · Δv '+W.dv1.toFixed(0)+'m/s')}else if(W&&W.v1){XsetAim(nr(W.v1));S.sas=6;sfx('click');toast('已对准窗口转移加速方向 · 目标 '+W.tg.n)}else toast('当前目标暂未计算出可行转移窗口');if(typeof hud==='function')hud()};
 $('#t1').onclick=()=>{S.thr=1;if(typeof syncTutorial==='function'&&typeof TUT!=='undefined'&&TUT.active)syncTutorial()};$('#t0').onclick=()=>{S.thr=0;if(typeof syncTutorial==='function'&&typeof TUT!=='undefined'&&TUT.active)syncTutorial()};$('#sg').onclick=()=>{stage();if(typeof syncTutorial==='function'&&typeof TUT!=='undefined'&&TUT.active)syncTutorial()};
 const rb=(id,v)=>{const e=$(id);e.onpointerdown=()=>ROLL=v;e.onpointerup=e.onpointerleave=e.onpointercancel=()=>ROLL=0};rb('#rl',-1);rb('#rr',1);
@@ -5482,6 +5516,7 @@ function __pauseGameAudio(){
     if(!__audioPaused)__audioMutedBeforePause=MUTE;
     __audioPaused=1;MUTE=1;
     if(typeof XBGM!=='undefined'&&XBGM&&XBGM.pauseAll)XBGM.pauseAll();
+    try{const as=document.querySelectorAll('audio');for(let i=0;i<as.length;i++){try{as[i].pause()}catch(_){}}}catch(_){}
     if(typeof AC!=='undefined'&&AC&&AC.state==='running')AC.suspend().catch(()=>{});
   }catch(_){}
 }

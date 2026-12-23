@@ -9,6 +9,7 @@
 'use strict';
 const T = THREE, PI = Math.PI;
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
+const X4_MOBILE = (typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
 
 /* ---------- 程序化贴图（不依赖游戏资源） ---------- */
 const TEX = {};
@@ -468,6 +469,8 @@ function makePartMesh(parent, geo, material, x = 0, y = 0, z = 0, cast = true) {
   parent.add(m); return m;
 }
 function cylGeo(rt, rb, h, radial = 64, heightSeg = 6, open = false) {
+  radial = Math.min(radial, X4_MOBILE ? 48 : 96);
+  heightSeg = Math.min(Math.max(1, heightSeg), X4_MOBILE ? 4 : 8);
   return new T.CylinderGeometry(rt, rb, h, radial, heightSeg, open);
 }
 function addCylinder(parent, rt, rb, h, material, x = 0, y = 0, z = 0, radial = 64, open = false) {
@@ -477,14 +480,17 @@ function addBox(parent, w, h, d, material, x = 0, y = 0, z = 0) {
   return makePartMesh(parent, new T.BoxGeometry(w, h, d), material, x, y, z);
 }
 function addSphere(parent, rx, ry, rz, material, x = 0, y = 0, z = 0, ws = 32, hs = 20) {
+  ws = Math.min(ws, X4_MOBILE ? 16 : 32); hs = Math.min(hs, X4_MOBILE ? 10 : 20);
   const m = makePartMesh(parent, new T.SphereGeometry(1, ws, hs), material, x, y, z);
   m.scale.set(rx, ry, rz); return m;
 }
 function addRing(parent, radius, tube, y, material, segs = 96) {
-  const m = makePartMesh(parent, new T.TorusGeometry(Math.max(.001, radius), Math.max(.002, tube), 10, segs), material, 0, y, 0);
+  segs = Math.min(segs, X4_MOBILE ? 40 : 96);
+  const m = makePartMesh(parent, new T.TorusGeometry(Math.max(.001, radius), Math.max(.002, tube), X4_MOBILE ? 6 : 10, segs), material, 0, y, 0);
   m.rotation.x = PI / 2; return m;
 }
 function addTube(parent, points, radius, material, segments = 36, radial = 8) {
+  segments = Math.min(segments, X4_MOBILE ? 18 : 36); radial = Math.min(radial, X4_MOBILE ? 6 : 8);
   const curve = new T.CatmullRomCurve3(points.map(p => new T.Vector3(p[0], p[1], p[2])));
   return makePartMesh(parent, new T.TubeGeometry(curve, segments, radius, radial, false), material);
 }
@@ -496,6 +502,7 @@ function addStrut(parent, a, b, radius, material, radial = 10) {
   m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize()); return m;
 }
 function addBoltRing(parent, radius, y, count, size, material) {
+  if (X4_MOBILE) count = Math.min(count, 24);
   const geo = new T.CylinderGeometry(size, size, Math.max(.012, size * .42), 8, 1, false);
   const mesh = new T.InstancedMesh(geo, material, count);
   const dummy = new T.Object3D(), up = new T.Vector3(0, 1, 0);

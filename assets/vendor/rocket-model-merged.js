@@ -8,6 +8,7 @@
  */
 (function (root) {
   'use strict';
+  const T = root.THREE;
   const Legacy = root.RocketModelLegacy || root.RocketModel;
   const V4 = root.RocketModelV4;
   if (!Legacy) { console.warn('RocketModel merged: legacy model missing'); return; }
@@ -22,11 +23,66 @@
     return !!(V4.PARTS_BY_ID && V4.PARTS_BY_ID[d.id]);
   }
 
+
+  // 合并同父级、同材质、同阴影标记的静态网格，保持外观不变但显著减少 draw call。
+  function mergeStaticMeshes(g) {
+    if (!g || !g.isObject3D) return;
+    if (g.name === 'pl' || g.name === 'cn') return;
+    for (const c of g.children.slice()) mergeStaticMeshes(c);
+    if (g.name === 'pl' || g.name === 'cn') return;
+    const buckets = new Map();
+    for (const c of g.children) {
+      if (!c.isMesh || c.isInstancedMesh || c.isSkinnedMesh || c.visible === false) continue;
+      if (!c.geometry || !c.material || Array.isArray(c.material)) continue;
+      if (!c.material.isMeshStandardMaterial && !c.material.isMeshPhysicalMaterial) continue;
+      if (c.material.transparent || c.material.opacity < 1) continue;
+      const key = c.material.uuid + '|' + (c.castShadow ? 1 : 0) + '|' + (c.receiveShadow ? 1 : 0);
+      let arr = buckets.get(key); if (!arr) { arr = []; buckets.set(key, arr); }
+      arr.push(c);
+    }
+    for (const list of buckets.values()) {
+      if (list.length < 2) continue;
+      const geos = [];
+      for (const c of list) {
+        c.updateMatrix();
+        let ng = null;
+        try { ng = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); } catch (_) { ng = null; }
+        if (!ng) continue;
+        ng.applyMatrix4(c.matrix);
+        geos.push(ng);
+      }
+      if (geos.length < 2) { geos.forEach(x => x.dispose && x.dispose()); continue; }
+      let total = 0;
+      for (const x of geos) total += (x.attributes.position ? x.attributes.position.count : 0);
+      if (!total) { geos.forEach(x => x.dispose && x.dispose()); continue; }
+      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
+      let off = 0;
+      for (const x of geos) {
+        const p = x.attributes.position, n = x.attributes.normal, u = x.attributes.uv, c = p ? p.count : 0;
+        if (!c) continue;
+        pos.set(p.array.subarray(0, c * 3), off * 3);
+        if (n && n.array) nor.set(n.array.subarray(0, c * 3), off * 3);
+        if (u && u.array) uv.set(u.array.subarray(0, c * 2), off * 2);
+        off += c;
+      }
+      const merged = new T.BufferGeometry();
+      merged.setAttribute('position', new T.BufferAttribute(pos, 3));
+      merged.setAttribute('normal', new T.BufferAttribute(nor, 3));
+      merged.setAttribute('uv', new T.BufferAttribute(uv, 2));
+      const mesh = new T.Mesh(merged, list[0].material);
+      mesh.castShadow = list[0].castShadow; mesh.receiveShadow = list[0].receiveShadow;
+      mesh.name = list[0].name || 'merged';
+      g.add(mesh);
+      for (const c of list) g.remove(c);
+      for (const x of geos) if (x.dispose) x.dispose();
+    }
+  }
+
   function buildPart(d) {
     if (shouldUseV4(d)) {
       try {
         const g = V4.buildPart(d);
-        if (g) { g.userData._rmModel = 'v4'; return g; }
+        if (g) { mergeStaticMeshes(g); g.userData._rmModel = 'v4'; return g; }
       } catch (e) { console.warn('V4 model fallback:', d && d.id, e); }
     }
     const g = Legacy.buildPart(d);

@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.util.Log;
@@ -75,6 +77,8 @@ public class MainActivity extends Activity {
     private boolean backExitsApp = true;
 
     private WebView webView;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private Runnable pauseWebViewRunnable;
     /** 渲染进程崩溃后的自动重建次数（防止无限重建把手机拖死）。 */
     private int renderRebuilds = 0;
     /** 上一次崩溃的文本，进入游戏后用 Toast 提示一次。 */
@@ -493,9 +497,8 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
                     try {
+                        pauseAudioJs();
                         if (webView != null) {
-                            webView.evaluateJavascript(
-                                    "window.DeepSpaceNativeBridge && window.DeepSpaceNativeBridge.onNativePause();", null);
                             webView.onPause();
                             webView.stopLoading();
                             webView.loadUrl("about:blank");
@@ -519,6 +522,15 @@ public class MainActivity extends Activity {
 
     /* ---------------------------------------------------------- 生命周期 --- */
 
+    /** 直接暂停页面里所有音频，并通知 JS 暂停音频上下文；不依赖桥接是否存在。 */
+    private void pauseAudioJs() {
+        if (webView == null) return;
+        try {
+            webView.evaluateJavascript(
+                    "(function(){try{var a=document.querySelectorAll('audio');for(var i=0;i<a.length;i++){try{a[i].pause()}catch(e){}}try{if(window.DeepSpaceNativeBridge&&window.DeepSpaceNativeBridge.onNativePause)window.DeepSpaceNativeBridge.onNativePause()}catch(e){}}catch(e){}})();", null);
+        } catch (Throwable ignored) { }
+    }
+
     /** 生命周期 → JS（自动播放需要在后台暂停）。 */
     private void dispatchToJs(String method) {
         if (webView == null) return;
@@ -537,6 +549,7 @@ public class MainActivity extends Activity {
             recordCrash("onResume", t);
         }
         try {
+            if (pauseWebViewRunnable != null) uiHandler.removeCallbacks(pauseWebViewRunnable);
             if (webView != null) {
                 webView.resumeTimers();
                 webView.onResume();
@@ -547,13 +560,25 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        pauseAudioJs();
         dispatchToJs("onNativePause");
-        try {
-            if (webView != null) {
-                webView.onPause();
-            }
-        } catch (Throwable ignored) { }
+        if (pauseWebViewRunnable == null) {
+            pauseWebViewRunnable = new Runnable() {
+                @Override public void run() {
+                    try { if (webView != null) webView.onPause(); } catch (Throwable ignored) { }
+                }
+            };
+        }
+        uiHandler.removeCallbacks(pauseWebViewRunnable);
+        uiHandler.postDelayed(pauseWebViewRunnable, 220);
         super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        pauseAudioJs();
+        dispatchToJs("onNativePause");
+        super.onStop();
     }
 
     @Override
@@ -577,6 +602,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (webView != null) {
             try {
+                pauseAudioJs();
                 webView.removeJavascriptInterface("DeepSpaceNative");
                 webView.stopLoading();
                 webView.loadUrl("about:blank");
