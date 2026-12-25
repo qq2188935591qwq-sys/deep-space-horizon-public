@@ -41,7 +41,7 @@
 <canvas id="c" aria-label="全部组件三维图鉴"></canvas>
 <div class="ui">
   <header>
-    <a class="back" href="../index.html">← 游戏</a>
+    <div style="display:flex;gap:14px"><a class="back" href="../index.html">← 游戏</a><a class="back" href="v4.html">V4 写实模型</a><a class="back" href="v3.html">V3 经典模型</a></div>
     <div class="kicker">DEEP SPACE: HORIZON · 全部组件 3D 图鉴</div>
     <h1>全部组件 3D 图鉴</h1>
     <div class="partName" id="partName">—</div>
@@ -160,7 +160,7 @@ function loadPart(id){
   g.updateMatrixWorld(true);
   // 取景时排除尾焰与展开伞衣，避免发动机/伞包被大体积特效拉远
   const hiddenFx=[];
-  g.traverse(o=>{if(o&&(o.name==='pl'||o.name==='cn')&&o.parent){hiddenFx.push([o,o.parent]);}});
+  g.traverse(o=>{if(o&&o.parent&&(o.name==='pl'||o.name==='cn'||o.name==='engine-ground-effect'||(o.name&&o.name.indexOf('engine-plume-')===0)||(o.userData&&o.userData.effectType==='engine-plume'))){hiddenFx.push([o,o.parent]);}});
   hiddenFx.forEach(([o,pa])=>pa.remove(o));
   const box=new T.Box3().setFromObject(g);
   if(box.isEmpty())box.set(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5));
