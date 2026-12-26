@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deep Space: Horizon — APK 下载</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(900px 600px at 50% -10%,#12233f,#05070c 60%);color:#e8f0ff;
+       font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:30px 18px 70px}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:22px;letter-spacing:.12em;margin:8px 0 2px}
+  .sub{color:#8fa6c4;font-size:13px;margin-bottom:24px}
+  .btn{display:block;text-align:center;text-decoration:none;color:#032a12;background:linear-gradient(180deg,#2fe07a,#1bb85b);
+       border-radius:16px;padding:18px 20px;font-size:17px;font-weight:800;letter-spacing:.02em;
+       box-shadow:0 10px 30px rgba(34,195,100,.25)}
+  .btn:active{transform:scale(.99)}
+  .btn small{display:block;font-size:12px;font-weight:600;color:#064224;margin-top:4px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+  .pill{font-size:12px;color:#a9c0dc;border:1px solid rgba(150,180,215,.28);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.04)}
+  h2{font-size:14px;margin:26px 0 8px;color:#f2cf3c;letter-spacing:.05em}
+  ul{margin:0;padding-left:18px;color:#c3d3e6;font-size:13.5px}
+  li{margin:5px 0}
+  .note{font-size:12.5px;color:#8fa6c4;background:rgba(255,255,255,.04);border:1px solid rgba(150,180,215,.16);border-radius:12px;padding:12px 14px;margin-top:22px}
+  code{font-size:11px;color:#9fb4cf;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DEEP SPACE: HORIZON</h1>
+  <div class="sub">Android 离线安装包 · 内置全部贴图与 Karajan 四乐章</div>
+
+  <a class="btn" href="dist/deep-space-horizon-1.2.0.apk" download="deep-space-horizon-1.2.0.apk">
+    下载 APK
+    <small>v1.2.0 修正包 7（V5 船体模型 + 当前 V4/V3 尾焰 + 地形/性能优化 + 实心级间段 + 移动端性能）· 351 MB · Android 7.0+</small>
+  </a>
+
+  <div class="meta">
+    <span class="pill">包名 com.deepspace.horizon</span>
+    <span class="pill">versionCode 16</span>
+    <span class="pill">v2 + v3 签名</span>
+    <span class="pill">完全离线</span>
+  </div>
+
+  <h2>1.2.0 新版本（版本号不变，合入 work/quality-first-vessel-and-adaptive-rocket）</h2>
+  <ul>
+    <li><b>V4 写实模型 + 地形/性能优化接入</b>：接入用户发来的新版 `RocketModel`（140 件基础件的写实程序化模型：程序化金属/金箔/热瓦贴图、再生冷却喷管与热辐射、体积尾焰、摆动喷管、太阳翼/车轮/着陆腿、舱段细节）；旧版模型保留 26 件 2026-12 新部件、降落伞（16 幅伞衣+开伞动画）、级间/分离器（实心 isF、两瓣 f5），合并后 **166/166 全部构建通过**；V5 船体模型已接入静态通用的燃料箱/舱段/鼻锥/隔热罩/结构/侧挂件；发动机与最新尾焰仍走 V4/V3 管线；V5 的 5 套完整展示预设保留在 V5 预览页</li>
+    <li><b>级间段实体化（修空心笼 bug）</b>：`isF` 外壳此前因 lathe 传参错误没生成，只剩 32 根肋条，看起来是空心笼；现在恢复完整白色带肋壳体，发动机包在罩内，不再裸露</li>
+    <li><b>点火 / 上面级逻辑</b>：点火只点当前级；只有当前级引擎点火才显示「点火中」，否则「待点火/点火」；级间罩内/上面级引擎（mvac）在分离后才点火，提示会说明；实测分离后 mvac 正常点燃（约 540 kN）</li>
+    <li><b>移动端大幅性能优化</b>：默认画质改为「高」；渲染倍率上限 1.6×（原 2.2–2.75×）；移动端贴图上限 2K（不再 4K）；关闭 SSR/SSAO，丁达尔仅「极致」8 步；阴影 ≤1024；岩石/草丛/树木/粒子减量、移动端关岩石投影；卡顿 1 秒内降档、严重卡顿一次降两档；主循环异常保护</li>
+    <li><b>分离后的航天器会继续存在</b>：一级、整流罩两瓣等分离体成为独立持久航天器，保有自己的燃料、分级、部件与姿态；在轨段用解析轨道外推，近场用积分；可跨天体碰撞，时间加速会避开敏感轨道；飞行「💾 飞行存档」面板新增「已发射航天器」列表，可接管/切换分离体；快存/读档和重新发射都会保留它们</li>
+    <li><b>自适应整流罩 / 级间段几何</b>：新增 `resolveAdaptivePartSpec` / `buildAdaptivePart`，整流罩可按载荷直径/高度自动包络，级间段按上下接口直径生成收腰几何（`lowerR/upperR`）</li>
+    <li><b>更真实的分离</b>：分离按质量/动量守恒分配分离体与剩余箭体的速度反冲，并按转动惯量给离轴冲量矩（不再只是固定 -6 m/s）；测试 162/162</li>
+    <li>保留此前全部：SFS 带肋级间/两瓣整流罩、新降落伞、4K 地表与丁达尔/SSR、UI 收纳、损坏 2.0、KSP 自由摆放</li>
+  </ul>
+  <ul>
+    <li><b>SFS 带肋级间段 + 独立两瓣抛罩</b>：isF 改为白色带肋锥形级间段（纵向肋条、底部齿环、法兰螺栓、箭头标），归一级随一级分离；f5 改为 SFS 两片独立蚌壳（各自带半个带肋罩基/齿环/锁扣），抛罩时两瓣各自成为独立残骸、侧向 7.4–10.2 m/s + 后向 + 自旋，不再“裂条缝整体飘”；一级分离冲量 -2.5→-6.2 m/s 并加径向与翻滚，残骸碰撞免疫 1.7 s；飞行「更多」里新增「🛡 抛离整流罩」</li>
+    <li><b>降落伞重做</b>：16 片纵向橙白伞幅 + 缝线/裙边；24 根伞绳从裙边收拢到伞包（修正反向伞绳）；收拢→充气→全开动画、引导伞、多伞（pcQuad 四伞/pcL 双伞）、落地塌伞；预设改为顶部主伞；触地预测计入伞阻力，不再显示“5 秒”</li>
+    <li><b>曝光修正</b>：压暗 4K 地表/岩石/植被材质并降低环境反射，保留细节、压制过曝泛黄</li>
+    <li>拉取远端 568b2f1：fallback 级间段改用收腰锥形 + 24 肋 + 足座几何（主模型仍是 SFS 带肋级间段）</li>
+    <li>保留：UI 收纳/音乐自动/简洁·专家、4K 地表、丁达尔 + SSR 伪光追、损坏 2.0、KSP 自由摆放</li>
+  </ul>
+  <ul>
+    <li><b>界面收纳 + 音乐自动</b>：VAB/飞行/主菜单都只留核心操作，其余收进一个「☰ 更多」底部抽屉；默认简洁界面，可在「更多 → 界面」切到专家（完整工具栏+高级项）；音乐默认自动（主菜单/起飞/星球阶段自动切换），更多里可手动下一首/静音/回自动；主菜单只留开始、星球预览、更多</li>
+    <li><b>4K 地表素材（离线打包）</b>：8 套 Poly Haven CC0 地面材质全部 4K（24 张 4096²，WebP q90，约 92 MB），本地优先加载，离线/APK 也能看到真实颗粒；地面网格加密、法线强度 1.38、岩石/草丛/接触阴影约 +25%</li>
+    <li><b>画面：丁达尔 + 伪光追</b>：大气内屏幕空间径向体积光柱（丁达尔，12 次采样，按太阳位置/仰角/海拔/朝向），SSR 步数 3→6、SSAO 与 bloom 保留；近地点为负显示「—（亚轨道）」；双指缩放不再误弹提示；飞行「更多」里可开沉浸模式</li>
+  </ul>
+  <ul>
+    <li><b>整流罩 / 级间按现实重排</b>：载荷罩改为 F9 真实量级 <b>5.2 m × 13.1 m / 1.9 t</b>；级间罩归<b>一级</b>（挂一级箱顶部、向上包住梅林真空发动机舱），随一级分离，不再跟载荷罩一起抛；载荷罩不再 3 km 就抛，改为 <b>70 km 以上或真空</b> 才自动/按 STAGE 抛离</li>
+    <li><b>太阳眩光修复</b>：之前太阳一进画面就叠一块巨大的金色径向光斑 + 4 个镜头鬼影，看起来像「只要面向太阳就闪光」；现在改成小尺度真实日冕：真空天体只有一小圈淡白光，大气内才有小范围散射光，镜头鬼影全部移除</li>
+    <li><b>地貌自动生成 + 尽量按现实</b>：命名着陆区（地球 4 / 月球 4 / 火星 5 / 土卫六 2 / 冥王星 2 等 40 个）继续作为真实地理锚点；飞离锚点范围后，按落点真实经纬度采样 NASA 贴图的当地颜色与 DEM 起伏，自动生成该点的地貌与配色（月/岩撞击坑、火星台地、冰脊、沙丘等），不再全星球只有一个配方。地球仍走 4 个精选区</li>
+    <li><b>火箭损坏 2.0</b>：部件有损伤值——硬着陆/提前抛罩/过热逐步扣血并变黑、持续冒烟冒火花/火苗；重创才撕裂/烧毁。坠毁加入双层冲击波、持续燃烧 3–7.5 秒、延迟二次爆炸、镜头震动、残骸爆炸；左上出现受损 HUD（部件名 + 百分比 + 载荷罩状态）。硬着陆后幸存底部部件带伤继续飞</li>
+    <li><b>整流罩现在真的有用</b>：光滑罩体减阻（罩在时阻力面积约降到 0.42×，f5 约 -21% 阻力；抛罩后露出着陆级阻力回升）；罩内载荷不被气动加热（×0.10）；提前抛罩在高动压/低空（&gt;12 kPa 且 &lt;50 km）会先报警、再逐次撕脱外部件（着陆腿/太阳翼/伞/科学/轮组等）；70 km/真空抛罩安全。无罩火箭不受惩罚</li>
+    <li>保留 1.2.0 全部内容：KSP 自由摆放 VAB、5 m/3.7 m 双罩、长焰尾、残骸碰撞、音频修复、高清画质与自适应降载</li>
+  </ul>
+
+  <h2>安装</h2>
+  <ul>
+    <li>点上面的按钮下载 APK；已装 1.2.0 可直接覆盖安装（versionCode 16 未变）</li>
+    <li>若系统提示同版本安装被拦截：先卸载旧 1.2.0 再安装（卸载会清掉本地存档/设置）</li>
+  </ul>
+
+  <div class="note">
+    版本号按你的要求保持 <b>1.2.0 / versionCode 16</b>，这是同版本的修正包。<br><br>
+    SHA-256：<br><code>b017521ef35edea040bea1c1afc244dde0bb9bbaebfcdb454a61d04176cec60e</code>
+  </div>
+</div>
+</body>
+</html>

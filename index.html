@@ -269,6 +269,7 @@ body:not(.ui-expert) #tr>button:not(#mp):not(#bk):not(#uib):not(#rvb):not(#lgb):
 <script>window.RocketModelLegacy=window.RocketModel;</script>
 <script src="./assets/vendor/rocket-model-v4.js"></script>
 <script src="./assets/vendor/rocket-model-merged.js"></script>
+<script src="./assets/vendor/rocket-model-v5.js"></script>
 <script>if(typeof THREE==='undefined')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script src="./assets/vendor/RGBELoader.js"></script>
 <script src="./assets/vendor/GLTFLoader.js"></script>
@@ -1388,7 +1389,13 @@ function updatePartLod(){
 }
 function mk(d){
   let g;
-  if(typeof RocketModel!=='undefined'&&RocketModel&&RocketModel.buildPart){
+  // V5 写实船体：只替换静态舱段/燃料箱/鼻锥/结构件，发动机与火焰仍走现有 V4/V3 管线。
+  if(typeof RocketModelV5!=='undefined'&&RocketModelV5&&d&&RocketModelV5.hasPart&&RocketModelV5.hasPart(d.id)&&
+     (d.k==='tk'||d.k==='pod'||d.k==='nos'||d.k==='hs'||d.k==='st'||d.k==='rd')&&
+     d.id!=='f5'&&d.id!=='isF'&&d.id!=='lm'&&d.id!=='roverPod'){
+    try{g=RocketModelV5.buildPart(d)}catch(e){console.warn('V5 model fallback:',d&&d.id,e)}
+  }
+  if(!g&&typeof RocketModel!=='undefined'&&RocketModel&&RocketModel.buildPart){
     try{g=RocketModel.buildPart(d)}catch(e){console.warn('V3 model fallback:',d&&d.id,e)}
   }
   if(!g)g=mkOld(d);
