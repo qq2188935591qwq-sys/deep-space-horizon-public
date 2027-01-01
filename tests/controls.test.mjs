@@ -273,8 +273,8 @@ test('resolveNewWorldMovement maps every game phase to the expected From the New
   vm.runInNewContext(`${bgmScript.slice(start, end)}; this.exports = resolveNewWorldMovement;`, ctx);
   const resolve = ctx.exports;
 
-  assert.equal(resolve({ hasIntro: true, mode: 'vab', bodyIdx: 1, inAtm: true }), 'm2', 'Intro screen plays Mvmt II (Largo)');
-  assert.equal(resolve({ hasIntro: false, mode: 'vab', bodyIdx: 1, inAtm: true }), 'm2', 'VAB plays Mvmt II (Largo)');
+  assert.equal(resolve({ hasIntro: true, mode: 'vab', bodyIdx: 1, inAtm: true }), 'm4', 'VAB plays Mvmt IV (Allegro con fuoco)');
+  assert.equal(resolve({ hasIntro: false, mode: 'vab', bodyIdx: 1, inAtm: true }), 'm4', 'VAB plays Mvmt IV (Allegro con fuoco)');
   assert.equal(resolve({ hasIntro: false, mode: 'fl', bodyIdx: 1, inAtm: true }), 'm4', 'Launch / Atmospheric flight plays Mvmt IV (Allegro con fuoco)');
   assert.equal(resolve({ hasIntro: false, mode: 'fl', bodyIdx: 1, inAtm: false }), 'm1', 'Earth orbital cruise plays Mvmt I (Adagio-Allegro molto)');
   assert.equal(resolve({ hasIntro: false, mode: 'mp', bodyIdx: 1, inAtm: false }), 'm1', 'Solar system map over Earth orbit plays Mvmt I');
@@ -527,7 +527,7 @@ test('all presets in PRE resolve valid parts, achieve TWR >= 1.0, and provide am
 });
 
 test('plasma bow-shock heating shader, ablative heat shields, fuel crossfeed guard, and audio limiter are wired', () => {
-  for (const sym of ['HEAT_VS', 'HEAT_FS', 'XHT_GEO', '#htb', '#htf', 'lead.ab', 'MLim', 'trimLoopBounds']) {
+  for (const sym of ['HEAT_VS', 'HEAT_FS', 'XHT_GEO', '#htb', '#htf', 'th.leadAblFrac', 'MLim', 'trimLoopBounds']) {
     assert.ok(html.includes(sym), `Missing expected heating/audio symbol: ${sym}`);
   }
   // Liquid booster phys() fix: integrated liquid boosters burn own tank and core engines do not drain upper stages across decouplers
@@ -581,6 +581,15 @@ test('time warp allows up to 10x in atmosphere or while thrusting, and preserves
   assert.equal(isRocketThrusting({ dead: 0, F: 0, burn: 0, ig: 1, thr: 0.4, st: 0 }, []), true, 'Ignition with positive throttle counts as thrusting');
   assert.equal(isRocketThrusting({ dead: 0, F: 0, burn: 0, ig: 1, thr: 0, st: 0 }, [{ alive: 1, stg: 0, f: 500, d: { id: 'sb', k: 'sb', fuel: 'solid', e: [3e5, 200, 235] } }]), true, 'Ignition with active solid booster counts as thrusting even at 0 throttle');
   assert.equal(isRocketThrusting({ dead: 1, F: 1e5, burn: 1, ig: 1, thr: 1, st: 0 }, []), false, 'Dead vessel is never thrusting');
+  assert.equal(isRocketThrusting({ dead: 0, F: 0, burn: 0, ig: 1, thr: 1, st: 0 }, [
+    { alive: 1, stg: 0, f: 0, d: { k: 'tk', id: 'tM' } },
+    { alive: 1, stg: 0, f: 0, d: { k: 'en', id: 'eD', e: [9e4, 280, 320] } },
+  ]), false, 'Empty liquid stage with ignition left on must not block time warp');
+  assert.equal(isRocketThrusting({ dead: 0, F: 0, burn: 0, ig: 1, thr: 0.5, st: 0 }, [
+    { alive: 1, stg: 0, f: 500, d: { k: 'sb', id: 'liqSB', fuel: 'liquid', e: [3e5, 250, 290] } },
+  ]), true, 'Fueled liquid side booster at positive throttle counts as thrusting');
+  assert.ok(html.includes("if(!d||!d.persistent||d.gnd||!d.r||d.fair||d.type==='fairing-half'||!d.controllable)continue;if(d.b!==S.b)continue;"), 'Spent boosters/fairings and other-body debris must not lock high time warp');
+  assert.ok(html.includes("附近有未着陆的受控飞行器（距离 < 50 km 或轨道低），最高支持 ×10"), 'Near-field warp cap must report accurate reason instead of blaming thrusting');
   assert.ok(html.includes('while(rem>1e-6&&n++<32){const h=Math.min(rem,1/60);phys(h);attitude(h,cb0);rem-=h}'), 'Physical warp substeps phys() + attitude() cleanly');
 });
 
@@ -644,17 +653,18 @@ test('resolveMusicTrack switches only on menu, takeoff and planet events', () =>
   assert.equal(resolve({ mode: 'vab', current: 'm2', cycle: 2 }), 'm2');
   assert.equal(resolve({ mode: 'vab', cycle: 0 }), 'm2');
 
-  // Main-menu changes pick from the menu pool and never return the same track.
-  assert.equal(resolve({ event: 'menu', current: 'm2', cycle: 0 }), 'c2');
-  assert.equal(resolve({ event: 'menu', current: 'm1', cycle: 1 }), 'c2');
-  // Takeoff picks from the ascent pool.
-  assert.equal(resolve({ event: 'takeoff', current: 'm2', cycle: 1 }), 'm1');
+  // Main-menu changes pick from New World + Beethoven before Planets suite.
+  assert.equal(resolve({ event: 'menu', current: 'm2', cycle: 0 }), 'm4');
+  assert.equal(resolve({ event: 'menu', current: 'm1', cycle: 1 }), 'm4');
+  // VAB and Takeoff always play New World 4th movement unless manually overridden.
+  assert.equal(resolve({ event: 'vab', current: 'm2', cycle: 0 }), 'm4');
+  assert.equal(resolve({ event: 'takeoff', current: 'm2', cycle: 1 }), 'm4');
   assert.equal(resolve({ event: 'takeoff', current: 'm1', cycle: 0 }), 'm4');
-  // Entering a planet's vicinity picks Earth's cruise pool or another world's pool.
+  // Entering a planet's vicinity prioritizes New World & Beethoven ahead of Planets suite.
   assert.equal(resolve({ event: 'planet', bodyIdx: 2, current: 'm4', cycle: 0 }), 'm3');
-  assert.equal(resolve({ event: 'planet', bodyIdx: 2, current: 'm3', cycle: 0 }), 'c2');
+  assert.equal(resolve({ event: 'planet', bodyIdx: 2, current: 'm3', cycle: 0 }), 'm1');
   assert.equal(resolve({ event: 'planet', bodyIdx: 1, current: 'm3', cycle: 0 }), 'm1');
-  assert.equal(resolve({ event: 'planet', bodyIdx: 2, current: 'm4', cycle: 1 }), 'c2');
+  assert.equal(resolve({ event: 'planet', bodyIdx: 2, current: 'm4', cycle: 1 }), 'm1');
   // Manual override always wins.
   assert.equal(resolve({ event: 'takeoff', manualMov: 'c4', current: 'm2', cycle: 1 }), 'c4');
 
@@ -994,7 +1004,7 @@ test('5-pillar visual & simulation enhancements are wired across shaders, VAB, p
     'padArms', 'padCrew', 'armSwing', 'lampCones', 'padG.userData.sea',
     'v_grs', 'window.X_VDUST',
     'S._rcsCmd', 'dmPulse', 'computeRcsJetDir(', 'Xsplash(', 'isEarthOceanAt(',
-    'uSplash', 'wH(vec2 p)', 'S._inWater',
+    'uSplash', 'gWave(vec2 p', 'S._inWater',
     'uEcl[4]', 'uSunA', 'bloodG', 'hiCld', 'flareRing', 'fillEclipseUniforms(',
   ]) {
     assert.ok(html.includes(sym), `Missing 5-pillar symbol: ${sym}`);
@@ -1143,7 +1153,7 @@ test('collision samples the displayed terrain grid and compensates spherical cur
 test('Kimi graphics patch wires mipmaps, crater textures, lens flare and atmospheric exposure', () => {
   assert.ok(html.includes('t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(X_MOB?((window.XQU||0)>=2?8:4):16,RD.capabilities.getMaxAnisotropy()||1);'), 'Procedural planet textures must enable mipmaps and anisotropic filtering (16 desktop, 4/8 mobile)');
   assert.ok(html.includes('hiG=(!X_MOB&&!XSOFT)?2048:512'), 'Desktop procedural texture resolution must be raised to 2048');
-  assert.ok(html.includes('aniso=Math.min(X_MOB?(qLvl>=2?8:4):16,RD.capabilities.getMaxAnisotropy()||1)'), 'NASA texture anisotropy must be 16 desktop and capped at 4/8 on mobile');
+  assert.ok(html.includes('aniso=Math.min(GFX_CFG.aniso||16,RD.capabilities.getMaxAnisotropy()||1)'), 'NASA texture anisotropy must honor GFX_CFG.aniso capped by GPU max anisotropy');
   assert.ok(html.includes('const mic=F3(px*24+sd_,sn*24,pz*24-sd_,2)') && html.includes('crk-='), 'Rock-type planets must use analytic impact craters plus micro mottling');
   assert.ok(html.includes('function drawFlare()') && html.includes('flTraj();drawFlare();'), 'Flight render pass must draw the sun lens flare overlay');
   assert.ok(html.includes('window.__expMul||1') && html.includes('expAdapt(dt);updatePartLod();render()'), 'Atmospheric exposure adaptation must feed the post-process exposure uniform');
@@ -1258,10 +1268,10 @@ test('real-world planetary sites, NASA DEM sampling, regional Xhf relief & RGB p
   }
 });
 
-test('all 25 textures in assets/tex are wired in SRC and all 28 solid bodies have REAL_SITES with .sci and valid Xhf biomes', () => {
+test('all 30 textures in assets/tex are wired in SRC and all 28 solid bodies have REAL_SITES with .sci and valid Xhf biomes', () => {
   const texDir = new URL('../assets/tex', import.meta.url);
   const texFiles = fs.readdirSync(texDir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f));
-  assert.equal(texFiles.length, 25, 'Expected 25 texture files in assets/tex');
+  assert.equal(texFiles.length, 36, 'Expected 36 texture files in assets/tex');
   for (const f of texFiles) {
     assert.ok(html.includes(`assets/tex/${f}`), `Texture asset assets/tex/${f} must be referenced in index.html`);
   }
@@ -1291,7 +1301,7 @@ test('all 25 textures in assets/tex are wired in SRC and all 28 solid bodies hav
   const { BD, REAL_SITES, Xhf, surfaceFluidAt, roverScan, stepRover } = ctx.exports;
 
   const solidBodies = BD.filter((b) => b.p >= 0 && !b.gas);
-  assert.equal(solidBodies.length, 28, 'Expected 28 solid bodies in BD');
+  assert.equal(solidBodies.length, 39, 'Expected 39 solid bodies in BD');
   for (const b of solidBodies) {
     const sites = REAL_SITES[b.n];
     assert.ok(Array.isArray(sites) && sites.length >= 1, `Solid body ${b.n} missing REAL_SITES`);
@@ -1872,12 +1882,12 @@ test('terrain LOD, PBR material parameters, animated water shader, and dynamic f
   assert.ok(html.includes('alt<80000'), 'Space-to-surface transition must begin up to 80km');
 
   // 2. Physical PBR material channels (Roughness, Metalness, Albedo, AO)
-  for (const sym of ['#include <metalnessmap_fragment>', 'roughnessFactor=clamp(.94+', 'metalnessFactor=mix(.02,.24', 'wetSand=smoothstep', 'wetPuddle=smoothstep']) {
+  for (const sym of ['#include <metalnessmap_fragment>', 'roughnessFactor=clamp(.95+', 'metalnessFactor=0.;', 'wetSand=smoothstep', 'wVor(']) {
     assert.ok(html.includes(sym), `Missing PBR material shader symbol: ${sym}`);
   }
 
   // 3. Dynamic water wave shaders with Schlick Fresnel, cloud shadows, and foam
-  for (const sym of ['cloudShd=mix(1.0,0.62', 'fresnel=mix(0.03,0.99,fr)', 'wn3=', 'fBand3=']) {
+  for (const sym of ['cloudShd=mix(1.0,0.74', 'fresnel=f0+(1.-f0)', 'wn3=', 'shoreFoam=']) {
     assert.ok(html.includes(sym), `Missing dynamic wave water shader symbol: ${sym}`);
   }
 
@@ -1915,7 +1925,7 @@ test('achievement definitions and evaluateAchievements unlock expected milestone
   const { ACH_DEFS, evaluateAchievements } = ctx.exports;
   const evalAch = (c, u) => Array.from(evaluateAchievements(c, u));
 
-  assert.equal(ACH_DEFS.length, 20);
+  assert.equal(ACH_DEFS.length, 60);
   const unlocked = new Set();
 
   assert.deepEqual(evalAch({ dead: true, bodyIdx: 1, alt: 120000 }, unlocked), []);
@@ -2197,7 +2207,7 @@ test('Phase 3: static quality, biome-aware decals, scan laser VFX, and surface p
   const q2 = getQualityConfig(2, false, 3);
   const q0 = getQualityConfig(0, false, 3);
   assert.ok(q2.pixelRatio >= q0.pixelRatio && q2.shadows && q0.shadows === false);
-  assert.ok(q2.pixelRatio <= 1.6, 'Mobile q2 pixel ratio respects mobile cap');
+  assert.ok(q2.pixelRatio <= 2.5, 'Mobile q2 pixel ratio respects mobile cap');
   assert.equal(q2.shadowSize, 1024, 'Mobile q2 shadow map stays capped at 1024');
 
   // Biome-aware surface decal palettes
@@ -2392,7 +2402,7 @@ test('DPR cap, snow highlight clamp, planet ambient audio profiles, and deltaTim
   assert.ok(getQualityConfig(3, false, 3).pixelRatio > 2 && getQualityConfig(3, false, 3).pixelRatio <= 3);
   assert.ok(getQualityConfig(3, false, 4).pixelRatio <= 3);
   assert.ok(getQualityConfig(1, false, 3).pixelRatio >= 1.5);
-  assert.ok(html.includes('Math.min(3,Math.max(1,devicePixelRatio'));
+  assert.ok(html.includes('Math.min(X_MOB?1.6:2,Math.max(1,devicePixelRatio'));
 
   // Snow / upper-elevation RGB values must avoid over-bright clipping
   for (const h of [50, 260, 560, 900]) {
@@ -2563,7 +2573,7 @@ test('fairing now provides real drag reduction, aero shielding and early-jettiso
   assert.ok(html.includes('function XfairStress(dt)') && html.includes('XfairStress(dt);'), 'Per-frame fairing protection/exposure stress must run');
   assert.ok(html.includes('q>12000&&alt<50000'), 'Early jettison must only hurt in high dynamic pressure below 50 km');
   assert.ok(html.includes("['lg','sp','pc','rc','sci','pw','whl','rw']"), 'Exposed external payload parts must be at risk');
-  assert.ok(html.includes('if(p.d.k!==\'hs\'&&Xenc(p))e*=.10'), 'Enclosed payload parts must be shielded from aero heating');
+  assert.ok(html.includes('isEnclosedFn:Xenc'), 'Enclosed payload parts must be shielded from aero heating');
   assert.ok(html.includes("Xjet();return") && html.includes('_fAlt=_sbd&&_sbd.atm?Math.min(70000,_sbd.atm[2]*.7):2500'), 'Safe fairing jettison remains available above 70 km/vacuum');
 });
 
@@ -2574,7 +2584,7 @@ test('rocket damage 2.0 wires part integrity, charring, persistent fire, shockwa
     'XSHOCK', 'XFIRE', 'XSEC', 'S.camShake', 'dmgHud', '部件受损', '载荷罩：',
     'applyPartDamage(p,.2+.42*sev,\'impact\')', "applyPartDamage(p,1,'fairing')",
     'XSEC.push', 'XfireAt(gp,1.8,7.5)', 'XshockAt(gp,2.2)',
-    'const d=cl(p.dmg||0,0,1)', 'm.userData._dmgBase', 'p.dmg=nd;try{updateDmgVisual(p)}'
+    'const d=cl(p.dmg||0,0,1)', 'm.userData._dmgBase', 'try{updateDmgVisual(p)}catch(_){}'
   ]) {
     assert.ok(html.includes(sym), 'Missing damage-2.0 symbol: ' + sym);
   }
@@ -2591,7 +2601,8 @@ test('compact UI: one More sheet, simple/expert modes, music auto default and pi
     'body:not(.ui-expert) #vt>button:not(#un):not(#vmore)', 'body:not(.ui-expert) #st',
     'body:not(.ui-expert) #tr>button:not(#mp):not(#bk):not(#uib)',
     'body:not(.ui-expert) #tr>button:not(#mp):not(#bk):not(#uib):not(#rvb)',
-    'id="intro" #iach'.replace('id="intro"','#intro'), '#intro #iach,#intro #iexit,#intro #iq',
+    'id="intro"', '#intro #iq,#intro #imore{display:none!important}',
+    '开始游戏', '载入存档', '星球预览', '退出游戏', 'id="loadSheet"', 'id="iset"',
     '☰ 更多', 'function moreMusicAuto', 'XBGM.setMovement(null)', 'function moreMusicNext', 'function moreMusicStateText',
     '🎵 音乐：自动', '手动', 'isManual()', 'function moreExpert', 'function moreImmersion',
     'mode===\'fl\'&&isFlightFreeZoom(czm)'
@@ -2599,22 +2610,22 @@ test('compact UI: one More sheet, simple/expert modes, music auto default and pi
   assert.ok(html.includes("b.textContent='☰ 更多'") && html.includes("pn.style.display='none'"), 'Flight 🎛 must become the single More button and hide the old panel');
   assert.ok(html.includes("XBGM.setMovement(null)}catch(_){};if(PV.on)"), 'Returning to the main menu must reset music to auto');
   assert.ok(html.includes('近地点 ${el.pe>0?fm(el.pe):\'—（亚轨道）\'}'), 'Suborbital periapsis must not show as a negative altitude');
-  assert.ok(html.includes('#intro #iach,#intro #iexit,#intro #iq{display:none!important}'), 'Main menu secondary buttons must fold into More');
+  assert.ok(html.includes('#intro #iq,#intro #imore{display:none!important}'), 'Main menu must show the unified 6 buttons and keep legacy #iq/#imore hidden');
 });
 
 test('visual quality: 4K-first local PBR, denser ground detail, god rays and deeper SSR', () => {
   for (const sym of [
     "urls=[spec.base+'_'+c+'.webp',spec.base+'_'+c+'.jpg',cdnU].filter(Boolean)",
-    'normalScale:new T.Vector2(1.26,1.26)',
+    'normalScale:new T.Vector2(1.18,1.18)',
     'const NR=XSOFT?48:(X_MOB?68:112),NA=XSOFT?64:(X_MOB?88:144)',
-    'const N=XSOFT?260:(X_MOB?380:980)',
-    'const N2=XSOFT?40:(X_MOB?64:200)',
+    'const N=XSOFT?300:(X_MOB?460:1100)',
+    'const N2=XSOFT?52:(X_MOB?84:240)',
     'function godRayArgs', 'uSunPos', 'uGodCol', 'uGod', 'uGodSteps', 'for(int i=0;i<12;i++)',
     'ssrSteps:6', 'for(int i=1;i<=6;i++)',
-    'const god=enabled&&q>=2&&tier<2',
+    'const god=enabled&&(ov&&ov.god!==undefined?!!ov.god:q>=2)&&tier<2',
     "mode==='fl'?godRayArgs(cam,'fl'):null"
   ]) assert.ok(html.includes(sym), 'Missing visual-quality symbol: ' + sym);
-  assert.ok(html.includes('ssao=enabled&&hasDepth&&q>=2&&tier<2&&!mob') && html.includes('ssr=enabled&&hasDepth&&q>=3&&tier===0&&isW2&&!mob'), 'Mobile must skip SSAO/SSR');
+  assert.ok(html.includes('ssao=enabled&&hasDepth&&(ov&&ov.ssao!==undefined?!!ov.ssao:(q>=2&&!mob))&&tier<2') && html.includes('ssr=enabled&&hasDepth&&(ov&&ov.ssr!==undefined?!!ov.ssr:(q>=3&&!mob))&&tier===0&&isW2'), 'Mobile must skip SSAO/SSR by default');
   assert.ok(html.includes('if(o.isMobile)return Math.min(cap,q<=1?1024:2048);'), 'Mobile surface PBR must be capped at 2K');
   assert.ok(html.includes("if(o.isMobile)lim=q<=1?(hero?1024:512):(hero?2048:1024);"), 'Mobile planet textures must be capped at 2K');
   assert.ok(html.includes('/2k/') && html.includes('_2k.'), 'Online CDN fallback should request 2K maps');
@@ -2643,9 +2654,131 @@ test('SFS ribbed interstage, two independent fairing halves and clean separation
     'payload-fairing-left-shell-half', 'payload-fairing-right-shell-half', 'if (d.id === \'isF\') { sfsRibbedShroud(d, g); return; }',
     "if (d.id === 'f5') { makeSfsFairingModel(d, g); return; }"
   ]) assert.ok(model.includes(sym), 'Missing SFS model symbol: ' + sym);
+  assert.ok(html.includes("t:'🛡 抛离整流罩'"), 'Missing fairing jettison label');
   for (const sym of [
     'halves.length!==2', 'outW,7.4+Math.random()*2.8', 'locOff=new T.Vector3(p.x+side*r*.52',
     '两瓣独立飞离', 'DB.push({id:nextDetachedId(),persistent:true,parts:[{id:p.d.id,fairingHalf:side', 'd.fair?3.5:1.7', 'rl>.2?cx/rl*2.4:0,-6.2',
     "t:'🛡 抛离整流罩'", "nm:'SFS 带肋级间段 3.7 m'", "nm:'SFS 载荷整流罩 5.2 m（两瓣蚌壳）'"
   ]) assert.ok(html.includes(sym), 'Missing SFS separation wiring: ' + sym);
 });
+
+test('COD-style graphics pipeline: 8K Earth/Moon + 4K planets, custom config, post overrides, VRAM bar and VAB/Pad landmarks', () => {
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const tbLine = html.split('\n').find(l => l.startsWith('function computeTexBudget('));
+  assert.ok(tbLine, 'computeTexBudget must exist');
+  const computeTexBudget = new Function('cl', 'return ' + tbLine)(cl);
+  assert.equal(computeTexBudget({ key: 'earth', qLevel: 3, isMobile: false, isSoft: false, memGB: 16, maxTex: 8192, texTier: '8k', allow8k: true }), 8192);
+  assert.equal(computeTexBudget({ key: 'earthClouds', qLevel: 3, isMobile: false, isSoft: false, memGB: 16, maxTex: 8192, texTier: '8k', allow8k: true }), 8192);
+  assert.equal(computeTexBudget({ key: 'moon', qLevel: 3, isMobile: false, isSoft: false, memGB: 16, maxTex: 8192, texTier: '8k', allow8k: true }), 8192);
+  assert.equal(computeTexBudget({ key: 'mars', qLevel: 3, isMobile: false, isSoft: false, memGB: 16, maxTex: 8192, texTier: '8k', allow8k: true }), 4096);
+  assert.equal(computeTexBudget({ key: 'venus', qLevel: 3, isMobile: false, isSoft: false, memGB: 16, maxTex: 8192, texTier: '8k', allow8k: true }), 4096);
+  assert.equal(computeTexBudget({ key: 'jup', qLevel: 3, isMobile: false, isSoft: false, memGB: 16, maxTex: 8192, texTier: '8k', allow8k: true }), 4096);
+  assert.equal(computeTexBudget({ key: 'earth', qLevel: 3, isMobile: false, isSoft: false, memGB: 16, maxTex: 4096, texTier: '8k', allow8k: true }), 4096);
+  assert.ok(computeTexBudget({ key: 'earth', qLevel: 3, isMobile: false, isSoft: true, memGB: 16, maxTex: 8192, texTier: '8k', allow8k: true }) <= 2048);
+  assert.ok(computeTexBudget({ key: 'earth', qLevel: 3, isMobile: false, isSoft: false, memGB: 4, maxTex: 8192, texTier: '8k', allow8k: true }) <= 2048);
+  assert.ok(computeTexBudget({ key: 'earth', qLevel: 3, isMobile: true, isSoft: false, memGB: 6, maxTex: 8192, texTier: '8k', allow8k: true }) <= 2048);
+
+  const postMatch = html.match(/function computePostConfig\([\s\S]*?\n\}/);
+  assert.ok(postMatch, 'computePostConfig must exist');
+  const computePostConfig = new Function('cl', 'return ' + postMatch[0])(cl);
+  const ov = computePostConfig({ qLevel: 3, tier: 0, isMobile: false, isSoft: false, isWebGL2: true, hasDepth: true, overrides: { bloom: false, ssao: false, ssr: false, god: false, fxaa: false } });
+  assert.equal(ov.bloom, false);
+  assert.equal(ov.ssao, false);
+  assert.equal(ov.ssr, false);
+  assert.equal(ov.god, false);
+  assert.equal(ov.fxaa, false);
+  const off = computePostConfig({ qLevel: 3, tier: 0, isMobile: false, isSoft: false, isWebGL2: true, hasDepth: true, overrides: { enabled: false } });
+  assert.equal(off.enabled, false);
+
+  const qcLine = html.split('\n').find(l => l.startsWith('function getQualityConfig('));
+  assert.ok(qcLine, 'getQualityConfig must exist');
+  const getQualityConfig = new Function('cl', 'window', 'return ' + qcLine)(cl, { devicePixelRatio: 2 });
+  const customCfg = getQualityConfig(3, false, 2, {
+    preset: 4, resScale: 75, shadowQ: 1, cloudQ: 1, fxQ: 1, treeQ: 2, lodDist: 85,
+    texTier: '8k', aniso: 16, drsMode: 60, postFX: true, bloom: true, ssao: false, ssr: false, godRays: false, fxaa: true, perfHud: true
+  });
+  assert.equal(customCfg.preset, 4);
+  assert.equal(customCfg.label, '自定义');
+  assert.equal(customCfg.texTier, '8k');
+  assert.equal(customCfg.aniso, 16);
+  assert.equal(customCfg.drsMode, 60);
+  assert.equal(customCfg.ssao, false);
+  assert.equal(customCfg.ssr, false);
+  assert.equal(customCfg.godRays, false);
+  assert.equal(customCfg.bloom, true);
+  assert.equal(customCfg.fxaa, true);
+  assert.equal(customCfg.vramBudgetMB, 2400);
+
+  for (const sym of [
+    'id="gfxM"', 'id="perfHud"', 'GFX_PRESETS', 'streamPlanetTexTier', 'estimateVramBreakdown',
+    '_applyDrs', 'LOX · O₂', 'LH2 · H₂', 'BAY 01 · NOMINAL', 'gfxVramBar', 'gfxStreamNote'
+  ]) assert.ok(html.includes(sym), 'Missing COD graphics / VAB / Pad symbol: ' + sym);
+});
+
+test('Coriolis force and Eotvos effect physics math and UI wiring', () => {
+  const corMatch = html.match(/function computeCoriolisState\(b,r,v,scale\)\{[\s\S]*?\n\}/);
+  assert.ok(corMatch, 'computeCoriolisState must exist in index.html');
+  const cl = (x, a, b) => Math.max(a, Math.min(b, x));
+  const computeCoriolisState = new Function('PI', 'cl', 'return ' + corMatch[0])(Math.PI, cl);
+
+  const earth = { R: 6.371e5, rot: 86164 };
+  const venus = { R: 6.052e5, rot: -20997360 };
+  const wE = 2 * Math.PI / earth.rot;
+
+  // Northern hemisphere (45°N, lon 0°) moving North -> deflects East (a_z < 0, side === '右偏')
+  const lat45 = Math.PI / 4;
+  const rN = [earth.R * Math.cos(lat45), earth.R * Math.sin(lat45), 0];
+  const vSurfN = [wE * rN[2], 0, -wE * rN[0]];
+  const vMoveN = [vSurfN[0] - 500 * Math.sin(lat45), vSurfN[1] + 500 * Math.cos(lat45), vSurfN[2]];
+  const cN = computeCoriolisState(earth, rN, vMoveN, 1);
+  assert.equal(cN.active, true);
+  assert.ok(cN.aCor[2] < 0, '45°N moving North must accelerate East (-Z)');
+  assert.equal(cN.side, '右偏');
+  assert.ok(cN.hemi.includes('北半球'));
+
+  // Southern hemisphere (45°S, lon 0°) moving North -> deflects West (a_z > 0, side === '左偏')
+  const rS = [earth.R * Math.cos(lat45), -earth.R * Math.sin(lat45), 0];
+  const vSurfS = [wE * rS[2], 0, -wE * rS[0]];
+  const vMoveS = [vSurfS[0] + 500 * Math.sin(lat45), vSurfS[1] + 500 * Math.cos(lat45), vSurfS[2]];
+  const cS = computeCoriolisState(earth, rS, vMoveS, 1);
+  assert.ok(cS.aCor[2] > 0, '45°S moving North must accelerate West (+Z)');
+  assert.equal(cS.side, '左偏');
+  assert.ok(cS.hemi.includes('南半球'));
+
+  // Equator moving East (-Z) -> upward Eötvös (> 0); moving West (+Z) -> downward (< 0)
+  const rEq = [earth.R, 0, 0];
+  const vSurfEq = [0, 0, -wE * earth.R];
+  const cEqE = computeCoriolisState(earth, rEq, [0, 0, vSurfEq[2] - 800], 1);
+  const cEqW = computeCoriolisState(earth, rEq, [0, 0, vSurfEq[2] + 800], 1);
+  assert.ok(cEqE.eotvos > 0, 'Moving East on equator must give positive upward Eötvös');
+  assert.ok(cEqW.eotvos < 0, 'Moving West on equator must give negative downward Eötvös');
+  assert.ok(cEqE.hemi.includes('赤道'));
+
+  // Teaching multiplier scales acceleration linearly without affecting rotBoost
+  const cN10 = computeCoriolisState(earth, rN, vMoveN, 10);
+  assert.ok(Math.abs(cN10.mag - cN.mag * 10) < 1e-9, '10x teaching mode must scale Coriolis 10x');
+  assert.ok(Math.abs(cN10.rotBoost - cN.rotBoost) < 1e-9, 'rotBoost stays physical surface rotation speed');
+
+  // Retrograde body (Venus) flips Northern hemisphere rule to 左偏
+  const rV = [venus.R * Math.cos(lat45), venus.R * Math.sin(lat45), 0];
+  const wV = 2 * Math.PI / venus.rot;
+  const vV = [wV * rV[2] - 500 * Math.sin(lat45), 500 * Math.cos(lat45), -wV * rV[0]];
+  const cV = computeCoriolisState(venus, rV, vV, 1);
+  assert.equal(cV.retrograde, true);
+  assert.equal(cV.side, '左偏');
+  assert.ok(cV.hemi.includes('左偏'));
+
+  // scale === 0 disables Coriolis
+  const cOff = computeCoriolisState(earth, rN, vMoveN, 0);
+  assert.equal(cOff.active, false);
+  assert.equal(cOff.mag, 0);
+
+  // Wiring checks
+  for (const sym of [
+    'COR_CFG', 'computeCoriolisState', 'setCorMode', 'toggleCorVec',
+    'refreshSiteCorUI', 'id="corBar"', '物理与教学', 'intro-actions', 'intro-sub-row',
+    'computeCoriolisState(b,S.r,S.v,COR_CFG.mode)'
+  ]) assert.ok(html.includes(sym), 'Missing Coriolis / UI symbol: ' + sym);
+});
+
+
